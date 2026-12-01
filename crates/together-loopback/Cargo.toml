@@ -1,0 +1,26 @@
+[package]
+name = "together-loopback"
+description = "Together M1 macOS 本地采集-编解码-渲染回环压测工具"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "together-loopback"
+path = "src/main.rs"
+
+[dependencies]
+together-media.workspace = true
+together-codec.workspace = true
+together-capture.workspace = true
+together-render.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

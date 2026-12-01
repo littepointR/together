@@ -19,6 +19,8 @@ members = [
     "crates/together-media",
     "crates/together-codec",
     "crates/together-capture",
+    "crates/together-render",
+    "crates/together-loopback",
     "apps/oink/src-tauri",
     "tests/support",
 ]
@@ -50,6 +52,7 @@ oink-autostart = { path = "crates/oink-autostart" }
 together-media = { path = "crates/together-media" }
 together-codec = { path = "crates/together-codec" }
 together-capture = { path = "crates/together-capture" }
+together-render = { path = "crates/together-render" }
 
 # 各模块共用的第三方依赖。模块专用的依赖写在各自 crate 的 Cargo.toml 里。
 anyhow = "1"
