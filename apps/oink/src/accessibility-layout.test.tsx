@@ -109,3 +109,16 @@ it('keeps excluded placement and hidden flags intact during another computer edi
   expect(after.native.map(({token:_,...native})=>native)).toEqual(before.native.map(({token:_,...native})=>native));
   expect(after.active_profile_id).toEqual(before.active_profile_id);
 });
+
+it('requests device Input Monitoring on first click and opens Settings on repeat click',async()=>{
+  backend.permissions=[{kind:'accessibility',state:'Granted',required:true},{kind:'input_monitoring',state:'NotGranted',required:true}];
+  agent.adopt('permissions',backend.permissions);
+  const {container}=render(<App/>);
+  await backend.harness!.settle();
+  const mouseBtn=()=>container.querySelector<HTMLElement>(`[data-ctx="device:${C}"] .dev-ico[data-glyph="mouse"]`)!;
+  expect(mouseBtn().tagName).toBe('BUTTON');
+  await act(async()=>{fireEvent.click(mouseBtn());});
+  expect(backend.harness!.of('request_permission').map(r=>r.params)).toEqual([{kind:'input_monitoring'}]);
+  await act(async()=>{fireEvent.click(mouseBtn());});
+  expect(backend.harness!.of('open_permission_settings').map(r=>r.params)).toEqual([{kind:'input_monitoring'}]);
+});

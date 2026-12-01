@@ -329,9 +329,20 @@ export function App() {
         controls.set(id,{kind:'microphoneVolume',volume:action.type==='mute'?d.microphone.volume:action.value,
             muted:action.type==='mute'?!d.microphone.muted:false,final:action.type==='mute'||action.final===true});
     };
+    const deviceRequestedPermissions = useRef(new Set<'input_monitoring' | 'microphone'>());
+    useEffect(() => {
+        for (const p of state.permissions) {
+            if (p.state === 'Granted' && (p.kind === 'input_monitoring' || p.kind === 'microphone')) {
+                deviceRequestedPermissions.current.delete(p.kind);
+            }
+        }
+    }, [state.permissions]);
     const grantDevicePermission=(id:string,kind:'input_monitoring'|'microphone')=>{
         if(!state.cards?.cards.some(c=>c.device===id&&c.isSelf))return;
-        void api.requestPermission(kind).then(()=>agent.query('permissions',api.permissions)).catch(error=>{
+        const alreadyRequested = deviceRequestedPermissions.current.has(kind);
+        deviceRequestedPermissions.current.add(kind);
+        const call = alreadyRequested ? api.openPermissionSettings(kind) : api.requestPermission(kind);
+        void call.then(()=>agent.query('permissions',api.permissions)).catch(error=>{
             if(kind==='microphone')toast.danger({title:tr('无法更改麦克风设置'),description:problemText(error instanceof ApiFailure?error.problem.code:'backend_failed')});
             else fail(error);
         });
