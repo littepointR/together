@@ -770,14 +770,17 @@ fn handle_sender_event(
             session_id,
             chunks,
         } => {
-            if outgoing.get(&peer).is_none_or(|o| o.session_id != session_id) {
+            let Some(out) = outgoing.get(&peer).filter(|o| o.session_id == session_id) else {
                 return;
-            }
+            };
             for chunk in chunks {
                 if let Ok(msg) = chunk.to_protocol_message()
                     && let Err(err) = streams.send(peer, &msg, now)
                 {
-                    tracing::debug!(?peer, session_id, ?err, "dropping video chunk due to send error");
+                    tracing::warn!(?peer, session_id, ?err, "dropping video chunk due to send error");
+                    if matches!(err, oink_network::link::PostError::Full) {
+                        let _ = out.ctrl_tx.send(SenderControl::RequestKeyframe);
+                    }
                     break;
                 }
             }
@@ -788,6 +791,7 @@ fn handle_sender_event(
             reason,
         } => {
             if outgoing.get(&peer).is_some_and(|o| o.session_id == session_id) {
+                tracing::warn!(?peer, session_id, ?reason, "video sender failed; closing remote view");
                 if let Some(mut tx) = outgoing.remove(&peer) {
                     tx.shutdown();
                 }
@@ -904,7 +908,7 @@ fn handle_local_command(
             };
             match msg_res.map(|m| streams.send(peer, &m, now)) {
                 Ok(Ok(())) => {
-                    tracing::debug!(?peer, session_id, ?window_id, "sent VideoOpen/VideoOpenWindow");
+                    tracing::info!(?peer, session_id, ?window_id, "sent VideoOpen/VideoOpenWindow");
                     incoming.insert(
                         (peer, session_id),
                         IncomingSession {
@@ -1062,11 +1066,62 @@ fn start_outgoing_sender(
         }
         return;
     }
+    if std::env::var_os("OINK_VIDEO_FORCE_PERMISSION_DENIED").is_some_and(|v| v == "1") {
+        tracing::warn!(?peer, session_id, "forcing video permission denied for test");
+        if let Ok(msg) = (VideoCloseSpec {
+            session_id,
+            reason: VideoStopReason::PermissionDenied,
+        })
+        .to_protocol_message()
+        {
+            let _ = streams.send(peer, &msg, now);
+        }
+        return;
+    }
     if let Some(mut old) = outgoing.remove(&peer) {
         old.shutdown();
     }
+    let fallback_synthetic = std::env::var_os("OINK_VIDEO_FALLBACK_SYNTHETIC").is_some_and(|v| v == "1");
     let source = if native_surfaces {
-        CaptureSource::ScreenCaptureKit
+        if cfg!(target_os = "macos") && !together_video::preflight_permission() {
+            if fallback_synthetic {
+                tracing::info!(
+                    ?peer,
+                    session_id,
+                    "screen recording ungranted; using synthetic fallback source"
+                );
+                CaptureSource::Synthetic {
+                    width: u32::from(max_width.clamp(320, 1920)),
+                    height: u32::from(max_height.clamp(240, 1080)),
+                    fps: fps.clamp(5, 60),
+                }
+            } else {
+                static MAC_SCREEN_PROMPTED: AtomicBool = AtomicBool::new(false);
+                if !MAC_SCREEN_PROMPTED.swap(true, Ordering::AcqRel) {
+                    let _ = std::thread::Builder::new()
+                        .name("together-screen-perm".into())
+                        .spawn(|| {
+                            let _ = together_video::request_permission();
+                        });
+                }
+                tracing::warn!(
+                    ?peer,
+                    session_id,
+                    "screen recording permission denied; rejecting VideoOpen"
+                );
+                if let Ok(msg) = (VideoCloseSpec {
+                    session_id,
+                    reason: VideoStopReason::PermissionDenied,
+                })
+                .to_protocol_message()
+                {
+                    let _ = streams.send(peer, &msg, now);
+                }
+                return;
+            }
+        } else {
+            CaptureSource::ScreenCaptureKit
+        }
     } else {
         CaptureSource::Synthetic {
             width: u32::from(max_width.clamp(320, 1280)),
@@ -1089,6 +1144,15 @@ fn start_outgoing_sender(
     match VideoSender::start(cfg) {
         Ok(sender) => {
             let (width, height) = sender.actual_dimensions();
+            tracing::info!(
+                ?peer,
+                session_id,
+                display_id = sender.actual_display_id(),
+                width,
+                height,
+                fps = sender.fps(),
+                "started VideoSender; sending VideoReady"
+            );
             let ready = VideoReadySpec {
                 session_id,
                 display_id: sender.actual_display_id(),
@@ -1119,6 +1183,7 @@ fn start_outgoing_sender(
             );
         }
         Err(err) => {
+            tracing::warn!(?peer, session_id, %err, "VideoSender::start failed");
             let reason = match err {
                 VideoError::PermissionDenied => VideoStopReason::PermissionDenied,
                 VideoError::Unsupported => VideoStopReason::Unsupported,
@@ -1147,7 +1212,7 @@ fn handle_inbound_message(
 ) {
     match msg {
         VideoWireMessage::Open(req) => {
-            tracing::debug!(
+            tracing::info!(
                 ?peer,
                 session_id = req.session_id,
                 paused = streams.is_paused(),
@@ -1169,7 +1234,7 @@ fn handle_inbound_message(
             );
         }
         VideoWireMessage::OpenWindow(req) => {
-            tracing::debug!(
+            tracing::info!(
                 ?peer,
                 session_id = req.session_id,
                 window_id = req.window_id,
@@ -1191,7 +1256,7 @@ fn handle_inbound_message(
             );
         }
         VideoWireMessage::Ready(ready) => {
-            tracing::debug!(
+            tracing::info!(
                 ?peer,
                 session_id = ready.session_id,
                 width = ready.width,
@@ -1264,6 +1329,7 @@ fn handle_inbound_message(
                     emit_views(node);
                 }
                 Err(err) => {
+                    tracing::warn!(?peer, session_id = ready.session_id, %err, "VideoReceiver initialization failed");
                     incoming.remove(&(peer, ready.session_id));
                     mark_viewer_failed(node, ready.session_id, err.to_string());
                     if let Ok(close) = (VideoCloseSpec {
@@ -1278,6 +1344,7 @@ fn handle_inbound_message(
             }
         }
         VideoWireMessage::Close(close) => {
+            tracing::info!(?peer, session_id = close.session_id, reason = ?close.reason, "received VideoClose");
             if outgoing.get(&peer).is_some_and(|o| o.session_id == close.session_id)
                 && let Some(mut tx) = outgoing.remove(&peer)
             {
@@ -1291,7 +1358,7 @@ fn handle_inbound_message(
                     sync_projected_portals(node);
                     emit_views(node);
                 } else {
-                    mark_viewer_failed(node, close.session_id, format!("对端停止投屏（{:?}）", close.reason));
+                    mark_viewer_failed(node, close.session_id, format_stop_reason(close.reason));
                 }
             }
         }
@@ -1375,9 +1442,15 @@ fn handle_inbound_message(
             let seq = node.inner.video.thumbnail_seq.fetch_add(1, Ordering::Relaxed);
             let ev_tx = tx_events.clone();
             let use_native = native_surfaces && node.native_services_enabled();
+            let fallback_synthetic = std::env::var_os("OINK_VIDEO_FALLBACK_SYNTHETIC").is_some_and(|v| v == "1");
             node.inner.rt.spawn_blocking(move || {
                 let encoded = if use_native {
-                    together_video::thumbnail::capture_live_jpeg_thumbnail(display_id, max_w, max_h)
+                    match together_video::thumbnail::capture_live_jpeg_thumbnail(display_id, max_w, max_h) {
+                        Ok(None) if fallback_synthetic => {
+                            together_video::thumbnail::synthetic_jpeg_thumbnail(max_w, max_h, seq).map(Some)
+                        }
+                        other => other,
+                    }
                 } else {
                     together_video::thumbnail::synthetic_jpeg_thumbnail(max_w, max_h, seq).map(Some)
                 };
@@ -1503,6 +1576,18 @@ fn handle_inbound_message(
     }
 }
 
+fn format_stop_reason(reason: VideoStopReason) -> String {
+    match reason {
+        VideoStopReason::PermissionDenied => {
+            "对端未授予「屏幕录制」权限，请在对端 Together 设置或系统隐私设置中开启屏幕录制".to_owned()
+        }
+        VideoStopReason::CaptureUnavailable => "对端屏幕或窗口采集不可用".to_owned(),
+        VideoStopReason::Unsupported => "对端当前环境不支持视频硬编解码或采集".to_owned(),
+        VideoStopReason::InternalError => "对端视频编码或传输异常中断".to_owned(),
+        other => format!("对端停止投屏（{other:?}）"),
+    }
+}
+
 fn mark_viewer_failed(node: &Node, session_id: u32, error: String) {
     let mut t = lock(&node.inner.video.table);
     if let Some(rec) = t.viewers.iter_mut().find(|v| v.session_id == session_id) {
@@ -1563,7 +1648,7 @@ fn run_sender_thread(
                 }
             }
             Err(err) => {
-                tracing::debug!(?peer, session_id, %err, "video sender exited");
+                tracing::warn!(?peer, session_id, %err, "video sender exited");
                 let _ = ev_tx.blocking_send(SenderEvent::Failed {
                     peer,
                     session_id,

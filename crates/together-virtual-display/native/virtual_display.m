@@ -24,6 +24,10 @@
 @property(nonatomic, assign) uint32_t productID;
 @property(nonatomic, assign) uint32_t serialNum;
 @property(nonatomic, strong) dispatch_queue_t queue;
+@property(nonatomic, assign) CGPoint redPrimary;
+@property(nonatomic, assign) CGPoint greenPrimary;
+@property(nonatomic, assign) CGPoint bluePrimary;
+@property(nonatomic, assign) CGPoint whitePoint;
 @end
 
 @protocol TogetherCGVirtualDisplayProto <NSObject>
@@ -95,6 +99,18 @@ void *together_vd_create(const char *name, uint32_t logical_w, uint32_t logical_
         desc.productID = 0x0001u;
         desc.serialNum = serial_num;
         desc.queue = dispatch_get_main_queue();
+        if ([(id)desc respondsToSelector:@selector(setRedPrimary:)]) {
+            desc.redPrimary = CGPointMake(0.6400, 0.3300);
+        }
+        if ([(id)desc respondsToSelector:@selector(setGreenPrimary:)]) {
+            desc.greenPrimary = CGPointMake(0.3000, 0.6000);
+        }
+        if ([(id)desc respondsToSelector:@selector(setBluePrimary:)]) {
+            desc.bluePrimary = CGPointMake(0.1500, 0.0600);
+        }
+        if ([(id)desc respondsToSelector:@selector(setWhitePoint:)]) {
+            desc.whitePoint = CGPointMake(0.3127, 0.3290);
+        }
 
         id<TogetherCGVirtualDisplayProto> display = [[dispCls alloc] initWithDescriptor:desc];
         if (display == nil || [display displayID] == 0) {

@@ -3,8 +3,8 @@ import { Button, Dialog, Icon, Tooltip, toast } from 'oink-ui';
 import type { DialogProps } from 'oink-ui';
 import { api, shell } from '../api/client';
 import { agent, useAgent } from '../api/store';
-import { tr, trNodes } from '../i18n';
-import type { MicrophonePluginStatus } from '../api/types';
+import { problemText, tr, trNodes } from '../i18n';
+import type { MicrophonePluginStatus, PermissionState } from '../api/types';
 import { PermissionButton } from '../permissions/PermissionRow';
 import { ProgressFill } from '../window/ProgressFill';
 
@@ -186,5 +186,40 @@ export function MicrophonePermission() {
         setPending(true);
         void api.requestPermission('microphone').then(()=>agent.query('permissions',api.permissions))
             .catch(()=>agent.fail('permission_denied')).finally(()=>setPending(false));
+    }}>{tr('前往授权')}</PermissionButton>;
+}
+
+export function ScreenRecordingPermission({ active }: { active: boolean }) {
+    const [state, setState] = useState<PermissionState>('NotDetermined');
+    const [pending, setPending] = useState(false);
+
+    useEffect(() => {
+        if (!active) return;
+        let cancelled = false;
+        const refresh = () => {
+            void api.screenRecordingPermission()
+                .then(next => { if (!cancelled) setState(next); })
+                .catch(() => {});
+        };
+        refresh();
+        const timer = window.setInterval(refresh, 1500);
+        window.addEventListener('focus', refresh);
+        return () => {
+            cancelled = true;
+            window.clearInterval(timer);
+            window.removeEventListener('focus', refresh);
+        };
+    }, [active]);
+
+    if (state === 'Granted') {
+        return <span className="ob-granted setp__granted"><Icon name="check-circle"/>{tr('已授权')}</span>;
+    }
+    return <PermissionButton variant="accent" loading={pending} onClick={() => {
+        setPending(true);
+        void api.requestPermission('screen_recording')
+            .then(() => api.screenRecordingPermission())
+            .then(next => setState(next))
+            .catch(() => toast.danger({ title: problemText('permission_denied') }))
+            .finally(() => setPending(false));
     }}>{tr('前往授权')}</PermissionButton>;
 }

@@ -31,8 +31,9 @@ use windows::Win32::Graphics::Dxgi::{
     IDXGIOutput1, IDXGIOutputDuplication,
 };
 use windows::Win32::Graphics::Gdi::{
-    DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplayMonitors, EnumDisplaySettingsW, GetMonitorInfoW, HDC, HMONITOR,
-    MONITORINFOEXW,
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CreateCompatibleDC, CreateDIBSection, DEVMODEW, DIB_RGB_COLORS,
+    DeleteDC, DeleteObject, ENUM_CURRENT_SETTINGS, EnumDisplayMonitors, EnumDisplaySettingsW, GetDC, GetMonitorInfoW,
+    HDC, HMONITOR, MONITORINFOEXW, ReleaseDC, SRCCOPY, SelectObject,
 };
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
 use windows::Win32::System::Threading::{
@@ -69,6 +70,7 @@ pub struct CapturedFrame {
 struct WinMonitor {
     hmonitor: isize,
     device_name: [u16; 32],
+    rect: RECT,
     info: DisplayInfo,
 }
 
@@ -125,6 +127,7 @@ unsafe extern "system" fn enum_monitor_cb(hmonitor: HMONITOR, _hdc: HDC, _rect: 
     list.push(WinMonitor {
         hmonitor: hmonitor.0 as isize,
         device_name: mi.szDevice,
+        rect: rc,
         info: DisplayInfo {
             id,
             pixel_width: phys_w,
@@ -626,6 +629,72 @@ impl DxgiPipeline {
     }
 }
 
+fn capture_gdi_static_frame(monitor: &WinMonitor, out_w: u32, out_h: u32) -> Option<(PixelBuffer, u64)> {
+    let src_w = (monitor.rect.right - monitor.rect.left).max(2) as i32;
+    let src_h = (monitor.rect.bottom - monitor.rect.top).max(2) as i32;
+    let out_w = out_w.max(2) & !1;
+    let out_h = out_h.max(2) & !1;
+    // SAFETY: 标准 GDI 桌面 DC 位块拷贝至 32-bit top-down DIB 后转换为 NV12。
+    unsafe {
+        let screen_dc = GetDC(None);
+        if screen_dc.is_invalid() {
+            return None;
+        }
+        let mem_dc = CreateCompatibleDC(Some(screen_dc));
+        if mem_dc.is_invalid() {
+            let _ = ReleaseDC(None, screen_dc);
+            return None;
+        }
+        let mut bmi = BITMAPINFO::default();
+        bmi.bmiHeader = BITMAPINFOHEADER {
+            biSize: size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: src_w,
+            biHeight: -src_h, // top-down DIB
+            biPlanes: 1,
+            biBitCount: 32,
+            biCompression: BI_RGB.0,
+            ..Default::default()
+        };
+        let mut bits: *mut std::ffi::c_void = std::ptr::null_mut();
+        let Ok(dib) = CreateDIBSection(Some(screen_dc), &bmi, DIB_RGB_COLORS, &mut bits, None, 0) else {
+            let _ = DeleteDC(mem_dc);
+            let _ = ReleaseDC(None, screen_dc);
+            return None;
+        };
+        if bits.is_null() {
+            let _ = DeleteObject(dib.into());
+            let _ = DeleteDC(mem_dc);
+            let _ = ReleaseDC(None, screen_dc);
+            return None;
+        }
+        let old = SelectObject(mem_dc, dib.into());
+        let blt_ok = BitBlt(
+            mem_dc,
+            0,
+            0,
+            src_w,
+            src_h,
+            Some(screen_dc),
+            monitor.rect.left,
+            monitor.rect.top,
+            SRCCOPY,
+        )
+        .is_ok();
+        let pb = if blt_ok {
+            let stride = (src_w as usize) * 4;
+            let slice = std::slice::from_raw_parts(bits.cast::<u8>(), stride * (src_h as usize));
+            PixelBuffer::from_bgra32_scaled(src_w as u32, src_h as u32, slice, stride, out_w, out_h)
+        } else {
+            None
+        };
+        SelectObject(mem_dc, old);
+        let _ = DeleteObject(dib.into());
+        let _ = DeleteDC(mem_dc);
+        let _ = ReleaseDC(None, screen_dc);
+        pb.map(|buffer| (buffer, now_ns()))
+    }
+}
+
 enum ActivePipeline {
     Wgc(WgcPipeline),
     Dxgi(DxgiPipeline),
@@ -682,10 +751,12 @@ fn run_capture_loop(
 
     let interval = Duration::from_secs_f64(1.0 / f64::from(config.fps.clamp(1, 120)));
     let sequence = AtomicU64::new(0);
+    let started_at = Instant::now();
+    let mut gdi_fallback_sent = false;
 
     while !stop.load(Ordering::Acquire) {
         let tick_start = Instant::now();
-        let captured = match &mut pipeline {
+        let mut captured = match &mut pipeline {
             ActivePipeline::Wgc(wgc) => wgc.poll_frame(&device, &ctx, out_w, out_h).ok().flatten(),
             ActivePipeline::Dxgi(dxgi) => match dxgi.poll_frame(&device, &ctx, out_w, out_h) {
                 Ok(frame) => frame,
@@ -698,6 +769,16 @@ fn run_capture_loop(
                 Err(_) => None,
             },
         };
+
+        if captured.is_some() {
+            gdi_fallback_sent = true;
+        } else if !gdi_fallback_sent
+            && config.window_id.is_none_or(|w| w == 0)
+            && started_at.elapsed() >= Duration::from_millis(120)
+        {
+            captured = capture_gdi_static_frame(&monitor, out_w, out_h);
+            gdi_fallback_sent = true;
+        }
 
         if let Some((buffer, display_time_ns)) = captured {
             let received_ns = now_ns();

@@ -50,7 +50,7 @@ pub(crate) fn options(net: oink_network::NetworkConfig) -> anyhow::Result<crate:
 }
 
 #[derive(Default)]
-struct NoDesktopInput {
+pub(crate) struct NoDesktopInput {
     worker: Mutex<Option<std::thread::JoinHandle<()>>>,
 }
 impl InputBackend for NoDesktopInput {

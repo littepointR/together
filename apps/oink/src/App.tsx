@@ -628,6 +628,18 @@ export function App() {
         () => new Set(state.screenViews.filter(v => (v.phase === 'connecting' || v.phase === 'streaming') && !!v.fullscreen).map(v => v.peer)),
         [state.screenViews],
     );
+    const failedScreenViewsRef = useRef(new Set<number>());
+    useEffect(() => {
+        for (const v of state.screenViews) {
+            if (v.phase === 'failed' && !failedScreenViewsRef.current.has(v.session_id)) {
+                failedScreenViewsRef.current.add(v.session_id);
+                toast.danger({
+                    title: tr('无法查看屏幕：{0}', v.error || tr('连接中断')),
+                    description: v.window_title || v.peer_name,
+                });
+            }
+        }
+    }, [state.screenViews]);
     const toggleScreenView = (id: string) => {
         const active = state.screenViews.find(v => v.peer === id && (v.phase === 'connecting' || v.phase === 'streaming'));
         if (active) {
@@ -809,7 +821,7 @@ export function App() {
             void (d.group === 'self' ? api.leaveGroup() : api.removeMember(d.id)).then(() => setLeaveId(null)).catch(fail); }}/>
       </>}
       <AddressDialog device={address.device} addresses={address.addresses} container={winEl} pending={address.pending} problem={address.problem} onCancel={address.cancel} onConfirm={(d,ip,port)=>{void address.save(d,ip,port);}}/>
-      <TaskSwitcherOverlay state={state.taskSwitcher} onSelect={index => { void api.taskSwitcherCommit(index).catch(e => toast.danger({ title: tr('切换设备失败'), description: failureText(e) })); }} onCancel={() => { void api.taskSwitcherCancel().catch(e => toast.danger({ title: tr('取消切换失败'), description: failureText(e) })); }}/>
+      {!inTauri && <TaskSwitcherOverlay state={state.taskSwitcher} onSelect={index => { void api.taskSwitcherCommit(index).catch(e => toast.danger({ title: tr('切换设备失败'), description: failureText(e) })); }} onCancel={() => { void api.taskSwitcherCancel().catch(e => toast.danger({ title: tr('取消切换失败'), description: failureText(e) })); }}/>}
       <Confirmer />{winEl && <Toaster container={winEl} position="bottom-right" mobilePosition="bottom-right" max={3} />}
     </div>
   </OinkProvider>;

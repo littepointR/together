@@ -889,6 +889,9 @@ impl AgentApi for RemoteApi {
     fn permissions(&self) -> ApiResult<Vec<PermissionItem>> {
         self.call(Request::Permissions)
     }
+    fn screen_recording_permission(&self) -> ApiResult<oink_foundation::input::PermissionState> {
+        self.call(Request::ScreenRecordingPermission)
+    }
     fn request_permission(&self, kind: PermissionKind) -> ApiResult<()> {
         self.call(Request::RequestPermission { kind })
     }

@@ -1626,6 +1626,8 @@ pub enum PermissionKind {
     LocalNetwork,
     /// Optional macOS system-audio capture permission.
     AudioCapture,
+    /// Optional macOS screen recording permission (`CGPreflightScreenCaptureAccess`).
+    ScreenRecording,
     /// Optional microphone capture, requested only by an explicit Grant action.
     Microphone,
     /// Windows 防火墙入站规则（按应用放行 QUIC/发现 UDP 与 Low TCP，包含系统分配的端口）。
@@ -1650,6 +1652,9 @@ impl PermissionKind {
             Self::LocalNetwork => Some("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension"),
             Self::Microphone => Some("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"),
             Self::AudioCapture => Some("x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture"),
+            Self::ScreenRecording => {
+                Some("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+            }
             Self::Firewall | Self::SystemService => None,
         }
     }
@@ -2151,6 +2156,11 @@ pub trait AgentApi: Send + Sync {
     fn set_diagnostics_enabled(&self, _enabled: bool) -> ApiResult<()>;
 
     // 权限与引导（core）
+    fn screen_recording_permission(&self) -> ApiResult<PermissionState> {
+        Err(ApiError::Unsupported {
+            message: "screen recording permission unavailable".into(),
+        })
+    }
     fn permissions(&self) -> ApiResult<Vec<PermissionItem>>;
     /// 触发系统的权限询问（例如 macOS 辅助功能的弹窗、本地网络的首次发现）。
     fn request_permission(&self, kind: PermissionKind) -> ApiResult<()>;
@@ -2560,6 +2570,7 @@ pub enum Request {
         enabled: bool,
     },
     Permissions,
+    ScreenRecordingPermission,
     RequestPermission {
         kind: PermissionKind,
     },
@@ -2671,6 +2682,7 @@ pub enum Reply {
     ReportStatusChanged(crate::telemetry::ReportStatus),
     LaunchAtLogin(LaunchAtLoginStatus),
     Permissions(Vec<PermissionItem>),
+    PermissionState(PermissionState),
     GeometryOpt(Option<LayoutGeometry>),
     LaunchAtLoginStatus(LaunchAtLoginStatus),
     Wallpapers(Vec<ScreenWallpaper>),
@@ -2903,6 +2915,7 @@ pub fn dispatch<A: AgentApi + ?Sized>(api: &A, req: Request) -> ApiResult<Reply>
         R::DiagnosticsStatus => api.diagnostics_status().map(Reply::DiagnosticsStatus),
         R::SetDiagnosticsEnabled { enabled } => unit(api.set_diagnostics_enabled(enabled)),
         R::Permissions => api.permissions().map(Reply::Permissions),
+        R::ScreenRecordingPermission => api.screen_recording_permission().map(Reply::PermissionState),
         R::RequestPermission { kind } => unit(api.request_permission(kind)),
         R::OpenPermissionSettings { kind } => unit(api.open_permission_settings(kind)),
         R::CompleteOnboarding => unit(api.complete_onboarding()),

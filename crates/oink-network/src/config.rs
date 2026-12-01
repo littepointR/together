@@ -36,17 +36,53 @@ pub struct NetworkConfig {
 
 impl Default for NetworkConfig {
     fn default() -> Self {
+        let port = std::env::var("OINK_PORT")
+            .ok()
+            .and_then(|s| s.parse::<u16>().ok())
+            .unwrap_or(DEFAULT_PORT);
+        let bulk_port = if port == 0 { 0 } else { port.saturating_add(2) };
+        let bind_ip = match std::env::var("OINK_BIND_LOCALHOST").ok().as_deref() {
+            Some("1" | "true") => IpAddr::V4(Ipv4Addr::LOCALHOST),
+            _ => IpAddr::V4(Ipv4Addr::UNSPECIFIED),
+        };
+        let mdns = match std::env::var("OINK_MDNS").ok().as_deref() {
+            Some("off" | "none" | "0") => MdnsMode::Off,
+            Some("builtin") => MdnsMode::Builtin,
+            _ => MdnsMode::System,
+        };
+        let beacon = !matches!(
+            std::env::var("OINK_BEACON").ok().as_deref(),
+            Some("0" | "off" | "false")
+        );
+        let beacon_ports = match std::env::var("OINK_BEACON_PORTS").ok() {
+            Some(raw) => raw
+                .split(',')
+                .filter_map(|part| part.trim().parse::<u16>().ok())
+                .collect(),
+            None => {
+                if port == 0 {
+                    Vec::new()
+                } else {
+                    vec![port.saturating_add(1)]
+                }
+            }
+        };
+        let device_name = std::env::var("OINK_DEVICE_NAME")
+            .ok()
+            .filter(|name| !name.trim().is_empty())
+            .unwrap_or_else(default_device_name);
+
         Self {
             data_dir: oink_foundation::paths::data_dir(),
-            device_name: default_device_name(),
+            device_name,
             os: std::env::consts::OS.to_string(),
-            bind_ip: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
-            port: DEFAULT_PORT,
-            bulk_port: DEFAULT_PORT + 2,
+            bind_ip,
+            port,
+            bulk_port,
             bulk_pacing: true,
-            mdns: MdnsMode::System,
-            beacon: true,
-            beacon_ports: vec![DEFAULT_PORT + 1],
+            mdns,
+            beacon,
+            beacon_ports,
         }
     }
 }

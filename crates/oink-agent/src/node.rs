@@ -111,7 +111,15 @@ impl NodeOptions {
             oink_winsvc::backend::uiaccess()?,
             "Windows 后台需要 TogetherInput 系统服务提供 UIAccess；请通过已安装的 Together 打开"
         );
-        let input = oink_input::platform_backend().map_err(|e| anyhow::anyhow!("输入 backend：{e}"))?;
+        let no_desktop_input = matches!(
+            std::env::var("OINK_NO_DESKTOP_INPUT").ok().as_deref(),
+            Some("1" | "true")
+        );
+        let input: Arc<dyn InputBackend> = if no_desktop_input {
+            Arc::new(crate::backend::smoke::NoDesktopInput::default())
+        } else {
+            Arc::from(oink_input::platform_backend().map_err(|e| anyhow::anyhow!("输入 backend：{e}"))?)
+        };
         let display = oink_display::platform_backend().map_err(|e| anyhow::anyhow!("显示器 backend：{e}"))?;
         let displays = display.displays().map_err(|e| anyhow::anyhow!("枚举显示器：{e}"))?;
         let clipboard = match oink_clipboard::platform_backend() {
@@ -123,7 +131,7 @@ impl NodeOptions {
         };
         Ok(Self {
             net,
-            input: Arc::from(input),
+            input,
             displays,
             display_backend: Some(Arc::from(display)),
             clipboard,

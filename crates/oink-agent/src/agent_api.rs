@@ -345,9 +345,12 @@ fn platform_permission_kinds(os: Os, macos_major: i64) -> &'static [PermissionKi
     }
 }
 
+#[cfg(target_os = "macos")]
+static SCREEN_RECORDING_REQUESTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn permission_settings_target(kind: PermissionKind, os: Os, macos_major: i64) -> Option<&'static str> {
     if !platform_permission_kinds(os, macos_major).contains(&kind)
-        && !(os == Os::Macos && kind == PermissionKind::AudioCapture)
+        && !(os == Os::Macos && matches!(kind, PermissionKind::AudioCapture | PermissionKind::ScreenRecording))
     {
         return None;
     }
@@ -383,7 +386,10 @@ fn permission_request_action(
             if before == PermissionState::Denied
                 && matches!(
                     kind,
-                    PermissionKind::LocalNetwork | PermissionKind::AudioCapture | PermissionKind::Microphone
+                    PermissionKind::LocalNetwork
+                        | PermissionKind::AudioCapture
+                        | PermissionKind::ScreenRecording
+                        | PermissionKind::Microphone
                 ) =>
         {
             // A prior, observed decision cannot be re-prompted by these APIs.
@@ -1826,6 +1832,14 @@ impl AgentApi for Node {
                     oink_audio::CapturePreflight::Denied => PermissionState::Denied,
                     _ => PermissionState::NotDetermined,
                 }
+            } else if kind == PermissionKind::ScreenRecording {
+                if together_video::preflight_permission() {
+                    PermissionState::Granted
+                } else if SCREEN_RECORDING_REQUESTED.swap(true, std::sync::atomic::Ordering::AcqRel) {
+                    PermissionState::Denied
+                } else {
+                    PermissionState::NotDetermined
+                }
             } else {
                 permission_items(self)
                     .into_iter()
@@ -1856,6 +1870,10 @@ impl AgentApi for Node {
                                 oink_audio::capture_permission_preflight(),
                                 oink_audio::CapturePreflight::Authorized
                             )
+                        }
+                        PermissionKind::ScreenRecording => {
+                            together_video::request_permission();
+                            together_video::preflight_permission()
                         }
                         PermissionKind::LocalNetwork => {
                             mac_permissions::request_local_network();
@@ -1992,6 +2010,25 @@ impl AgentApi for Node {
 
     fn remove_virtual_display(&self, id: u32) -> ApiResult<crate::virtual_display::VirtualDisplayStatus> {
         crate::virtual_display::remove(self, id)
+    }
+
+    fn screen_recording_permission(&self) -> ApiResult<PermissionState> {
+        #[cfg(target_os = "macos")]
+        {
+            if !self.inner.native_services {
+                Ok(PermissionState::NotDetermined)
+            } else if together_video::preflight_permission() {
+                Ok(PermissionState::Granted)
+            } else if SCREEN_RECORDING_REQUESTED.load(std::sync::atomic::Ordering::Acquire) {
+                Ok(PermissionState::Denied)
+            } else {
+                Ok(PermissionState::NotGranted)
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            Ok(PermissionState::NotApplicable)
+        }
     }
 
     fn remote_windows(&self, peer: DeviceKey) -> ApiResult<Vec<crate::video::RemoteWindowEntry>> {
@@ -2247,7 +2284,13 @@ mod permission_tests {
     fn requests_do_not_open_settings_alongside_possible_dialogs() {
         use PermissionRequestOutcome::*;
         use std::cell::RefCell;
-        for kind in [Accessibility, InputMonitoring, LocalNetwork, AudioCapture] {
+        for kind in [
+            Accessibility,
+            InputMonitoring,
+            LocalNetwork,
+            AudioCapture,
+            ScreenRecording,
+        ] {
             for before in [
                 PermissionState::NotDetermined,
                 PermissionState::Denied,
@@ -2271,7 +2314,7 @@ mod permission_tests {
                     let fallback = matches!(outcome, Unavailable)
                         || (matches!(outcome, MayPrompt)
                             && before == PermissionState::Denied
-                            && matches!(kind, LocalNetwork | AudioCapture));
+                            && matches!(kind, LocalNetwork | AudioCapture | ScreenRecording));
                     assert_eq!(
                         *calls.borrow(),
                         if fallback {
@@ -2308,7 +2351,13 @@ mod permission_tests {
 
     #[test]
     fn settings_targets_exist_on_the_reported_platform_and_version() {
-        for kind in [Accessibility, InputMonitoring, LocalNetwork, AudioCapture] {
+        for kind in [
+            Accessibility,
+            InputMonitoring,
+            LocalNetwork,
+            AudioCapture,
+            ScreenRecording,
+        ] {
             assert_eq!(permission_settings_target(kind, Os::Windows, 0), None);
         }
         for kind in [Firewall, SystemService] {
@@ -2326,6 +2375,10 @@ mod permission_tests {
         assert_eq!(
             permission_settings_target(AudioCapture, Os::Macos, 14),
             AudioCapture.macos_settings_url()
+        );
+        assert_eq!(
+            permission_settings_target(ScreenRecording, Os::Macos, 14),
+            ScreenRecording.macos_settings_url()
         );
         assert_eq!(permission_settings_target(Firewall, Os::Linux, 0), None);
     }

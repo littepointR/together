@@ -11,7 +11,7 @@ import type { AutoUnlockFailure, AutoUnlockStatus, AutoUnlockSyncSkip } from '..
 import { agent, useAgent } from '../api/store';
 import { MicrophoneInput } from './MicrophoneInput';
 import { ScreenPointerGains } from './ScreenPointerGains';
-import { VirtualMicrophoneDescription, VirtualMicrophone, MicrophonePermission } from './VirtualMicrophone';
+import { VirtualMicrophoneDescription, VirtualMicrophone, MicrophonePermission, ScreenRecordingPermission } from './VirtualMicrophone';
 import { GainControl } from './GainControl';
 import { KeyMapControl } from './KeyMap';
 import { AudioQualityChart } from './AudioQualityChart';
@@ -429,6 +429,7 @@ export function SettingsPage({ open, platform, api, capsIme, query, jump, onActi
             case 'virtualMicrophone': return {desc:<VirtualMicrophoneDescription windows={platform==='win'}/>,node:<VirtualMicrophone windows={platform==='win'} active={open}/>};
             case 'microphoneInput': return {node:<MicrophoneInput/>};
             case 'microphonePermission': return {node:<MicrophonePermission/>};
+            case 'screenRecordingPermission': return {node:<ScreenRecordingPermission active={open}/>};
             case 'audioEncodingQuality': return {node:<Select size="sm" aria-label={label} value={prefs.audioEncodingQuality} onChange={(v) => set('audioEncodingQuality', v as Prefs['audioEncodingQuality'])} options={[{value:'smooth',label:tr('流畅')},{value:'quality',label:tr('质量')},{value:'lossless',label:tr('无损')}]}/>};
             case 'audioDevice': {
                 const list = agentState.audio?.devices.find(d => d.device.map(v => v.toString(16).padStart(2, '0')).join('') === agentState.overview?.this_device.id)?.outputs ?? [];

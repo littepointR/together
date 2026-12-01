@@ -101,6 +101,7 @@ export const api = {
   setDiagnosticsEnabled: (enabled: boolean) => call<null>("set_diagnostics_enabled", { enabled }),
 
   permissions: () => call<T.PermissionItem[]>("permissions"),
+  screenRecordingPermission: () => call<T.PermissionState>("screen_recording_permission"),
   requestPermission: (kind: T.PermissionKind) => call<null>("request_permission", { kind }),
   openPermissionSettings: (kind: T.PermissionKind) => call<null>("open_permission_settings", { kind }),
   completeOnboarding: () => call<null>("complete_onboarding"),

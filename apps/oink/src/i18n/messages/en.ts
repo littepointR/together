@@ -1082,4 +1082,8 @@ export const en = {
   "移除虚拟显示器": "Remove virtual display",
   "虚拟显示器操作失败": "Could not update virtual display",
   "无法刷新窗口列表": "Could not refresh remote windows",
+  "屏幕录制": "Screen Recording",
+  "用于向其它设备投射本机屏幕与实况预览": "Project this device's screen and live preview thumbnails to other devices",
+  "权限 屏幕 录屏 投屏 隐私": "permission screen recording capture privacy",
+  "连接中断": "Connection interrupted",
 } as const satisfies Record<string, Message>;

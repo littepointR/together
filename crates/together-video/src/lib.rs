@@ -45,7 +45,7 @@ pub enum VideoError {
 pub use congestion::BitrateController;
 pub use receiver::{ReceiveOutcome, ReceiverConfig, RenderSink, VideoReceiver};
 pub use sender::{CaptureSource, SenderConfig, VideoSender};
-pub use together_capture::{CapturableWindow, activate_window, list_windows};
+pub use together_capture::{CapturableWindow, activate_window, list_windows, preflight_permission, request_permission};
 pub use together_render::WindowGeometry;
 pub use wire::{
     AssembledFrame, FrameReassembler, MAX_ASSEMBLED_FRAME_BYTES, MAX_CHUNK_PAYLOAD, RemoteWindowSpec,

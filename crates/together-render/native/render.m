@@ -66,6 +66,11 @@ static void together_render_update_geometry(TogetherRenderWindow *win, bool noti
         return;
     }
     NSView *view = window.contentView;
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    win->display_layer.frame = view.bounds;
+    win->display_layer.contentsScale = window.backingScaleFactor > 0 ? window.backingScaleFactor : 2.0;
+    [CATransaction commit];
     NSRect rectInWin = [view convertRect:view.bounds toView:nil];
     NSRect screenRect = [window convertRectToScreen:rectInWin];
     CGFloat mainH = CGDisplayBounds(CGMainDisplayID()).size.height;
@@ -74,7 +79,7 @@ static void together_render_update_geometry(TogetherRenderWindow *win, bool noti
         .y = (double)(mainH - (screenRect.origin.y + screenRect.size.height)),
         .width = (double)screenRect.size.width,
         .height = (double)screenRect.size.height,
-        .active = window.isVisible && !window.isMiniaturized && window.isKeyWindow && [NSApp isActive],
+        .active = window.isVisible && !window.isMiniaturized && (window.isKeyWindow || [NSApp isActive]),
         .fullscreen = (window.styleMask & NSWindowStyleMaskFullScreen) != 0,
     };
 
@@ -160,6 +165,25 @@ static void together_render_update_geometry(TogetherRenderWindow *win, bool noti
 
 @end
 
+static void activate_window_and_app(NSWindow *window) {
+    if (window == nil) {
+        return;
+    }
+    if ([window isMiniaturized]) {
+        [window deminiaturize:nil];
+    }
+    [window orderFrontRegardless];
+    [window makeKeyAndOrderFront:nil];
+    if (@available(macOS 14.0, *)) {
+        [NSApp activate];
+    } else {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        [NSApp activateIgnoringOtherApps:YES];
+#pragma clang diagnostic pop
+    }
+}
+
 static void run_on_main_sync(dispatch_block_t block) {
     if ([NSThread isMainThread]) {
         block();
@@ -241,8 +265,12 @@ void *together_render_window_create(const char *title, uint32_t w_pt, uint32_t h
             layer.backgroundColor = CGColorGetConstantColor(kCGColorBlack);
 
             NSView *view = [[NSView alloc] initWithFrame:frame];
-            view.wantsLayer = YES;
+            view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+            layer.frame = view.bounds;
+            layer.autoresizingMask = kCALayerWidthSizable | kCALayerHeightSizable;
+            layer.contentsScale = window.backingScaleFactor > 0 ? window.backingScaleFactor : 2.0;
             view.layer = layer;
+            view.wantsLayer = YES;
             window.contentView = view;
 
             TogetherRenderWindowDelegate *delegate = [[TogetherRenderWindowDelegate alloc] init];
@@ -258,16 +286,15 @@ void *together_render_window_create(const char *title, uint32_t w_pt, uint32_t h
                                                          name:NSApplicationDidResignActiveNotification
                                                        object:nil];
 
-            if ([NSApp activationPolicy] == NSApplicationActivationPolicyProhibited) {
-                [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
-            }
-            [window makeKeyAndOrderFront:nil];
-            [NSApp activateIgnoringOtherApps:YES];
-
             win->window = window;
             win->display_layer = layer;
             win->delegate = delegate;
-            together_render_update_geometry(win, false);
+
+            if ([NSApp activationPolicy] == NSApplicationActivationPolicyProhibited) {
+                [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+            }
+            activate_window_and_app(window);
+            together_render_update_geometry(win, true);
         }
     });
 
@@ -285,11 +312,7 @@ void together_render_window_focus(void *win_ptr) {
     run_on_main_sync(^{
         @autoreleasepool {
             if (!atomic_load_explicit(&win->closing, memory_order_acquire) && win->window != nil) {
-                if ([win->window isMiniaturized]) {
-                    [win->window deminiaturize:nil];
-                }
-                [win->window makeKeyAndOrderFront:nil];
-                [NSApp activateIgnoringOtherApps:YES];
+                activate_window_and_app(win->window);
                 together_render_update_geometry(win, true);
             }
         }

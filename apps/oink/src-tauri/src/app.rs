@@ -186,6 +186,24 @@ async fn api_call(
     execute_api_call(window, state, crate::update_window::decode(request)?).await
 }
 
+#[cfg(target_os = "macos")]
+fn yield_activation_to_backend(app: &AppHandle) {
+    if let Err(error) = app.run_on_main_thread(|| {
+        if let Some(mtm) = objc2::MainThreadMarker::new() {
+            let ns_app = objc2_app_kit::NSApplication::sharedApplication(mtm);
+            let identifier = objc2_foundation::NSString::from_str("io.github.littepointr.together");
+            let running = objc2_app_kit::NSRunningApplication::runningApplicationsWithBundleIdentifier(&identifier);
+            if let Some(backend) = running.firstObject() {
+                ns_app.yieldActivationToApplication(&backend);
+            } else {
+                ns_app.yieldActivationToApplicationWithBundleIdentifier(&identifier);
+            }
+        }
+    }) {
+        tracing::debug!(%error, "could not yield activation to backend");
+    }
+}
+
 async fn execute_api_call(
     window: tauri::WebviewWindow,
     state: State<'_, Backend>,
@@ -204,6 +222,13 @@ async fn execute_api_call(
     let api = state.api.clone().ok_or_else(|| ApiError::Unavailable {
         message: "服务尚未启动，请退出 Together 后重新打开。".into(),
     })?;
+    #[cfg(target_os = "macos")]
+    if matches!(
+        &request,
+        Request::OpenScreenView(_) | Request::SetScreenViewFullscreen { .. } | Request::TaskSwitcherCommit { .. }
+    ) {
+        yield_activation_to_backend(window.app_handle());
+    }
     let installing = matches!(
         &request,
         Request::Update {

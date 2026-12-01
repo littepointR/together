@@ -191,6 +191,12 @@ export function SideContextMenu({ devices, screens = [], onHideScreen, onViewScr
     const alive = !!(device || screen || request || peer);
     useEffect(() => { if (open && !alive)
         setOpen(false); }, [open, alive]);
+    const refreshRemoteWindowsRef = useRef(onRefreshRemoteWindows);
+    refreshRemoteWindowsRef.current = onRefreshRemoteWindows;
+    useEffect(() => {
+        if (!open || !device || device.group === 'self' || device.group === 'offline') return;
+        refreshRemoteWindowsRef.current?.(device.id);
+    }, [open, device?.id, device?.group]);
     const lastBody = useRef<ReactNode>(null);
     const panel = !!device;
     const onKeyDownCapture = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -240,7 +246,7 @@ export function SideContextMenu({ devices, screens = [], onHideScreen, onViewScr
               {onRefreshRemoteWindows && <MenuItem icon="refresh" onSelect={() => onRefreshRemoteWindows(d.id)}>{tr('刷新窗口列表')}</MenuItem>}
               {(remoteWindows?.[d.id] ?? []).slice(0, 8).map(win => (
                 <MenuItem key={win.window_id} icon={ScreenViewIcon} onSelect={() => onOpenWindowView?.(d.id, win)}>
-                  {win.app_name ? `${win.app_name} — ${win.title}` : win.title}
+                  {win.app_name && win.title && win.title !== win.app_name ? `${win.app_name} — ${win.title}` : (win.title || win.app_name)}
                 </MenuItem>
               ))}
             </MenuSub>}

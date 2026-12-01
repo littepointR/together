@@ -7,14 +7,15 @@ use std::mem::ManuallyDrop;
 use std::ptr;
 
 use windows::Win32::Media::MediaFoundation::{
-    IMFActivate, IMFMediaBuffer, IMFSample, IMFTransform, MF_E_TRANSFORM_NEED_MORE_INPUT, MF_TRANSFORM_ASYNC_UNLOCK,
-    MF_VERSION, MFCreateMemoryBuffer, MFCreateSample, MFSTARTUP_NOSOCKET, MFShutdown, MFStartup,
-    MFT_ENUM_FLAG_ASYNCMFT, MFT_ENUM_FLAG_HARDWARE, MFT_ENUM_FLAG_SORTANDFILTER, MFT_ENUM_FLAG_SYNCMFT,
-    MFT_OUTPUT_DATA_BUFFER, MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES, MFT_OUTPUT_STREAM_PROVIDES_SAMPLES,
-    MFT_REGISTER_TYPE_INFO, MFTEnumEx,
+    IMFActivate, IMFMediaBuffer, IMFMediaEventGenerator, IMFSample, IMFTransform, METransformDrainComplete,
+    METransformHaveOutput, METransformNeedInput, MF_E_NO_EVENTS_AVAILABLE, MF_E_TRANSFORM_NEED_MORE_INPUT,
+    MF_E_TRANSFORM_STREAM_CHANGE, MF_EVENT_FLAG_NO_WAIT, MF_TRANSFORM_ASYNC, MF_TRANSFORM_ASYNC_UNLOCK, MF_VERSION,
+    MFCreateMemoryBuffer, MFCreateSample, MFSTARTUP_NOSOCKET, MFShutdown, MFStartup, MFT_ENUM_FLAG_ASYNCMFT,
+    MFT_ENUM_FLAG_HARDWARE, MFT_ENUM_FLAG_SORTANDFILTER, MFT_ENUM_FLAG_SYNCMFT, MFT_OUTPUT_DATA_BUFFER,
+    MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES, MFT_OUTPUT_STREAM_PROVIDES_SAMPLES, MFT_REGISTER_TYPE_INFO, MFTEnumEx,
 };
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoTaskMemFree, CoUninitialize};
-use windows::core::GUID;
+use windows::core::{GUID, Interface};
 
 use crate::CodecError;
 
@@ -51,30 +52,161 @@ pub(crate) const fn unpack_u32_pair(packed: u64) -> (u32, u32) {
     ((packed >> 32) as u32, (packed & 0xFFFF_FFFF) as u32)
 }
 
+pub(crate) struct ActivatedMft {
+    pub(crate) mft: IMFTransform,
+    pub(crate) hardware: bool,
+    pub(crate) is_async: bool,
+}
+
+pub(crate) struct AsyncEventPump {
+    event_gen: Option<IMFMediaEventGenerator>,
+    need_input: usize,
+    have_output: usize,
+    drain_complete: bool,
+}
+
+impl AsyncEventPump {
+    pub(crate) fn new(mft: &IMFTransform, is_async: bool) -> Result<Self, CodecError> {
+        let event_gen = if is_async {
+            Some(
+                mft.cast::<IMFMediaEventGenerator>()
+                    .map_err(|e| CodecError::Os(e.code().0))?,
+            )
+        } else {
+            None
+        };
+        Ok(Self {
+            event_gen,
+            need_input: 0,
+            have_output: 0,
+            drain_complete: false,
+        })
+    }
+
+    pub(crate) fn is_async(&self) -> bool {
+        self.event_gen.is_some()
+    }
+
+    pub(crate) fn requeue_have_output(&mut self) {
+        if self.event_gen.is_some() {
+            self.have_output += 1;
+        }
+    }
+
+    pub(crate) fn pump(&mut self) -> Result<(), CodecError> {
+        let Some(event_gen) = self.event_gen.as_ref() else {
+            return Ok(());
+        };
+        loop {
+            // SAFETY: 非阻塞排空所有已到达的异步 MFT 事件。
+            match unsafe { event_gen.GetEvent(MF_EVENT_FLAG_NO_WAIT) } {
+                Ok(ev) => {
+                    // SAFETY: `ev` 为有效的 `IMFMediaEvent`。
+                    let ev_type = unsafe { ev.GetType() }.map_err(|e| CodecError::Os(e.code().0))?;
+                    if ev_type == METransformNeedInput.0 as u32 {
+                        self.need_input += 1;
+                    } else if ev_type == METransformHaveOutput.0 as u32 {
+                        self.have_output += 1;
+                    } else if ev_type == METransformDrainComplete.0 as u32 {
+                        self.drain_complete = true;
+                    }
+                }
+                Err(e) if e.code() == MF_E_NO_EVENTS_AVAILABLE => break,
+                Err(e) => return Err(CodecError::Os(e.code().0)),
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn wait_need_input(&mut self, timeout: std::time::Duration) -> Result<bool, CodecError> {
+        if !self.is_async() {
+            return Ok(true);
+        }
+        let deadline = std::time::Instant::now() + timeout;
+        loop {
+            self.pump()?;
+            if self.need_input > 0 {
+                self.need_input -= 1;
+                return Ok(true);
+            }
+            if std::time::Instant::now() >= deadline {
+                return Ok(false);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+
+    pub(crate) fn consume_have_output(&mut self, timeout: std::time::Duration) -> Result<bool, CodecError> {
+        if !self.is_async() {
+            return Ok(true);
+        }
+        let deadline = std::time::Instant::now() + timeout;
+        loop {
+            self.pump()?;
+            if self.have_output > 0 {
+                self.have_output -= 1;
+                return Ok(true);
+            }
+            if std::time::Instant::now() >= deadline {
+                return Ok(false);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+}
+
 pub(crate) fn activate_mft(
     category: GUID,
     input: MFT_REGISTER_TYPE_INFO,
     output: MFT_REGISTER_TYPE_INFO,
     require_hardware: bool,
-) -> Result<(IMFTransform, bool), CodecError> {
-    if let Some(mft) = try_activate_mft(
+) -> Result<ActivatedMft, CodecError> {
+    if let Some((mft, is_async)) = try_activate_mft(
         category,
         &input,
         &output,
         MFT_ENUM_FLAG_HARDWARE | MFT_ENUM_FLAG_SORTANDFILTER,
     )? {
-        return Ok((mft, true));
+        return Ok(ActivatedMft {
+            mft,
+            hardware: true,
+            is_async,
+        });
     }
     if require_hardware {
         return Err(CodecError::Unsupported);
     }
-    if let Some(mft) = try_activate_mft(
+    activate_sync_mft(category, input, output)
+}
+
+pub(crate) fn activate_sync_mft(
+    category: GUID,
+    input: MFT_REGISTER_TYPE_INFO,
+    output: MFT_REGISTER_TYPE_INFO,
+) -> Result<ActivatedMft, CodecError> {
+    if let Some((mft, is_async)) = try_activate_mft(
+        category,
+        &input,
+        &output,
+        MFT_ENUM_FLAG_SYNCMFT | MFT_ENUM_FLAG_SORTANDFILTER,
+    )? {
+        return Ok(ActivatedMft {
+            mft,
+            hardware: false,
+            is_async,
+        });
+    }
+    if let Some((mft, is_async)) = try_activate_mft(
         category,
         &input,
         &output,
         MFT_ENUM_FLAG_SYNCMFT | MFT_ENUM_FLAG_ASYNCMFT | MFT_ENUM_FLAG_SORTANDFILTER,
     )? {
-        return Ok((mft, false));
+        return Ok(ActivatedMft {
+            mft,
+            hardware: false,
+            is_async,
+        });
     }
     Err(CodecError::Unsupported)
 }
@@ -84,7 +216,7 @@ fn try_activate_mft(
     input: &MFT_REGISTER_TYPE_INFO,
     output: &MFT_REGISTER_TYPE_INFO,
     flags: windows::Win32::Media::MediaFoundation::MFT_ENUM_FLAG,
-) -> Result<Option<IMFTransform>, CodecError> {
+) -> Result<Option<(IMFTransform, bool)>, CodecError> {
     let mut activates: *mut Option<IMFActivate> = ptr::null_mut();
     let mut count = 0u32;
     // SAFETY: 输出数组由 Media Foundation 分配并在本函数末尾通过 `CoTaskMemFree` 统一释放。
@@ -99,21 +231,24 @@ fn try_activate_mft(
         return Ok(None);
     }
 
-    let mut chosen: Option<IMFTransform> = None;
+    let mut chosen: Option<(IMFTransform, bool)> = None;
     // SAFETY: `MFTEnumEx` 保证写入了 `count` 个槽位的 `Option<IMFActivate>`。
     let slice = unsafe { std::slice::from_raw_parts_mut(activates, count as usize) };
     for slot in slice.iter_mut() {
         if chosen.is_none()
             && let Some(act) = slot.as_ref()
-            // SAFETY: 激活 MFT 实例并按需解锁异步属性。
+            // SAFETY: 激活 MFT 实例并仅在声明为异步 MFT 时解锁。
             && let Ok(mft) = unsafe { act.ActivateObject::<IMFTransform>() }
         {
-            // SAFETY: 若为异步 MFT，解锁后方能同步调用 `SetInputType` / `ProcessInput`。
+            let mut is_async = false;
+            // SAFETY: 检查 `MF_TRANSFORM_ASYNC`；仅异步 MFT 需要写入 `MF_TRANSFORM_ASYNC_UNLOCK`。
             if let Ok(attrs) = unsafe { mft.GetAttributes() } {
-                // SAFETY: 设置 `MF_TRANSFORM_ASYNC_UNLOCK` 为非零以启用异步 MFT。
-                let _ = unsafe { attrs.SetUINT32(&MF_TRANSFORM_ASYNC_UNLOCK, 1) };
+                is_async = unsafe { attrs.GetUINT32(&MF_TRANSFORM_ASYNC) }.unwrap_or(0) != 0;
+                if is_async {
+                    let _ = unsafe { attrs.SetUINT32(&MF_TRANSFORM_ASYNC_UNLOCK, 1) };
+                }
             }
-            chosen = Some(mft);
+            chosen = Some((mft, is_async));
         }
         // SAFETY: 逐项释放 `IMFActivate` COM 引用。
         drop(slot.take());
@@ -176,6 +311,7 @@ pub(crate) fn read_mf_sample_bytes(sample: &IMFSample) -> Result<Vec<u8>, CodecE
 
 pub(crate) fn drain_mft_output(
     mft: &IMFTransform,
+    async_events: Option<&mut AsyncEventPump>,
     mut on_sample: impl FnMut(IMFSample, i64) -> Result<(), CodecError>,
 ) -> Result<bool, CodecError> {
     // SAFETY: 查询输出流是否由 MFT 自行分配样本，或需要调用方预分配样本。
@@ -184,8 +320,18 @@ pub(crate) fn drain_mft_output(
         & (MFT_OUTPUT_STREAM_PROVIDES_SAMPLES.0 | MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES.0) as u32)
         != 0;
     let mut stream_changed = false;
+    let mut async_events = async_events;
+    let mut first_wait = std::time::Duration::from_millis(25);
 
     loop {
+        if let Some(ev) = async_events.as_deref_mut()
+            && ev.is_async()
+        {
+            if !ev.consume_have_output(first_wait)? {
+                break;
+            }
+            first_wait = std::time::Duration::from_millis(2);
+        }
         let preallocated_sample = if mft_provides_samples {
             None
         } else {
@@ -221,7 +367,7 @@ pub(crate) fn drain_mft_output(
                 }
             }
             Err(e) if e.code() == MF_E_TRANSFORM_NEED_MORE_INPUT => break,
-            Err(e) if e.code() == windows::Win32::Media::MediaFoundation::MF_E_TRANSFORM_STREAM_CHANGE => {
+            Err(e) if e.code() == MF_E_TRANSFORM_STREAM_CHANGE => {
                 stream_changed = true;
                 break;
             }

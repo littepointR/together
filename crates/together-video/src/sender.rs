@@ -73,7 +73,7 @@ mod platform {
         CaptureConfig, CaptureError, CapturedFrame, ScreenCapture, list_displays, list_windows, preflight_permission,
     };
     use together_codec::{CodecError, EncoderConfig, H264Encoder};
-    use together_media::{EncodedFrame, PixelBufferPool, now_ns};
+    use together_media::{EncodedFrame, PixelBuffer, PixelBufferPool, now_ns};
 
     use super::{BitrateController, CaptureSource, SenderConfig, fit_even_dimensions};
     use crate::{
@@ -109,6 +109,8 @@ mod platform {
         encoded_rx: Receiver<Result<EncodedFrame, CodecError>>,
         encoded_tx: SyncSender<Result<EncodedFrame, CodecError>>,
         bitrate: BitrateController,
+        last_frame: Option<PixelBuffer>,
+        last_sent_at: Option<Instant>,
         next_frame_id: u64,
         sequence: u64,
         pending_keyframe: bool,
@@ -196,6 +198,8 @@ mod platform {
                         encoded_rx,
                         encoded_tx,
                         bitrate,
+                        last_frame: None,
+                        last_sent_at: None,
                         next_frame_id: 1,
                         sequence: 0,
                         pending_keyframe: true,
@@ -227,6 +231,8 @@ mod platform {
                         encoded_rx,
                         encoded_tx,
                         bitrate,
+                        last_frame: None,
+                        last_sent_at: None,
                         next_frame_id: 1,
                         sequence: 0,
                         pending_keyframe: true,
@@ -306,19 +312,40 @@ mod platform {
         pub fn poll_chunks(&mut self, timeout: Duration) -> Result<Vec<VideoChunkSpec>, VideoError> {
             match &mut self.driver {
                 SourceDriver::ScreenCapture { frames, .. } => {
-                    let first = match frames.recv_timeout(timeout) {
-                        Ok(frame) => frame,
-                        Err(mpsc::RecvTimeoutError::Timeout) => return self.drain_encoded(),
+                    let latest = match frames.recv_timeout(timeout) {
+                        Ok(first) => {
+                            let mut latest = first;
+                            while let Ok(newer) = frames.try_recv() {
+                                latest = newer;
+                            }
+                            self.last_frame = Some(latest.buffer.clone());
+                            self.last_sent_at = Some(Instant::now());
+                            Some((latest.buffer, i64::try_from(latest.received_ns).unwrap_or(i64::MAX)))
+                        }
+                        Err(mpsc::RecvTimeoutError::Timeout) => {
+                            let should_repeat = self.last_frame.is_some()
+                                && (self.pending_keyframe
+                                    || self
+                                        .last_sent_at
+                                        .is_none_or(|t| t.elapsed() >= Duration::from_millis(500)));
+                            if should_repeat {
+                                self.last_sent_at = Some(Instant::now());
+                                self.last_frame
+                                    .clone()
+                                    .map(|pb| (pb, i64::try_from(now_ns()).unwrap_or(i64::MAX)))
+                            } else {
+                                None
+                            }
+                        }
                         Err(mpsc::RecvTimeoutError::Disconnected) => return Err(VideoError::Closed),
                     };
-                    let mut latest = first;
-                    while let Ok(newer) = frames.try_recv() {
-                        latest = newer;
+                    if let Some((pb, pts_ns)) = latest {
+                        let force_key = std::mem::take(&mut self.pending_keyframe);
+                        self.encoder.encode(&pb, pts_ns, force_key)?;
+                        self.drain_encoded_with_wait(Duration::from_millis(8))
+                    } else {
+                        self.drain_encoded()
                     }
-                    let force_key = std::mem::take(&mut self.pending_keyframe);
-                    let pts_ns = i64::try_from(latest.received_ns).unwrap_or(i64::MAX);
-                    self.encoder.encode(&latest.buffer, pts_ns, force_key)?;
-                    self.drain_encoded_with_wait(Duration::from_millis(8))
                 }
                 SourceDriver::Synthetic { pool, next_tick } => {
                     let interval = Duration::from_secs_f64(1.0 / f64::from(self.fps.max(1)));
