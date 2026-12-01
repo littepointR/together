@@ -33,15 +33,15 @@ State prepare(bool request, Scan scan, Stop stop, Wait wait) {
 }
 inline const wchar_t* failure(int code) {
     switch (code) {
-    case 1: case 3: return L"Oink Setup could not read the installation directory. Run this installer from a local file and try again.";
-    case 2: return L"Oink Setup could not verify this package or its installation path. Use the original Oink installer and try again.";
-    case 4: return L"Oink's installation root or a parent has unsafe permissions or redirected files. See the installer log for the rejected path.";
-    case 5: return L"Oink's maintenance storage could not be safely restored. A redirected file, hard link or inaccessible path was found. See the installer log.";
-    case 6: return L"An Oink update transaction is still running. Let it finish, then run Setup again. If it remains unfinished, restart Windows and run the latest Oink installer.";
-    case 8: return L"Oink is running. Quit Oink in every signed-in user session, then run Setup again. Setup could not complete the normal shutdown; no process was force-closed.";
-    case 9: case 10: return L"Oink Setup could not verify the TogetherInput Windows service. Check the service configuration and try again.";
-    case 11: case 12: return L"Oink Setup could not finish its protected maintenance transaction. Close other installers and try again.";
-    default: return L"Oink Setup could not verify the installation. See the installer log for details.";
+    case 1: case 3: return L"Together Setup could not read the installation directory. Run this installer from a local file and try again.";
+    case 2: return L"Together Setup could not verify this package or its installation path. Use the original Together installer and try again.";
+    case 4: return L"Together's installation root or a parent has unsafe permissions or redirected files. See the installer log for the rejected path.";
+    case 5: return L"Together's maintenance storage could not be safely restored. A redirected file, hard link or inaccessible path was found. See the installer log.";
+    case 6: return L"A Together update transaction is still running. Let it finish, then run Setup again. If it remains unfinished, restart Windows and run the latest Together installer.";
+    case 8: return L"Together is running. Quit Together in every signed-in user session, then run Setup again. Setup could not complete the normal shutdown; no process was force-closed.";
+    case 9: case 10: return L"Together Setup could not verify the TogetherInput Windows service. Check the service configuration and try again.";
+    case 11: case 12: return L"Together Setup could not finish its protected maintenance transaction. Close other installers and try again.";
+    default: return L"Together Setup could not verify the installation. See the installer log for details.";
     }
 }
 }

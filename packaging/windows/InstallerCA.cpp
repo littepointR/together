@@ -413,12 +413,12 @@ static UINT user_session_gate(MSIHANDLE install) {
         // as CustomActionData only if the transaction commits (issue #36).
         const auto data = relaunch::encode(running_sessions(directory));
         MsiSetPropertyW(install, L"RelaunchUserSessions", data.c_str());
-        info(install, L"PrepareUserSessions: running Oink sessions before Quit: " + (data.empty() ? std::wstring(L"none") : data) + L".");
+        info(install, L"PrepareUserSessions: running Together sessions before Quit: " + (data.empty() ? std::wstring(L"none") : data) + L".");
     }
     const auto state = graceful_stop::prepare(allowed, [&] { return user_sessions(directory); },
         [&] { return request_user_stop(install, directory); }, [&] {
             MSIHANDLE progress = MsiCreateRecord(0);
-            MsiRecordSetStringW(progress, 0, L"Waiting for Oink to quit safely");
+            MsiRecordSetStringW(progress, 0, L"Waiting for Together to quit safely");
             const int response = MsiProcessMessage(install, INSTALLMESSAGE_ACTIONDATA, progress);
             MsiCloseHandle(progress);
             if (response == IDCANCEL) return false;
@@ -433,7 +433,7 @@ static UINT user_session_gate(MSIHANDLE install) {
     // CheckQuiescence below observes the resulting normal cleanup in all sessions.
     if (busy) {
         MSIHANDLE message = MsiCreateRecord(0);
-        MsiRecordSetStringW(message, 0, L"Oink session remains; waiting for orderly shutdown after StopServices.");
+        MsiRecordSetStringW(message, 0, L"Together session remains; waiting for orderly shutdown after StopServices.");
         MsiProcessMessage(install, INSTALLMESSAGE_INFO, message);
         MsiCloseHandle(message);
     }
@@ -464,7 +464,7 @@ extern "C" __declspec(dllexport) UINT __stdcall CheckQuiescence(MSIHANDLE instal
 extern "C" __declspec(dllexport) UINT __stdcall RelaunchUserSessions(MSIHANDLE install) {
     std::vector<relaunch::Session> sessions;
     if (!relaunch::decode(property(install, L"CustomActionData"), sessions)) {
-        info(install, L"RelaunchUserSessions: malformed session record; Oink is not reopened.");
+        info(install, L"RelaunchUserSessions: malformed session record; Together is not reopened.");
         return ERROR_SUCCESS;
     }
     if (sessions.empty()) return ERROR_SUCCESS;
@@ -487,7 +487,7 @@ extern "C" __declspec(dllexport) UINT __stdcall RelaunchUserSessions(MSIHANDLE i
     ok = ok && MoveFileExW(temporary.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
     const DWORD error = ok ? ERROR_SUCCESS : GetLastError();
     info(install, L"RelaunchUserSessions: " + relaunch::encode(sessions) + (ok ? L" handed to TogetherInput." :
-        L" not published; error=" + std::to_wstring(error) + L". Open Oink from the Start menu."));
+        L" not published; error=" + std::to_wstring(error) + L". Open Together from the Start menu."));
     return ERROR_SUCCESS;
 }
 
@@ -571,7 +571,7 @@ extern "C" __declspec(dllexport) UINT __stdcall UnregisterCredentialProvider(MSI
         L", object=" + object + L", Windows error=" + std::to_wstring(code);
     log_text(install, INSTALLMESSAGE_INFO, details);
     if (code == ERROR_SUCCESS) return ERROR_SUCCESS;
-    log_text(install, INSTALLMESSAGE_ERROR, L"Oink could not remove its sign-in component (auto unlock). " + details);
+    log_text(install, INSTALLMESSAGE_ERROR, L"Together could not remove its sign-in component (auto unlock). " + details);
     return ERROR_INSTALL_FAILURE;
 }
 
@@ -580,7 +580,7 @@ extern "C" __declspec(dllexport) UINT __stdcall UnregisterCredentialProvider(MSI
 static void cleanup_log(MSIHANDLE install, const std::wstring& path, const wchar_t* operation, DWORD error) {
     MSIHANDLE record = MsiCreateRecord(3);
     if (!record) return;
-    MsiRecordSetStringW(record, 0, L"Oink cleanup retained [1]; operation=[2]; error=[3]. Product removal will complete.");
+    MsiRecordSetStringW(record, 0, L"Together cleanup retained [1]; operation=[2]; error=[3]. Product removal will complete.");
     MsiRecordSetStringW(record, 1, path.c_str());
     MsiRecordSetStringW(record, 2, operation);
     const auto code = std::to_wstring(error);
