@@ -4,7 +4,7 @@
 
 > Together 是基于 Oink 修改的衍生项目，并非 Oink 官方产品。
 
-## 2026-12-01（M0：Fork、身份隔离、切断联网服务与文档）
+## 2026-12-01（Fork、身份隔离、切断联网服务与文档）
 
 1. **隔离应用与构建身份（`packaging/identity.json` 及关联脚本/源码）**
    - 产品名称改为 `Together`，主 Bundle ID 改为 `io.github.littepointr.together`（UI/Agent/FileProvider/AudioPlugin/App Group 等子标识同步替换前缀）。
@@ -27,9 +27,9 @@
    - 改写 `PRIVACY.md` 并更新 `Onboarding.tsx`、`SettingsPage.tsx`、`UpdatePreferences.tsx`、`StartupPanel.tsx`、`Upgrade.tsx`、`PromoArea.tsx` 中的项目/发布/隐私链接。
 
 4. **致谢、许可证与设计文档**
-   - 将原 Oink README 归档至 `docs/upstream/oink/`；新增 `README.md`、`README.en.md`、`ACKNOWLEDGEMENTS.md`、`MODIFICATIONS.md`、`UPSTREAM.md`、`AGENTS.md` 及 `docs/together/{LICENSING,rebrand-inventory,ARCHITECTURE,ROADMAP}.md`，并在 `NOTICE` 顶部补充衍生声明。
+   - 将原 Oink README 归档至 `docs/upstream/oink/`；新增 `README.md`、`README.en.md`、`ACKNOWLEDGEMENTS.md`、`MODIFICATIONS.md`、`UPSTREAM.md`、`AGENTS.md` 及 `docs/together/{LICENSING,rebrand-inventory,ARCHITECTURE}.md`，并在 `NOTICE` 顶部补充衍生声明。
 
-## 2026-12-01（M1–M6：低延迟屏幕投射、统一输入传送门、任务切换器、Windows 对等与虚拟显示器）
+## 2026-12-01（低延迟屏幕投射、统一输入传送门、任务切换器、Windows 对等与虚拟显示器）
 
 1. **新增 Together 原生媒体与虚拟显示器 Crates（`crates/together-*`）**
    - `crates/together-media`：零拷贝帧描述符、NV12/BGRA 缓冲池、`FrameTiming` 时延埋点。
@@ -48,4 +48,4 @@
 
 3. **桌面前端与文档（`apps/oink` & `docs/together/`）**
    - `apps/oink` 接入设备卡片"查看屏幕"、投射全屏/缩放切换、`TaskSwitcherOverlay` 实况缩略图与远端窗口卡片、虚拟显示器开关与分辨率管理及多语言文案。
-   - 新增 `docs/together/{M1-LOOPBACK,M2-STREAMING,M3-PORTAL-INPUT,M4-TASK-SWITCHER,M5-WINDOWS,M6-VIRTUAL-DISPLAY-AND-WINDOWS}.md` 设计与验证文档，并同步更新 `ACKNOWLEDGEMENTS.md`。
+   - 同步更新系统架构文档 `docs/together/ARCHITECTURE.md` 与 `ACKNOWLEDGEMENTS.md`。

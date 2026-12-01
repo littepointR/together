@@ -181,7 +181,7 @@ fn two_nodes_stream_synthetic_h264_over_quic_and_close_cleanly() {
                 )
             });
             println!(
-                "M2 two-node QUIC H.264: session={}, {}x{} @ {}fps, decoded={} frames in {:?}",
+                "two-node QUIC H.264: session={}, {}x{} @ {}fps, decoded={} frames in {:?}",
                 streaming.session_id,
                 streaming.width,
                 streaming.height,

@@ -58,7 +58,7 @@ impl Default for CliArgs {
 fn print_help() {
     println!(
         "\
-together-loopback — Together M1 本地采集-编解码-渲染回环压测工具
+together-loopback — Together 本地采集-编解码-渲染回环压测工具
 
 用法:
   together-loopback [选项]
@@ -610,7 +610,7 @@ mod runner {
     }
 
     fn print_summary(r: &LoopbackReport) {
-        println!("================ Together M1 Loopback 报告 ================");
+        println!("================ Together Loopback 报告 ================");
         println!(
             "源: {} | 分辨率: {}x{} | 目标帧率: {} fps | 目标码率: {:.2} Mbps | 窗口: {}",
             r.source,
@@ -807,7 +807,7 @@ mod unsupported {
     use crate::CliArgs;
 
     pub fn run(_args: CliArgs) -> ExitCode {
-        eprintln!("together-loopback 当前仅支持 macOS（M5 将扩展至 Windows）");
+        eprintln!("together-loopback 当前平台暂不支持");
         ExitCode::FAILURE
     }
 }

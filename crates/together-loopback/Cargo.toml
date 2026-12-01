@@ -1,6 +1,6 @@
 [package]
 name = "together-loopback"
-description = "Together M1 macOS 本地采集-编解码-渲染回环压测工具"
+description = "Together 本地采集-编解码-渲染回环压测工具"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

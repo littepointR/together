@@ -1,6 +1,6 @@
 # AGENTS.md — Together 开发约定
 
-本仓库基于 Oink fork 而来，正从 M0 向跨设备屏幕投射与任务切换式切换器（M1–M6）演进。后续 Agent 在本仓库工作时请遵守以下约定：
+本仓库基于 Oink fork 而来，集成了跨设备屏幕投射、虚拟显示器与任务切换式切换器。后续 Agent 在本仓库工作时请遵守以下约定：
 
 1. **新增 Crate 命名**
    - 所有 Together 原创或移植实现的新 crate 统一放在 `crates/together-*`（如 `together-capture`、`together-codec`、`together-video`），与保留的上游 `oink-*` crate 明确区分。

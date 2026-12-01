@@ -2202,7 +2202,7 @@ pub trait AgentApi: Send + Sync {
         })
     }
 
-    // Cross-device Task Switcher (M4).
+    // Cross-device Task Switcher.
     fn task_switcher_state(&self) -> ApiResult<TaskSwitcherState> {
         Err(ApiError::Unsupported {
             message: "task switcher unavailable".into(),
@@ -2224,7 +2224,7 @@ pub trait AgentApi: Send + Sync {
         })
     }
 
-    // Headless Virtual Display & Window-Level Switcher (M6).
+    // Headless Virtual Display & Window-Level Switcher.
     fn virtual_displays(&self) -> ApiResult<VirtualDisplayStatus> {
         Err(ApiError::Unsupported {
             message: "virtual displays unavailable".into(),

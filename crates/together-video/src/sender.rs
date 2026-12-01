@@ -20,7 +20,7 @@ pub struct SenderConfig {
     pub session_id: u32,
     /// 目标显示器 ID；`0` 表示主显示器。
     pub display_id: u32,
-    /// 可选单窗口采集 ID（M6）；非零时按独立应用窗口采集并忽略 `display_id`。
+    /// 可选单窗口采集 ID；非零时按独立应用窗口采集并忽略 `display_id`。
     pub window_id: Option<u32>,
     pub max_width: u16,
     pub max_height: u16,
@@ -421,7 +421,7 @@ mod platform {
         wire::{VideoChunkSpec, VideoFeedbackSpec},
     };
 
-    /// 非 macOS 平台上的发送端占位实现（将在 M5 接入 Windows 采集与 MediaFoundation）。
+    /// 非 macOS/Windows 平台上的发送端占位实现。
     #[derive(Debug)]
     pub struct VideoSender;
 

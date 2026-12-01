@@ -39,7 +39,7 @@ pub enum ScreenViewPhase {
     Failed,
 }
 
-/// 远端可切换与可单独投射的应用窗口信息（M6）。
+/// 远端可切换与可单独投射的应用窗口信息。
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RemoteWindowEntry {
     pub window_id: u32,

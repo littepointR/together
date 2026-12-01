@@ -300,7 +300,7 @@ mod platform {
     use super::{ReceiveOutcome, ReceiverConfig};
     use crate::{VideoError, WindowGeometry, wire::VideoChunkSpec};
 
-    /// 非 macOS 平台上的接收端占位实现（将在 M5 接入 Windows 解码与渲染）。
+    /// 非 macOS/Windows 平台上的接收端占位实现。
     #[derive(Debug)]
     pub struct VideoReceiver;
 

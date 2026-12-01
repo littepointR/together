@@ -44,7 +44,7 @@ pub struct CapturableWindow {
 pub struct CaptureConfig {
     /// 目标显示器 ID；`None` 表示主显示器。
     pub display_id: Option<u32>,
-    /// 目标单窗口 ID（M6）；非空时覆盖 `display_id` 并采集独立窗口内容。
+    /// 目标单窗口 ID；非空时覆盖 `display_id` 并采集独立窗口内容。
     pub window_id: Option<u32>,
     /// 输出像素宽度；`None` 表示使用原生像素宽度。
     pub width: Option<u32>,

@@ -11,13 +11,6 @@ Together 基于 [Oink](https://github.com/oinkvm/oink)（P2P 跨平台软件 KVM
 
 - [英文说明 (README.en.md)](README.en.md)
 - [系统架构设计](docs/together/ARCHITECTURE.md)
-- [开发路线图](docs/together/ROADMAP.md)
-- [M1：环回编码验证](docs/together/M1-LOOPBACK.md)
-- [M2：低延迟屏幕流传输](docs/together/M2-STREAMING.md)
-- [M3：Portal 远程输入](docs/together/M3-PORTAL-INPUT.md)
-- [M4：跨设备任务切换器](docs/together/M4-TASK-SWITCHER.md)
-- [M5：Windows 端适配](docs/together/M5-WINDOWS.md)
-- [M6：虚拟显示器与窗口级采集](docs/together/M6-VIRTUAL-DISPLAY-AND-WINDOWS.md)
 - [许可证与移植规范](docs/together/LICENSING.md)
 - [品牌与标识隔离清单](docs/together/rebrand-inventory.md)
 - [上游版本与同步指南](UPSTREAM.md)

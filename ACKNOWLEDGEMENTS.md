@@ -16,7 +16,7 @@ Together 的实现建立在以下优秀开源项目的基础与参考之上，�
 - 如果 Oink 的基础能力帮助到了你，欢迎前往支持 Oink 原作者：https://ko-fi.com/hachiwii
 - Together 已在应用中移除启动时的远程赞助弹窗拉取请求，原版赞助说明可参见上游仓库。
 
-## M1 原生媒体管线设计参考（原创实现，未直接复制代码）
+## 原生媒体管线设计参考（原创实现，未直接复制代码）
 
 以下 Together 新增文件在系统 API 选用、编码参数策略与线程生命周期设计上参考了对应上游实现（所有代码均为从零编写，并在各文件头部标注）：
 
@@ -30,6 +30,6 @@ Together 的实现建立在以下优秀开源项目的基础与参考之上，�
 
 ## 重要许可说明（MiniRTC 参考范围约束）
 
-- MiniRTC 仓库中的 WebRTC 派生文件（`src/common`、`src/qos`、部分 RTP/RTCP 与 `h264_bitstream_parser.*`）受 WebRTC BSD 许可证与专利授权条款（`thirdparty/webrtc/LICENSE` 与 `thirdparty/webrtc/PATENTS`）约束；如在后续里程碑中移植相关逻辑，必须在代码中保留完整声明。
+- MiniRTC 仓库中的 WebRTC 派生文件（`src/common`、`src/qos`、部分 RTP/RTCP 与 `h264_bitstream_parser.*`）受 WebRTC BSD 许可证与专利授权条款（`thirdparty/webrtc/LICENSE` 与 `thirdparty/webrtc/PATENTS`）约束；如在后续开发中移植相关逻辑，必须在代码中保留完整声明。
 - MiniRTC 中的 NVIDIA SDK samples（`src/media/nvcodec`）受 NVIDIA SDK 专有 EULA 约束，**禁止移植**至 Together。
 - 具体移植规范与文件头模板见 [docs/together/LICENSING.md](docs/together/LICENSING.md)。

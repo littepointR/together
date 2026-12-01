@@ -1,6 +1,6 @@
 # 上游版本与同步指南 / Upstream Tracking
 
-## 固定的上游参考基准（M0）
+## 固定的上游参考基准
 
 | 仓库 | Remote / URL | 基准 Commit | 用途 |
 |---|---|---|---|
@@ -23,7 +23,7 @@ git merge upstream/main
 3. **联网服务开关**：`crates/oink-update/src/{lib,trust,feed}.rs`、`packaging/update-trust.json`、`apps/oink/src-tauri/src/sponsor.rs`、`apps/oink/src/App.tsx`。
 4. **品牌与本地化**：`apps/oink/src-tauri/{tauri.conf.json,Info.plist,locales/native-menu.json}`、`apps/oink/src/i18n/{index.ts,problems.ts,messages/*}`、`apps/oink/src/window/AboutWindow.tsx`。
 
-每次从上游同步后，务必复跑 M0 的 `rg` 审计命令及 `cargo test` / 前端 `vitest` / `packaging/tests`，并将变更摘要补充到 `MODIFICATIONS.md`。
+每次从上游同步后，务必复跑标识隔离 `rg` 审计命令及 `cargo test` / 前端 `vitest` / `packaging/tests`，并将变更摘要补充到 `MODIFICATIONS.md`。
 
 ## 为什么保留 `oink-*` crate 名与二进制名
 

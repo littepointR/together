@@ -1,6 +1,6 @@
 [package]
 name = "together-video"
-description = "Together M2 视频会话、分片重装与 AIMD 拥塞控制"
+description = "Together 视频会话、分片重装与 AIMD 拥塞控制"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
