@@ -326,3 +326,29 @@ describe('immediate audio status actions', () => {
     await waitFor(()=>expect(screen.getByRole('tooltip').textContent).toContain(words[language]));
   });
 });
+
+describe('view screen card button', () => {
+  it('toggles View screen and Close screen view on online rows without triggering row selection', () => {
+    setLanguage('en');
+    const onSelect = vi.fn();
+    const onViewScreen = vi.fn();
+    const { rerender } = render(
+      <OinkProvider>
+        <DeviceItem d={{ ...device, unknown: false, screen: 'shared' }} now={0} selected={false} collapsed={false} onSelect={onSelect} onViewScreen={onViewScreen} />
+      </OinkProvider>,
+    );
+    const btn = screen.getByRole('button', { name: 'View screen' });
+    expect(btn.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(btn);
+    expect(onViewScreen).toHaveBeenCalledTimes(1);
+    expect(onSelect).not.toHaveBeenCalled();
+
+    rerender(
+      <OinkProvider>
+        <DeviceItem d={{ ...device, unknown: false, screen: 'shared' }} now={0} selected={false} collapsed={false} onSelect={onSelect} onViewScreen={onViewScreen} viewingScreen />
+      </OinkProvider>,
+    );
+    const activeBtn = screen.getByRole('button', { name: 'Close screen view' });
+    expect(activeBtn.getAttribute('aria-pressed')).toBe('true');
+  });
+});

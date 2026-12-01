@@ -286,6 +286,8 @@ export interface DeviceListProps {
     growIds?: ReadonlySet<string>;
     /** Hidden screens per device id (a device whose sharing is off counts all of its screens). */
     hiddenScreens?: ReadonlyMap<string, number>;
+    onViewScreen?: (id: string) => void;
+    viewingDeviceIds?: ReadonlySet<string>;
     collapsed: boolean;
     now?: number;
     /** Moves an online device in the group-wide order (press-and-drag, or Alt+↑/↓ on a focused row). */
@@ -368,7 +370,7 @@ function useReorder(online: Device[], enabled: boolean, onReorder: DeviceListPro
     };
     return { shown, list, rowProps, reordering: !!drag };
 }
-export function DeviceList({ devices, selectedId, onSelect, onToggle, onSpeaker, onMicrophone, onPause, onGrantAccessibility, onGrantPermission, growIds, hiddenScreens, collapsed, now = Date.now(), onReorder }: DeviceListProps) {
+export function DeviceList({ devices, selectedId, onSelect, onToggle, onSpeaker, onMicrophone, onPause, onGrantAccessibility, onGrantPermission, growIds, hiddenScreens, onViewScreen, viewingDeviceIds, collapsed, now = Date.now(), onReorder }: DeviceListProps) {
     const exit = devices.find(d => d.group !== 'offline' && d.speaker.mode === 'exit');
     const reorderable = !!onReorder && !collapsed;
     const reorder = useReorder(devices.filter(d => d.group === 'online'), reorderable, onReorder);
@@ -385,7 +387,7 @@ export function DeviceList({ devices, selectedId, onSelect, onToggle, onSpeaker,
             </h3>
             <ul className="devs__list" ref={online ? reorder.list : undefined} data-reordering={online && reorder.reordering ? '' : undefined}>
               {list.map((d) => (<li key={d.id} {...(online ? reorder.rowProps(d.id) : {})}>
-                  <DeviceItem onGrantPermission={onGrantPermission ? kind => onGrantPermission(d.id, kind) : undefined} onGrantAccessibility={onGrantAccessibility} d={d} now={now} selected={!collapsed && d.id === selectedId} collapsed={collapsed} exitName={exit?.name ?? null} onSelect={() => onSelect(d.id)} onToggle={onToggle ? (kind, mode) => onToggle(d.id, kind, mode) : undefined} onSpeaker={onSpeaker ? (a) => onSpeaker(d.id, a) : undefined} onPause={onPause ? (p) => onPause(d.id, p) : undefined} onMicrophone={onMicrophone ? a=>onMicrophone(d.id,a) : undefined} grow={collapsed && !!growIds?.has(d.id)} hiddenScreens={hiddenScreens?.get(d.id) ?? 0} reorderable={online && reorderable && list.length > 1}/>
+                  <DeviceItem onGrantPermission={onGrantPermission ? kind => onGrantPermission(d.id, kind) : undefined} onGrantAccessibility={onGrantAccessibility} d={d} now={now} selected={!collapsed && d.id === selectedId} collapsed={collapsed} exitName={exit?.name ?? null} onSelect={() => onSelect(d.id)} onToggle={onToggle ? (kind, mode) => onToggle(d.id, kind, mode) : undefined} onSpeaker={onSpeaker ? (a) => onSpeaker(d.id, a) : undefined} onPause={onPause ? (p) => onPause(d.id, p) : undefined} onMicrophone={onMicrophone ? a=>onMicrophone(d.id,a) : undefined} onViewScreen={onViewScreen ? () => onViewScreen(d.id) : undefined} viewingScreen={!!viewingDeviceIds?.has(d.id)} grow={collapsed && !!growIds?.has(d.id)} hiddenScreens={hiddenScreens?.get(d.id) ?? 0} reorderable={online && reorderable && list.length > 1}/>
                 </li>))}
             </ul>
           </section>);
@@ -409,7 +411,7 @@ function DeviceSignal({ d, shown }: { d: Device; shown: boolean }) {
     const latency = useCardLatency(d);
     return <SignalMark latency={latency} offline={d.group === 'offline'} shown={shown}/>;
 }
-export function DeviceItem({ d, now, selected, collapsed, exitName = null, onSelect, onToggle, onSpeaker, onMicrophone, volumeOpen = false, grow = false, hiddenScreens = 0, onGrantAccessibility, onGrantPermission, reorderable = false }: {
+export function DeviceItem({ d, now, selected, collapsed, exitName = null, onSelect, onToggle, onSpeaker, onMicrophone, onViewScreen, viewingScreen = false, volumeOpen = false, grow = false, hiddenScreens = 0, onGrantAccessibility, onGrantPermission, reorderable = false }: {
     d: Device;
     now: number;
     selected: boolean;
@@ -420,6 +422,8 @@ export function DeviceItem({ d, now, selected, collapsed, exitName = null, onSel
     onToggle?: (kind: ShareKind, mode: 'single' | 'double') => void;
     onSpeaker?: (a: SpeakerAction) => void;
     onMicrophone?: (a: MicrophoneAction) => void;
+    onViewScreen?: () => void;
+    viewingScreen?: boolean;
     onPause?: (paused: boolean) => void;
     volumeOpen?: boolean;
     grow?: boolean;
@@ -447,6 +451,26 @@ export function DeviceItem({ d, now, selected, collapsed, exitName = null, onSel
         <span className="dev__title"><span className="dev__name">{d.name}</span>{d.accessibilityMissing ? <AccessibilityIndicator local={d.group === 'self'} onGrant={onGrantAccessibility} tabbable={!collapsed}/> : hiddenScreens > 0 && <Tooltip interactive={false} content={tr('{0} 块屏幕已隐藏', hiddenScreens)}><span className="dev__hidden" role="img" aria-label={tr('{0} 块屏幕已隐藏', hiddenScreens)}><svg viewBox="0 0 16 16" aria-hidden><path d="M2 8s2.3-4.2 6-4.2S14 8 14 8s-2.3 4.2-6 4.2S2 8 2 8Z"/><circle cx="8" cy="8" r="1.8"/><path d="M3 3l10 10"/></svg></span></Tooltip>}</span>
         <MetaLine onGrantPermission={onGrantPermission} onSelect={selected ? () => {} : onSelect} onSpeaker={onSpeaker} onMicrophone={onMicrophone} d={d} now={now} onToggle={onToggle} interactive={!collapsed} tabbable exitName={exitName}/>
       </span>
+      {onViewScreen && d.group === 'online' && !collapsed && (
+        <Tooltip interactive={false} content={viewingScreen ? tr('正在查看屏幕') : tr('查看屏幕')}>
+          <button
+            type="button"
+            className="dev__view-screen ok-focusable"
+            data-active={viewingScreen ? '' : undefined}
+            aria-label={viewingScreen ? tr('关闭屏幕查看') : tr('查看屏幕')}
+            aria-pressed={viewingScreen}
+            onClick={e => {
+              e.stopPropagation();
+              onViewScreen();
+            }}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <rect x="2" y="3" width="12" height="8.5" rx="1.5" />
+              <path d="M5.5 14h5M8 11.5V14" />
+            </svg>
+          </button>
+        </Tooltip>
+      )}
       <Connection d={d}/>
       
       {onSpeaker && d.group !== 'offline' && <VolumeRow d={d} open={(selected || volumeOpen) && !collapsed} tabbable onSpeaker={onSpeaker}/>}

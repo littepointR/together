@@ -345,7 +345,8 @@ export type ApiEvent =
 
   | { type: "show_window" }
 
-  | { type: "wallpapers" };
+  | { type: "wallpapers" }
+  | { type: "screen_views_changed"; data: ScreenViewSession[] };
 
 export interface ScreenWallpaper {
   key: ScreenKey;
@@ -648,4 +649,27 @@ export interface MicrophonePluginStatus {
   managed?:boolean;
   error_kind:string|null;
   last_operation_succeeded:boolean|null;
+}
+
+export type ScreenViewPhase = "connecting" | "streaming" | "stopped" | "failed";
+
+export interface ScreenViewSession {
+  session_id: number;
+  peer: DeviceKey;
+  peer_name: string;
+  display_id: number;
+  width: number;
+  height: number;
+  fps: number;
+  phase: ScreenViewPhase;
+  frames_decoded: number;
+  error: string | null;
+}
+
+export interface OpenScreenViewParams {
+  peer: DeviceKey;
+  display_id?: number;
+  max_width?: number;
+  max_height?: number;
+  fps?: number;
 }

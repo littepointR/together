@@ -330,3 +330,14 @@ button.dev__accessibility { cursor: pointer; }
 .devs__list > li[data-drop="below"]::before { bottom: -3px; }
 .devs__list > li[data-dragging] > .dev { opacity: .55; }
 .devs__list[data-reordering], .devs__list[data-reordering] * { cursor: grabbing; user-select: none; }
+
+.dev__view-screen {
+  flex: none; display: grid; place-items: center;
+  width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--ok-text-3); cursor: pointer;
+  pointer-events: auto;
+  transition: color var(--ok-dur-2) var(--ok-ease-out), background-color var(--ok-dur-2) var(--ok-ease-out);
+}
+.dev__view-screen svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .dev__view-screen:hover { color: var(--ok-text); background: var(--ok-well); } }
+.dev__view-screen[data-active] { color: var(--ok-accent); background: var(--ok-well); }

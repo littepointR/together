@@ -48,9 +48,10 @@ export interface AgentState {
   receivedFiles:T.ReceivedFilesUsage | null;
   wallpapers: Record<string, string>;
   layoutProfiles: LayoutProfilesState | null;
+  screenViews: T.ScreenViewSession[];
   /** @deprecated Legacy bottom-centred backend notice; new code must use the in-app oink-ui toast instead. */
 }
-const initial = (): AgentState => ({ launch: null, diagnostics: null, update: null, localPreferences: null, report:null, boot: null, cards: null, blocked: null, overview: null, layout: null, network: null, nearby: null, pairings: null, pairingEvents: [], input: null, clipboard: null, audio: null, microphonePlugin:null, permissions: [], fileProvider: null, receivedFiles:null, wallpapers: {}, layoutProfiles: null });
+const initial = (): AgentState => ({ launch: null, diagnostics: null, update: null, localPreferences: null, report:null, boot: null, cards: null, blocked: null, overview: null, layout: null, network: null, nearby: null, pairings: null, pairingEvents: [], input: null, clipboard: null, audio: null, microphonePlugin:null, permissions: [], fileProvider: null, receivedFiles:null, wallpapers: {}, layoutProfiles: null, screenViews: [] });
 
 /** A stream belongs to one subscription; a late query cannot select another stream. */
 export function acceptSnapshot<T extends { stream: string; revision: string }>(current: T | null, incoming: T): T | null {
@@ -179,6 +180,7 @@ export function createAgentStore() {
       case 'emergency_stop': return logNotice('emergency_stop');
       case 'layout_profiles': return adoptProfiles(event.data);
       case 'layout_profile_operation': return adoptProfiles(event.data.state);
+      case 'screen_views_changed': return adopt('screenViews', event.data);
 
     }
   };
@@ -280,6 +282,7 @@ export function start(view = 'main'): Promise<void> {
         warmMicrophonePlugin(warmupGeneration), agent.refresh('diagnostics', api.diagnosticsStatus), agent.refresh('update', api.updateStatus), agent.refresh('blocked', api.blockedDevices),
         agent.refresh('network', api.networkInfo), agent.refresh('nearby', pairingApi.nearby), agent.refresh('pairings', pairingApi.pairings),
         agent.refresh('wallpapers', async () => Object.fromEntries((await api.wallpapers(true)).map(w => [`${w.key.device}:${w.key.display}`, w.image]))),
+        agent.refresh('screenViews', () => api.screenViews().catch(() => [])),
       ]);
       await settle([
         agent.refresh('launch', api.launchAtLoginStatus), agent.refresh('localPreferences', () => call<import('../settings/model').LocalPreferences>('ui_preferences')), agent.refresh('report',()=>call<import('../settings/model').ReportStatus>('report_status')), agent.refresh('cards', api.deviceCards),

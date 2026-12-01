@@ -1057,4 +1057,8 @@ export const en = {
   "测试版": "Beta",
   "频道 更新 测试 beta 正式 稳定": "channel update beta stable release",
   "基于 Oink 修改，并非 Oink 官方产品；参考了 CrossDesk 与 MiniRTC": "Modified from Oink; not an official Oink product. References CrossDesk and MiniRTC.",
+  "查看屏幕": "View screen",
+  "正在查看屏幕": "Viewing screen",
+  "关闭屏幕查看": "Close screen view",
+  "无法查看屏幕：{0}": "Could not view screen: {0}",
 } as const satisfies Record<string, Message>;

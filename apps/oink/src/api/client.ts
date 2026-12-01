@@ -115,6 +115,11 @@ export const api = {
 
   openLaunchAtLoginSettings: () => call<null>("open_launch_at_login_settings"),
 
+  screenViews: () => call<T.ScreenViewSession[]>("screen_views"),
+  openScreenView: (params: T.OpenScreenViewParams) =>
+    call<T.ScreenViewSession>("open_screen_view", params as unknown as Record<string, unknown>),
+  closeScreenView: (session_id: number) => call<null>("close_screen_view", { session_id }),
+
 };
 
 export const shell = {
