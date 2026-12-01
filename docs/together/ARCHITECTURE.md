@@ -72,10 +72,10 @@ Together 在统一布局中支持两种设备模式，遵循一条铁律：**同
    - **`together-render`**：macOS 通过 `native/render.m` 构建托管 `AVSampleBufferDisplayLayer` 的原生 `NSWindow`，直接提交解码后 `CVPixelBuffer`；独立工具复用 `app::init/run/stop`，M2 集成进 Tauri 时将直接使用窗口而不接管主事件循环。
    - **`together-loopback`**：本地「合成源/屏幕采集 → 编码 → 解码 → 原生渲染」端到端回环压测与延迟统计 CLI（详见 [M1-LOOPBACK.md](M1-LOOPBACK.md)）。
 
-5. **`crates/together-video`（会话、控制信令与实时传输，M2）**
-   - 负责视频会话生命周期、能力/分辨率/编码协商、帧分片与发送 pacing、丢帧超时恢复与关键帧请求、以及基于带宽与 RTT 的码率自适应。
-   - **控制信令**：复用 `oink-network` 已建立的加密 QUIC 连接，在 `oink-protocol` v1 registry 中以向后兼容方式追加 `Video*` 控制消息与能力位。
-   - **媒体传输演进路线**：首期采用"每帧一个单向 QUIC 流 + 过期帧主动 `reset`（防队头阻塞）"快速打通端到端链路；后续结合 MiniRTC 的 `qos/`、`fec/`、`paced_sender/` 设计，评估引入 QUIC Datagram + FEC 以进一步压低高丢包场景尾延迟。
+5. **`crates/together-video`（会话、控制信令与实时传输，已在 M2 完成）**
+   - 负责视频会话生命周期、`together.video/1` 协商转换（`0x1400..=0x1406`）、`12 KiB` 分片与有损保护重装、以及基于队列深度的 AIMD 码率自适应（`BitrateController`）。
+   - **流与控制复用**：在 `oink-protocol` v1 registry 中分配 `StreamKind::Video = 16`（`V0` 可靠流），复用 `oink-network` 已建立的加密 QUIC 链路，由 `oink-agent` 的 `VideoStreams` 所有者与 `video.rs` 运行时协同管理。
+   - **发送与解码架构**：发送端支持 `ScreenCaptureKit` 与测试用 `Synthetic` 源并每会话独立编码线程运行，接收端直连 `together-render` 的 `VideoWindow` 或测试用 `Headless` 解码校验器。
 
 ## 4. 原生渲染、任务切换器与长期能力
 
