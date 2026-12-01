@@ -5677,6 +5677,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "together-video"
+version = "0.3.7"
+dependencies = [
+ "oink-protocol",
+ "thiserror 2.0.21",
+ "together-capture",
+ "together-codec",
+ "together-media",
+ "together-render",
+ "tracing",
+]
+
+[[package]]
 name = "tokio"
 version = "1.53.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

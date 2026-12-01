@@ -131,7 +131,11 @@ void *together_render_window_create(const char *title, uint32_t w_pt, uint32_t h
             delegate.owner = win;
             window.delegate = delegate;
 
+            if ([NSApp activationPolicy] == NSApplicationActivationPolicyProhibited) {
+                [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+            }
             [window makeKeyAndOrderFront:nil];
+            [NSApp activateIgnoringOtherApps:YES];
 
             win->window = window;
             win->display_layer = layer;
@@ -140,6 +144,43 @@ void *together_render_window_create(const char *title, uint32_t w_pt, uint32_t h
     });
 
     return (void *)win;
+}
+
+void together_render_window_focus(void *win_ptr) {
+    if (win_ptr == NULL) {
+        return;
+    }
+    TogetherRenderWindow *win = (TogetherRenderWindow *)win_ptr;
+    if (atomic_load_explicit(&win->closing, memory_order_acquire)) {
+        return;
+    }
+    run_on_main_sync(^{
+        @autoreleasepool {
+            if (!atomic_load_explicit(&win->closing, memory_order_acquire) && win->window != nil) {
+                [win->window makeKeyAndOrderFront:nil];
+                [NSApp activateIgnoringOtherApps:YES];
+            }
+        }
+    });
+}
+
+void together_render_window_set_content_size(void *win_ptr, uint32_t w_pt, uint32_t h_pt) {
+    if (win_ptr == NULL || w_pt == 0 || h_pt == 0) {
+        return;
+    }
+    TogetherRenderWindow *win = (TogetherRenderWindow *)win_ptr;
+    if (atomic_load_explicit(&win->closing, memory_order_acquire)) {
+        return;
+    }
+    run_on_main_sync(^{
+        @autoreleasepool {
+            if (!atomic_load_explicit(&win->closing, memory_order_acquire) && win->window != nil) {
+                NSSize size = NSMakeSize((CGFloat)w_pt, (CGFloat)h_pt);
+                [win->window setContentSize:size];
+                [win->window setContentAspectRatio:size];
+            }
+        }
+    });
 }
 
 void together_render_enqueue(void *win_ptr, void *pixel_buffer, int64_t pts_ns) {

@@ -40,6 +40,8 @@ mod macos {
         ) -> *mut c_void;
         fn together_render_enqueue(win: *mut c_void, pixel_buffer: *mut c_void, pts_ns: i64);
         fn together_render_frames_enqueued(win: *mut c_void) -> u64;
+        fn together_render_window_focus(win: *mut c_void);
+        fn together_render_window_set_content_size(win: *mut c_void, w_pt: u32, h_pt: u32);
         fn together_render_window_destroy(win: *mut c_void);
     }
 
@@ -142,6 +144,18 @@ mod macos {
             // SAFETY: `self.handle` 在生命周期内有效。
             unsafe { together_render_frames_enqueued(self.handle.as_ptr()) }
         }
+
+        /// 将渲染窗口前置并激活。
+        pub fn focus(&self) {
+            // SAFETY: `self.handle` 在生命周期内有效；原生层通过主队列安全操作 `NSWindow`。
+            unsafe { together_render_window_focus(self.handle.as_ptr()) }
+        }
+
+        /// 调整渲染窗口内容区逻辑点尺寸并锁定宽高比。
+        pub fn set_content_size(&self, width_pt: u32, height_pt: u32) {
+            // SAFETY: `self.handle` 在生命周期内有效；原生层通过主队列安全调整尺寸。
+            unsafe { together_render_window_set_content_size(self.handle.as_ptr(), width_pt, height_pt) }
+        }
     }
 
     impl Drop for VideoWindow {
@@ -199,6 +213,12 @@ mod unsupported {
         pub fn frames_enqueued(&self) -> u64 {
             0
         }
+
+        /// 前置窗口占位实现。
+        pub fn focus(&self) {}
+
+        /// 调整窗口尺寸占位实现。
+        pub fn set_content_size(&self, _width_pt: u32, _height_pt: u32) {}
     }
 }
 

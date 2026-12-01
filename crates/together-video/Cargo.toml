@@ -1,0 +1,21 @@
+[package]
+name = "together-video"
+description = "Together M2 视频会话、分片重装与 AIMD 拥塞控制"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+oink-protocol.workspace = true
+together-media.workspace = true
+together-codec.workspace = true
+together-capture.workspace = true
+together-render.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
