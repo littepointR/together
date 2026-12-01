@@ -23,7 +23,7 @@ use crate::{LaunchAtLoginProblem, LaunchAtLoginStatus, run_entry};
 const RUN_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 /// 用户在系统里对各启动项的开关（只读，见 [`run_entry::approved_disabled`]）。
 const APPROVED_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run");
-const VALUE_NAME: PCWSTR = w!("Oink");
+const VALUE_NAME: PCWSTR = w!("Together");
 /// 界面程序的文件名：只有它能登记为登录项（服务进程是同一个程序加 `--service`；命令行工具不是）。
 const UI_EXE: &str = "oink.exe";
 

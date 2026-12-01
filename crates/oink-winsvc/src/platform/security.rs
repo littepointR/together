@@ -23,7 +23,7 @@ pub(super) fn install_dir() -> io::Result<PathBuf> {
         }
         let path = PathBuf::from(String::from_utf16_lossy(std::slice::from_raw_parts(raw, n)));
         CoTaskMemFree(raw.cast());
-        Ok(path.join("Oink"))
+        Ok(path.join("Together"))
     }
 }
 pub(super) fn sid_bytes(token: HANDLE) -> io::Result<Vec<u8>> {
@@ -517,8 +517,8 @@ mod installation_tests {
 
     #[test]
     fn ordinary_installations_skip_protected_verification() {
-        let dir = Path::new(r"C:\Program Files\Oink");
-        for path in [r"C:\Users\tester\Oink\oink.exe", r"C:\build\oink-agent.exe"] {
+        let dir = Path::new(r"C:\Program Files\Together");
+        for path in [r"C:\Users\tester\Together\oink.exe", r"C:\build\oink-agent.exe"] {
             assert!(
                 !client_installation_at(Path::new(path), dir, |_| panic!("ordinary image must stay local")).unwrap()
             );
@@ -527,10 +527,10 @@ mod installation_tests {
 
     #[test]
     fn protected_location_requires_verification_even_with_different_case() {
-        let dir = Path::new(r"C:\Program Files\Oink");
+        let dir = Path::new(r"C:\Program Files\Together");
         for path in [
-            r"C:\Program Files\Oink\oink.exe",
-            r"c:\program files\oink\OINK-AGENT.EXE",
+            r"C:\Program Files\Together\oink.exe",
+            r"c:\program files\together\OINK-AGENT.EXE",
         ] {
             assert!(client_installation_at(Path::new(path), dir, |_| Ok(())).unwrap());
             assert_eq!(

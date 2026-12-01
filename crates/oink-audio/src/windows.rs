@@ -719,7 +719,7 @@ impl EndpointMuteLock {
         // SAFETY: constant NUL-terminated name, default security descriptor,
         // and a valid handle used only by the thread that acquires ownership.
         unsafe {
-            let handle = CreateMutexW(None, false, windows::core::w!("Global\\Oink.AudioMuteRecovery.v1"))
+            let handle = CreateMutexW(None, false, windows::core::w!("Global\\Together.AudioMuteRecovery.v1"))
                 .map_err(|e| format!("cannot acquire global audio mute ownership (another user or access denied); no endpoint changed: {e}"))?;
             match WaitForSingleObject(handle, 0) {
                 WAIT_OBJECT_0 => Ok(Self(handle)),

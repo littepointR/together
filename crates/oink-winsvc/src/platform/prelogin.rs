@@ -40,7 +40,7 @@ const OWNER_FILE: &str = "owner.sid";
 const MAX_OWNER: u64 = 256;
 
 fn stop_event_name(id: u32) -> Vec<u16> {
-    wide(&format!(r"Global\Oink.Prelogin.Stop.{id}"))
+    wide(&format!(r"Global\Together.Prelogin.Stop.{id}"))
 }
 
 fn program_data() -> io::Result<PathBuf> {
@@ -60,7 +60,7 @@ fn program_data() -> io::Result<PathBuf> {
     }
 }
 pub(super) fn product_dir() -> io::Result<PathBuf> {
-    Ok(program_data()?.join("Oink"))
+    Ok(program_data()?.join("Together"))
 }
 /// `%ProgramData%\Oink\Prelogin`.
 pub fn root() -> io::Result<PathBuf> {
@@ -121,7 +121,7 @@ pub(super) fn pin_product(create: bool) -> io::Result<(PathBuf, File)> {
     if attributes == INVALID_FILE_ATTRIBUTES || attributes & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
         return Err(context("ProgramData reparse/attribute check", denied()));
     }
-    let path = data.join("Oink");
+    let path = data.join("Together");
     let pinned = protected_dir(&path, create)?;
     Ok((path, pinned))
 }
@@ -587,7 +587,7 @@ fn owner_autostart(id: u32, owner: &str) -> bool {
         RegGetValueW(
             HKEY_USERS,
             run.as_ptr(),
-            wide("Oink").as_ptr(),
+            wide("Together").as_ptr(),
             RRF_RT_REG_SZ,
             ptr::null_mut(),
             command.as_mut_ptr().cast(),
@@ -616,7 +616,7 @@ fn owner_autostart(id: u32, owner: &str) -> bool {
         RegGetValueW(
             HKEY_USERS,
             approved.as_ptr(),
-            wide("Oink").as_ptr(),
+            wide("Together").as_ptr(),
             RRF_RT_REG_BINARY,
             ptr::null_mut(),
             data.as_mut_ptr().cast(),

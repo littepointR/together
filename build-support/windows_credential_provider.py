@@ -50,8 +50,8 @@ BEGIN
  BEGIN
   BLOCK "040904b0"
   BEGIN
-   VALUE "CompanyName", "Oink"
-   VALUE "FileDescription", "Oink Credential Provider"
+   VALUE "CompanyName", "Together contributors"
+   VALUE "FileDescription", "Together Credential Provider"
    VALUE "FileVersion", "{'.'.join(map(str, numeric))}"
    VALUE "ProductVersion", "{'.'.join(map(str, numeric))}"
    VALUE "OriginalFilename", "OinkCredentialProvider.dll"

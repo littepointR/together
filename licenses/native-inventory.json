@@ -193,17 +193,17 @@
   ],
   "assets": [
     {
-      "id": "asset:oink-128x128.png@eda0a4a95f2d",
+      "id": "asset:oink-128x128.png@f8a72152a0e5",
       "name": "Oink 128x128.png",
-      "version": "eda0a4a95f2d04df738fc91225899f766783fce6e1678b996c5a915890a14437",
+      "version": "f8a72152a0e50eeaf8fc0e9e50b323ad109c087bdeb4d5de708bad2822a8b0de",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:eda0a4a95f2d04df738fc91225899f766783fce6e1678b996c5a915890a14437"
+        "integrity": "sha256:f8a72152a0e50eeaf8fc0e9e50b323ad109c087bdeb4d5de708bad2822a8b0de"
       },
       "path": "apps/oink/src-tauri/icons/128x128.png",
-      "sha256": "eda0a4a95f2d04df738fc91225899f766783fce6e1678b996c5a915890a14437",
+      "sha256": "f8a72152a0e50eeaf8fc0e9e50b323ad109c087bdeb4d5de708bad2822a8b0de",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -229,17 +229,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-128x128@2x.png@ba7ddbb5b2eb",
+      "id": "asset:oink-128x128@8e0ea853193f",
       "name": "Oink 128x128@2x.png",
-      "version": "ba7ddbb5b2ebc7aed37bc97d6d129198ab29d4137c96ab0b3c6b2cb456c09882",
+      "version": "8e0ea853193f49a883010d67c8d26cf9fa08e175fe5ad8e1a5cf884d084465f5",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:ba7ddbb5b2ebc7aed37bc97d6d129198ab29d4137c96ab0b3c6b2cb456c09882"
+        "integrity": "sha256:8e0ea853193f49a883010d67c8d26cf9fa08e175fe5ad8e1a5cf884d084465f5"
       },
       "path": "apps/oink/src-tauri/icons/128x128@2x.png",
-      "sha256": "ba7ddbb5b2ebc7aed37bc97d6d129198ab29d4137c96ab0b3c6b2cb456c09882",
+      "sha256": "8e0ea853193f49a883010d67c8d26cf9fa08e175fe5ad8e1a5cf884d084465f5",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -265,17 +265,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-32x32.png@7cf66c32c73a",
+      "id": "asset:oink-32x32.png@e6fc0260e9cc",
       "name": "Oink 32x32.png",
-      "version": "7cf66c32c73ad384449fd6339c3cb5f90b3ac5ff32fc790859a0c0696068ab4d",
+      "version": "e6fc0260e9ccb1b3f10db92f1ac491688590671b6150832fee62ffe79ae5b540",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:7cf66c32c73ad384449fd6339c3cb5f90b3ac5ff32fc790859a0c0696068ab4d"
+        "integrity": "sha256:e6fc0260e9ccb1b3f10db92f1ac491688590671b6150832fee62ffe79ae5b540"
       },
       "path": "apps/oink/src-tauri/icons/32x32.png",
-      "sha256": "7cf66c32c73ad384449fd6339c3cb5f90b3ac5ff32fc790859a0c0696068ab4d",
+      "sha256": "e6fc0260e9ccb1b3f10db92f1ac491688590671b6150832fee62ffe79ae5b540",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -301,17 +301,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-icon.icns@5b1b0fe29814",
+      "id": "asset:oink-icon.icns@c27f7be1b2f1",
       "name": "Oink icon.icns",
-      "version": "5b1b0fe298141ebffd5a3cce37579af29b73f70d383f24f702c6a4e8fb4e9789",
+      "version": "c27f7be1b2f1b97c61aba7f2719f7dd95ee7f5c9399b3377112ef30e59353cc4",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:5b1b0fe298141ebffd5a3cce37579af29b73f70d383f24f702c6a4e8fb4e9789"
+        "integrity": "sha256:c27f7be1b2f1b97c61aba7f2719f7dd95ee7f5c9399b3377112ef30e59353cc4"
       },
       "path": "apps/oink/src-tauri/icons/icon.icns",
-      "sha256": "5b1b0fe298141ebffd5a3cce37579af29b73f70d383f24f702c6a4e8fb4e9789",
+      "sha256": "c27f7be1b2f1b97c61aba7f2719f7dd95ee7f5c9399b3377112ef30e59353cc4",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -336,17 +336,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-icon.ico@7c3e4114d20f",
+      "id": "asset:oink-icon.ico@fe20b56aed94",
       "name": "Oink icon.ico",
-      "version": "7c3e4114d20fdd95d24ea4c4c8d0402e5aa8459687c8d6518d5faeeebe5e4e6c",
+      "version": "fe20b56aed942c131fa6e554dc8decc5c4079c89dedb4edb87ff5c337ea10c19",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:7c3e4114d20fdd95d24ea4c4c8d0402e5aa8459687c8d6518d5faeeebe5e4e6c"
+        "integrity": "sha256:fe20b56aed942c131fa6e554dc8decc5c4079c89dedb4edb87ff5c337ea10c19"
       },
       "path": "apps/oink/src-tauri/icons/icon.ico",
-      "sha256": "7c3e4114d20fdd95d24ea4c4c8d0402e5aa8459687c8d6518d5faeeebe5e4e6c",
+      "sha256": "fe20b56aed942c131fa6e554dc8decc5c4079c89dedb4edb87ff5c337ea10c19",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -370,17 +370,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-icon.png@277c823c8de1",
+      "id": "asset:oink-icon.png@34e378b0ef10",
       "name": "Oink icon.png",
-      "version": "277c823c8de14308948f1213d18daf8320e473a4b303a27a57b4683e75fa4d4f",
+      "version": "34e378b0ef10557900f4a11815c14249438f87619987ffba7684754220d940b0",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:277c823c8de14308948f1213d18daf8320e473a4b303a27a57b4683e75fa4d4f"
+        "integrity": "sha256:34e378b0ef10557900f4a11815c14249438f87619987ffba7684754220d940b0"
       },
       "path": "apps/oink/src-tauri/icons/icon.png",
-      "sha256": "277c823c8de14308948f1213d18daf8320e473a4b303a27a57b4683e75fa4d4f",
+      "sha256": "34e378b0ef10557900f4a11815c14249438f87619987ffba7684754220d940b0",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -476,17 +476,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:installer-background.bmp@905cb8a436c0",
+      "id": "asset:installer-background.bmp@4b0229ef731d",
       "name": "Oink installer installer-background.bmp",
-      "version": "905cb8a436c0c93a77ff7111ecb023fdbf72886dbdab50d4897faefd81225ddd",
+      "version": "4b0229ef731d6cc871a1dffead22b16c425a375cb84c8c46ae4bf806bf815b35",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:905cb8a436c0c93a77ff7111ecb023fdbf72886dbdab50d4897faefd81225ddd"
+        "integrity": "sha256:4b0229ef731d6cc871a1dffead22b16c425a375cb84c8c46ae4bf806bf815b35"
       },
       "path": "packaging/windows/installer-background.bmp",
-      "sha256": "905cb8a436c0c93a77ff7111ecb023fdbf72886dbdab50d4897faefd81225ddd",
+      "sha256": "4b0229ef731d6cc871a1dffead22b16c425a375cb84c8c46ae4bf806bf815b35",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -510,17 +510,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:installer-background.svg@ebf10348c537",
+      "id": "asset:installer-background.svg@ece2c5e6086b",
       "name": "Oink installer installer-background.svg",
-      "version": "ebf10348c5372535a3cf60974d28199a8477bee673cc6b6548c4fbda299fa001",
+      "version": "ece2c5e6086bda453aa6b393b2fb59588919a93cdaa99a5764a261e087fb8cc4",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:ebf10348c5372535a3cf60974d28199a8477bee673cc6b6548c4fbda299fa001"
+        "integrity": "sha256:ece2c5e6086bda453aa6b393b2fb59588919a93cdaa99a5764a261e087fb8cc4"
       },
       "path": "packaging/windows/installer-background.svg",
-      "sha256": "ebf10348c5372535a3cf60974d28199a8477bee673cc6b6548c4fbda299fa001",
+      "sha256": "ece2c5e6086bda453aa6b393b2fb59588919a93cdaa99a5764a261e087fb8cc4",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -544,17 +544,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:installer-banner.bmp@131214c60366",
+      "id": "asset:installer-banner.bmp@ec039cfb2ee9",
       "name": "Oink installer installer-banner.bmp",
-      "version": "131214c6036605d217f196a26afe858db3ca0032b1b9bf8d9a29c5887be7b03d",
+      "version": "ec039cfb2ee9dd8766261c0b6485427009e66427a9afc00899883a0d4f8ba385",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:131214c6036605d217f196a26afe858db3ca0032b1b9bf8d9a29c5887be7b03d"
+        "integrity": "sha256:ec039cfb2ee9dd8766261c0b6485427009e66427a9afc00899883a0d4f8ba385"
       },
       "path": "packaging/windows/installer-banner.bmp",
-      "sha256": "131214c6036605d217f196a26afe858db3ca0032b1b9bf8d9a29c5887be7b03d",
+      "sha256": "ec039cfb2ee9dd8766261c0b6485427009e66427a9afc00899883a0d4f8ba385",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -578,17 +578,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:installer-banner.svg@682e631d1cd8",
+      "id": "asset:installer-banner.svg@cb95a03098df",
       "name": "Oink installer installer-banner.svg",
-      "version": "682e631d1cd840d935980bd1de400f1147e5e1b4823e3cef6939ca35e0d14b90",
+      "version": "cb95a03098df603017bfd3b593f616b65b6e50bd485aa40f1b1d3527b7ecb5af",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:682e631d1cd840d935980bd1de400f1147e5e1b4823e3cef6939ca35e0d14b90"
+        "integrity": "sha256:cb95a03098df603017bfd3b593f616b65b6e50bd485aa40f1b1d3527b7ecb5af"
       },
       "path": "packaging/windows/installer-banner.svg",
-      "sha256": "682e631d1cd840d935980bd1de400f1147e5e1b4823e3cef6939ca35e0d14b90",
+      "sha256": "cb95a03098df603017bfd3b593f616b65b6e50bd485aa40f1b1d3527b7ecb5af",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -612,17 +612,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-appicon-macos.svg@9525b7b68a09",
+      "id": "asset:oink-appicon-macos.svg@072195253dad",
       "name": "Oink appicon-macos.svg",
-      "version": "9525b7b68a097d79e387ee75a2940b0620a6404e6394405b1bcbf798f6f971c3",
+      "version": "072195253dad7d4e03c106b79ffe9cf7fb0b78a078694d7f438770ec8a96aad9",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:9525b7b68a097d79e387ee75a2940b0620a6404e6394405b1bcbf798f6f971c3"
+        "integrity": "sha256:072195253dad7d4e03c106b79ffe9cf7fb0b78a078694d7f438770ec8a96aad9"
       },
       "path": "apps/oink/src-tauri/icons/appicon-macos.svg",
-      "sha256": "9525b7b68a097d79e387ee75a2940b0620a6404e6394405b1bcbf798f6f971c3",
+      "sha256": "072195253dad7d4e03c106b79ffe9cf7fb0b78a078694d7f438770ec8a96aad9",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -647,17 +647,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-appicon-windows.svg@91200bbc33cd",
+      "id": "asset:oink-appicon-windows.svg@0fe33953e9a9",
       "name": "Oink appicon-windows.svg",
-      "version": "91200bbc33cd85eb6cd3b89dc5a9439ed996d653e226ad2a7c3e04d72a3d1a63",
+      "version": "0fe33953e9a97da086adff4f6605bb765ab6396f7802e6bf7bf7619c7df9b06c",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:91200bbc33cd85eb6cd3b89dc5a9439ed996d653e226ad2a7c3e04d72a3d1a63"
+        "integrity": "sha256:0fe33953e9a97da086adff4f6605bb765ab6396f7802e6bf7bf7619c7df9b06c"
       },
       "path": "apps/oink/src-tauri/icons/appicon-windows.svg",
-      "sha256": "91200bbc33cd85eb6cd3b89dc5a9439ed996d653e226ad2a7c3e04d72a3d1a63",
+      "sha256": "0fe33953e9a97da086adff4f6605bb765ab6396f7802e6bf7bf7619c7df9b06c",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -717,17 +717,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-cursor-outline-16.png@997831dff66b",
+      "id": "asset:oink-tray-mac-cursor-outline-16.png@6ade10cb26b5",
       "name": "Oink tray mac-cursor-outline-16.png",
-      "version": "997831dff66bc5f75d516ec0014c6aeaee18a15e6f969b45ac863950d26bc776",
+      "version": "6ade10cb26b508738a1a1df5c7238961bede093142c6fe5faf1ba1ab6f1f886e",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:997831dff66bc5f75d516ec0014c6aeaee18a15e6f969b45ac863950d26bc776"
+        "integrity": "sha256:6ade10cb26b508738a1a1df5c7238961bede093142c6fe5faf1ba1ab6f1f886e"
       },
       "path": "crates/oink-agent/src/tray/images/mac-cursor-outline-16.png",
-      "sha256": "997831dff66bc5f75d516ec0014c6aeaee18a15e6f969b45ac863950d26bc776",
+      "sha256": "6ade10cb26b508738a1a1df5c7238961bede093142c6fe5faf1ba1ab6f1f886e",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -752,17 +752,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-cursor-outline-32.png@9a87f232b6af",
+      "id": "asset:oink-tray-mac-cursor-outline-32.png@8d19f5adcda6",
       "name": "Oink tray mac-cursor-outline-32.png",
-      "version": "9a87f232b6afae9fcd6e726d3911ce8c6b962ec914fd468d2587bfef2798c080",
+      "version": "8d19f5adcda62c571ab35b8184e9312f174cffbbc140bd8ead3ecb82d06b06e2",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:9a87f232b6afae9fcd6e726d3911ce8c6b962ec914fd468d2587bfef2798c080"
+        "integrity": "sha256:8d19f5adcda62c571ab35b8184e9312f174cffbbc140bd8ead3ecb82d06b06e2"
       },
       "path": "crates/oink-agent/src/tray/images/mac-cursor-outline-32.png",
-      "sha256": "9a87f232b6afae9fcd6e726d3911ce8c6b962ec914fd468d2587bfef2798c080",
+      "sha256": "8d19f5adcda62c571ab35b8184e9312f174cffbbc140bd8ead3ecb82d06b06e2",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -787,17 +787,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-cursor-outline-48.png@b336bf962796",
+      "id": "asset:oink-tray-mac-cursor-outline-48.png@04ba477071ba",
       "name": "Oink tray mac-cursor-outline-48.png",
-      "version": "b336bf9627961c3bf6a036f87dc63bf7fd59b0772504febe97ede78a668805d1",
+      "version": "04ba477071ba49852d0197966bf1e28acabe0b151cc7294c49783e318dfcdf8c",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:b336bf9627961c3bf6a036f87dc63bf7fd59b0772504febe97ede78a668805d1"
+        "integrity": "sha256:04ba477071ba49852d0197966bf1e28acabe0b151cc7294c49783e318dfcdf8c"
       },
       "path": "crates/oink-agent/src/tray/images/mac-cursor-outline-48.png",
-      "sha256": "b336bf9627961c3bf6a036f87dc63bf7fd59b0772504febe97ede78a668805d1",
+      "sha256": "04ba477071ba49852d0197966bf1e28acabe0b151cc7294c49783e318dfcdf8c",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -822,17 +822,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-cursor-solid-16.png@4d37c3bdff1e",
+      "id": "asset:oink-tray-mac-cursor-solid-16.png@e24d382582f7",
       "name": "Oink tray mac-cursor-solid-16.png",
-      "version": "4d37c3bdff1e02cdb9a836d5943f7a92a26bbcd072d5eb27417417f083794da6",
+      "version": "e24d382582f70c4dba76cad8ecc92b25333394da646d98cc3bfbb2c7136eafab",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:4d37c3bdff1e02cdb9a836d5943f7a92a26bbcd072d5eb27417417f083794da6"
+        "integrity": "sha256:e24d382582f70c4dba76cad8ecc92b25333394da646d98cc3bfbb2c7136eafab"
       },
       "path": "crates/oink-agent/src/tray/images/mac-cursor-solid-16.png",
-      "sha256": "4d37c3bdff1e02cdb9a836d5943f7a92a26bbcd072d5eb27417417f083794da6",
+      "sha256": "e24d382582f70c4dba76cad8ecc92b25333394da646d98cc3bfbb2c7136eafab",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -857,17 +857,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-cursor-solid-32.png@903f6ac663b4",
+      "id": "asset:oink-tray-mac-cursor-solid-32.png@c37c073ecfca",
       "name": "Oink tray mac-cursor-solid-32.png",
-      "version": "903f6ac663b4ba442d7bb43e56f2ee187b9897d7991d37a66a9d534123aad7f0",
+      "version": "c37c073ecfca4dad0d7534d5e5ddb987c27c4ddac4233d3c378b497d99a0e072",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:903f6ac663b4ba442d7bb43e56f2ee187b9897d7991d37a66a9d534123aad7f0"
+        "integrity": "sha256:c37c073ecfca4dad0d7534d5e5ddb987c27c4ddac4233d3c378b497d99a0e072"
       },
       "path": "crates/oink-agent/src/tray/images/mac-cursor-solid-32.png",
-      "sha256": "903f6ac663b4ba442d7bb43e56f2ee187b9897d7991d37a66a9d534123aad7f0",
+      "sha256": "c37c073ecfca4dad0d7534d5e5ddb987c27c4ddac4233d3c378b497d99a0e072",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -892,17 +892,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-cursor-solid-48.png@0a14cd3b983b",
+      "id": "asset:oink-tray-mac-cursor-solid-48.png@04221a22289f",
       "name": "Oink tray mac-cursor-solid-48.png",
-      "version": "0a14cd3b983b4cc423501b48166f09b17701ada91aad6e4f73b43727bfc7b4b8",
+      "version": "04221a22289fb6d108647a049edcf9048698f9d2e4a4c3361dc105d86a9c97dd",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:0a14cd3b983b4cc423501b48166f09b17701ada91aad6e4f73b43727bfc7b4b8"
+        "integrity": "sha256:04221a22289fb6d108647a049edcf9048698f9d2e4a4c3361dc105d86a9c97dd"
       },
       "path": "crates/oink-agent/src/tray/images/mac-cursor-solid-48.png",
-      "sha256": "0a14cd3b983b4cc423501b48166f09b17701ada91aad6e4f73b43727bfc7b4b8",
+      "sha256": "04221a22289fb6d108647a049edcf9048698f9d2e4a4c3361dc105d86a9c97dd",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -927,17 +927,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-default-outline-16.png@997831dff66b",
+      "id": "asset:oink-tray-mac-default-outline-16.png@6ade10cb26b5",
       "name": "Oink tray mac-default-outline-16.png",
-      "version": "997831dff66bc5f75d516ec0014c6aeaee18a15e6f969b45ac863950d26bc776",
+      "version": "6ade10cb26b508738a1a1df5c7238961bede093142c6fe5faf1ba1ab6f1f886e",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:997831dff66bc5f75d516ec0014c6aeaee18a15e6f969b45ac863950d26bc776"
+        "integrity": "sha256:6ade10cb26b508738a1a1df5c7238961bede093142c6fe5faf1ba1ab6f1f886e"
       },
       "path": "crates/oink-agent/src/tray/images/mac-default-outline-16.png",
-      "sha256": "997831dff66bc5f75d516ec0014c6aeaee18a15e6f969b45ac863950d26bc776",
+      "sha256": "6ade10cb26b508738a1a1df5c7238961bede093142c6fe5faf1ba1ab6f1f886e",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -962,17 +962,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-default-outline-32.png@9a87f232b6af",
+      "id": "asset:oink-tray-mac-default-outline-32.png@8d19f5adcda6",
       "name": "Oink tray mac-default-outline-32.png",
-      "version": "9a87f232b6afae9fcd6e726d3911ce8c6b962ec914fd468d2587bfef2798c080",
+      "version": "8d19f5adcda62c571ab35b8184e9312f174cffbbc140bd8ead3ecb82d06b06e2",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:9a87f232b6afae9fcd6e726d3911ce8c6b962ec914fd468d2587bfef2798c080"
+        "integrity": "sha256:8d19f5adcda62c571ab35b8184e9312f174cffbbc140bd8ead3ecb82d06b06e2"
       },
       "path": "crates/oink-agent/src/tray/images/mac-default-outline-32.png",
-      "sha256": "9a87f232b6afae9fcd6e726d3911ce8c6b962ec914fd468d2587bfef2798c080",
+      "sha256": "8d19f5adcda62c571ab35b8184e9312f174cffbbc140bd8ead3ecb82d06b06e2",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -997,17 +997,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-default-outline-48.png@b336bf962796",
+      "id": "asset:oink-tray-mac-default-outline-48.png@04ba477071ba",
       "name": "Oink tray mac-default-outline-48.png",
-      "version": "b336bf9627961c3bf6a036f87dc63bf7fd59b0772504febe97ede78a668805d1",
+      "version": "04ba477071ba49852d0197966bf1e28acabe0b151cc7294c49783e318dfcdf8c",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:b336bf9627961c3bf6a036f87dc63bf7fd59b0772504febe97ede78a668805d1"
+        "integrity": "sha256:04ba477071ba49852d0197966bf1e28acabe0b151cc7294c49783e318dfcdf8c"
       },
       "path": "crates/oink-agent/src/tray/images/mac-default-outline-48.png",
-      "sha256": "b336bf9627961c3bf6a036f87dc63bf7fd59b0772504febe97ede78a668805d1",
+      "sha256": "04ba477071ba49852d0197966bf1e28acabe0b151cc7294c49783e318dfcdf8c",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1032,17 +1032,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-default-solid-16.png@4d37c3bdff1e",
+      "id": "asset:oink-tray-mac-default-solid-16.png@e24d382582f7",
       "name": "Oink tray mac-default-solid-16.png",
-      "version": "4d37c3bdff1e02cdb9a836d5943f7a92a26bbcd072d5eb27417417f083794da6",
+      "version": "e24d382582f70c4dba76cad8ecc92b25333394da646d98cc3bfbb2c7136eafab",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:4d37c3bdff1e02cdb9a836d5943f7a92a26bbcd072d5eb27417417f083794da6"
+        "integrity": "sha256:e24d382582f70c4dba76cad8ecc92b25333394da646d98cc3bfbb2c7136eafab"
       },
       "path": "crates/oink-agent/src/tray/images/mac-default-solid-16.png",
-      "sha256": "4d37c3bdff1e02cdb9a836d5943f7a92a26bbcd072d5eb27417417f083794da6",
+      "sha256": "e24d382582f70c4dba76cad8ecc92b25333394da646d98cc3bfbb2c7136eafab",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1067,17 +1067,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-default-solid-32.png@903f6ac663b4",
+      "id": "asset:oink-tray-mac-default-solid-32.png@c37c073ecfca",
       "name": "Oink tray mac-default-solid-32.png",
-      "version": "903f6ac663b4ba442d7bb43e56f2ee187b9897d7991d37a66a9d534123aad7f0",
+      "version": "c37c073ecfca4dad0d7534d5e5ddb987c27c4ddac4233d3c378b497d99a0e072",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:903f6ac663b4ba442d7bb43e56f2ee187b9897d7991d37a66a9d534123aad7f0"
+        "integrity": "sha256:c37c073ecfca4dad0d7534d5e5ddb987c27c4ddac4233d3c378b497d99a0e072"
       },
       "path": "crates/oink-agent/src/tray/images/mac-default-solid-32.png",
-      "sha256": "903f6ac663b4ba442d7bb43e56f2ee187b9897d7991d37a66a9d534123aad7f0",
+      "sha256": "c37c073ecfca4dad0d7534d5e5ddb987c27c4ddac4233d3c378b497d99a0e072",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1102,17 +1102,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-default-solid-48.png@0a14cd3b983b",
+      "id": "asset:oink-tray-mac-default-solid-48.png@04221a22289f",
       "name": "Oink tray mac-default-solid-48.png",
-      "version": "0a14cd3b983b4cc423501b48166f09b17701ada91aad6e4f73b43727bfc7b4b8",
+      "version": "04221a22289fb6d108647a049edcf9048698f9d2e4a4c3361dc105d86a9c97dd",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:0a14cd3b983b4cc423501b48166f09b17701ada91aad6e4f73b43727bfc7b4b8"
+        "integrity": "sha256:04221a22289fb6d108647a049edcf9048698f9d2e4a4c3361dc105d86a9c97dd"
       },
       "path": "crates/oink-agent/src/tray/images/mac-default-solid-48.png",
-      "sha256": "0a14cd3b983b4cc423501b48166f09b17701ada91aad6e4f73b43727bfc7b4b8",
+      "sha256": "04221a22289fb6d108647a049edcf9048698f9d2e4a4c3361dc105d86a9c97dd",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1137,17 +1137,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-game-outline-16.png@694ca57d3394",
+      "id": "asset:oink-tray-mac-game-outline-16.png@39538224490a",
       "name": "Oink tray mac-game-outline-16.png",
-      "version": "694ca57d33943389fa57ba47f949ef25ac258699341f3541a4982001b5cad7ac",
+      "version": "39538224490a3e060167f905e1760d049af9f64faaee86106c94829261c36a61",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:694ca57d33943389fa57ba47f949ef25ac258699341f3541a4982001b5cad7ac"
+        "integrity": "sha256:39538224490a3e060167f905e1760d049af9f64faaee86106c94829261c36a61"
       },
       "path": "crates/oink-agent/src/tray/images/mac-game-outline-16.png",
-      "sha256": "694ca57d33943389fa57ba47f949ef25ac258699341f3541a4982001b5cad7ac",
+      "sha256": "39538224490a3e060167f905e1760d049af9f64faaee86106c94829261c36a61",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1172,17 +1172,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-game-outline-32.png@9192746a1880",
+      "id": "asset:oink-tray-mac-game-outline-32.png@369ff2927248",
       "name": "Oink tray mac-game-outline-32.png",
-      "version": "9192746a18808b2c014ec42e101d4671103fba8ae9d8f40a3b075f2e9a476ce1",
+      "version": "369ff2927248784b0c368f5c1b43705c90af979e705491d4dbb80894f2f20e3c",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:9192746a18808b2c014ec42e101d4671103fba8ae9d8f40a3b075f2e9a476ce1"
+        "integrity": "sha256:369ff2927248784b0c368f5c1b43705c90af979e705491d4dbb80894f2f20e3c"
       },
       "path": "crates/oink-agent/src/tray/images/mac-game-outline-32.png",
-      "sha256": "9192746a18808b2c014ec42e101d4671103fba8ae9d8f40a3b075f2e9a476ce1",
+      "sha256": "369ff2927248784b0c368f5c1b43705c90af979e705491d4dbb80894f2f20e3c",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1207,17 +1207,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-game-outline-48.png@8987d596060b",
+      "id": "asset:oink-tray-mac-game-outline-48.png@e0b9637aea95",
       "name": "Oink tray mac-game-outline-48.png",
-      "version": "8987d596060bf4b3ed8ad5ca888e3fece5b68a92bc0df782686d2d518fb77792",
+      "version": "e0b9637aea95e0919bc40678a0a02fb8e06901f5db190e314f9f32b2ad5e9ce4",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:8987d596060bf4b3ed8ad5ca888e3fece5b68a92bc0df782686d2d518fb77792"
+        "integrity": "sha256:e0b9637aea95e0919bc40678a0a02fb8e06901f5db190e314f9f32b2ad5e9ce4"
       },
       "path": "crates/oink-agent/src/tray/images/mac-game-outline-48.png",
-      "sha256": "8987d596060bf4b3ed8ad5ca888e3fece5b68a92bc0df782686d2d518fb77792",
+      "sha256": "e0b9637aea95e0919bc40678a0a02fb8e06901f5db190e314f9f32b2ad5e9ce4",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1242,17 +1242,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-game-solid-16.png@dae6c14c6e83",
+      "id": "asset:oink-tray-mac-game-solid-16.png@31f96c651d07",
       "name": "Oink tray mac-game-solid-16.png",
-      "version": "dae6c14c6e83d9cce17c98707e96a982626aa7a390ece8c160f3afd7cf1333d2",
+      "version": "31f96c651d07fdc4c883d4a20b02e192b0c63300ec75c30b9f7dd9d31c230dd8",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:dae6c14c6e83d9cce17c98707e96a982626aa7a390ece8c160f3afd7cf1333d2"
+        "integrity": "sha256:31f96c651d07fdc4c883d4a20b02e192b0c63300ec75c30b9f7dd9d31c230dd8"
       },
       "path": "crates/oink-agent/src/tray/images/mac-game-solid-16.png",
-      "sha256": "dae6c14c6e83d9cce17c98707e96a982626aa7a390ece8c160f3afd7cf1333d2",
+      "sha256": "31f96c651d07fdc4c883d4a20b02e192b0c63300ec75c30b9f7dd9d31c230dd8",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1277,17 +1277,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-game-solid-32.png@96e3c29d0eec",
+      "id": "asset:oink-tray-mac-game-solid-32.png@e5ae3b017c87",
       "name": "Oink tray mac-game-solid-32.png",
-      "version": "96e3c29d0eece62202874d62fa83e7bd3795651d0a9e02b5dfd9853e6288465b",
+      "version": "e5ae3b017c87a0f3a3030c6b6840dcc83a7007c9eaddc6c748508a942d2e5d37",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:96e3c29d0eece62202874d62fa83e7bd3795651d0a9e02b5dfd9853e6288465b"
+        "integrity": "sha256:e5ae3b017c87a0f3a3030c6b6840dcc83a7007c9eaddc6c748508a942d2e5d37"
       },
       "path": "crates/oink-agent/src/tray/images/mac-game-solid-32.png",
-      "sha256": "96e3c29d0eece62202874d62fa83e7bd3795651d0a9e02b5dfd9853e6288465b",
+      "sha256": "e5ae3b017c87a0f3a3030c6b6840dcc83a7007c9eaddc6c748508a942d2e5d37",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1312,17 +1312,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-game-solid-48.png@bb80dc20455a",
+      "id": "asset:oink-tray-mac-game-solid-48.png@d37518371c78",
       "name": "Oink tray mac-game-solid-48.png",
-      "version": "bb80dc20455acdd7d020fa19c63feb94c3e010c05308089554e0d02bd10c157b",
+      "version": "d37518371c78500f9d430c9e49ae51ba926a42039ade312439a76f963860b22d",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:bb80dc20455acdd7d020fa19c63feb94c3e010c05308089554e0d02bd10c157b"
+        "integrity": "sha256:d37518371c78500f9d430c9e49ae51ba926a42039ade312439a76f963860b22d"
       },
       "path": "crates/oink-agent/src/tray/images/mac-game-solid-48.png",
-      "sha256": "bb80dc20455acdd7d020fa19c63feb94c3e010c05308089554e0d02bd10c157b",
+      "sha256": "d37518371c78500f9d430c9e49ae51ba926a42039ade312439a76f963860b22d",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1347,17 +1347,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-locked-outline-16.png@bbb79758b385",
+      "id": "asset:oink-tray-mac-locked-outline-16.png@211a718088c9",
       "name": "Oink tray mac-locked-outline-16.png",
-      "version": "bbb79758b3854d4066e9beed2af7002a6a6cbf75c5b15ac0598fe0dcf129aa15",
+      "version": "211a718088c931850fb3275ceeced147b0b990092441e2d6bf1e144e86bc60a6",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:bbb79758b3854d4066e9beed2af7002a6a6cbf75c5b15ac0598fe0dcf129aa15"
+        "integrity": "sha256:211a718088c931850fb3275ceeced147b0b990092441e2d6bf1e144e86bc60a6"
       },
       "path": "crates/oink-agent/src/tray/images/mac-locked-outline-16.png",
-      "sha256": "bbb79758b3854d4066e9beed2af7002a6a6cbf75c5b15ac0598fe0dcf129aa15",
+      "sha256": "211a718088c931850fb3275ceeced147b0b990092441e2d6bf1e144e86bc60a6",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1382,17 +1382,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-locked-outline-32.png@4b902e85870f",
+      "id": "asset:oink-tray-mac-locked-outline-32.png@0d20a7e4fca7",
       "name": "Oink tray mac-locked-outline-32.png",
-      "version": "4b902e85870f80a77da39c51b9e1b37a30548b2e2766d179a1ce47f9f4fa544b",
+      "version": "0d20a7e4fca7fcd8e9acf5503dd599bc780c4fe100ca070fe86f27b776f2987c",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:4b902e85870f80a77da39c51b9e1b37a30548b2e2766d179a1ce47f9f4fa544b"
+        "integrity": "sha256:0d20a7e4fca7fcd8e9acf5503dd599bc780c4fe100ca070fe86f27b776f2987c"
       },
       "path": "crates/oink-agent/src/tray/images/mac-locked-outline-32.png",
-      "sha256": "4b902e85870f80a77da39c51b9e1b37a30548b2e2766d179a1ce47f9f4fa544b",
+      "sha256": "0d20a7e4fca7fcd8e9acf5503dd599bc780c4fe100ca070fe86f27b776f2987c",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1417,17 +1417,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-locked-outline-48.png@fefd06591e4a",
+      "id": "asset:oink-tray-mac-locked-outline-48.png@e596785eb92d",
       "name": "Oink tray mac-locked-outline-48.png",
-      "version": "fefd06591e4a6f390522d1df9998a7146239aa2b5acbae63a25758a35a58ced3",
+      "version": "e596785eb92d9b3b24fb62df2dd3639403f084bb1e40d789f60306fdac3a6138",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:fefd06591e4a6f390522d1df9998a7146239aa2b5acbae63a25758a35a58ced3"
+        "integrity": "sha256:e596785eb92d9b3b24fb62df2dd3639403f084bb1e40d789f60306fdac3a6138"
       },
       "path": "crates/oink-agent/src/tray/images/mac-locked-outline-48.png",
-      "sha256": "fefd06591e4a6f390522d1df9998a7146239aa2b5acbae63a25758a35a58ced3",
+      "sha256": "e596785eb92d9b3b24fb62df2dd3639403f084bb1e40d789f60306fdac3a6138",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1452,17 +1452,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-locked-solid-16.png@be7b23e0edea",
+      "id": "asset:oink-tray-mac-locked-solid-16.png@988f98a9c5c6",
       "name": "Oink tray mac-locked-solid-16.png",
-      "version": "be7b23e0edea7acc97f98b6c3ad1b30b7f415a472a989a712ac79e263c762999",
+      "version": "988f98a9c5c6b3ef2ae79e079ff4ffafd485617dbdb971cec57bb1ca19aab1b4",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:be7b23e0edea7acc97f98b6c3ad1b30b7f415a472a989a712ac79e263c762999"
+        "integrity": "sha256:988f98a9c5c6b3ef2ae79e079ff4ffafd485617dbdb971cec57bb1ca19aab1b4"
       },
       "path": "crates/oink-agent/src/tray/images/mac-locked-solid-16.png",
-      "sha256": "be7b23e0edea7acc97f98b6c3ad1b30b7f415a472a989a712ac79e263c762999",
+      "sha256": "988f98a9c5c6b3ef2ae79e079ff4ffafd485617dbdb971cec57bb1ca19aab1b4",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1487,17 +1487,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-locked-solid-32.png@20b62d8517e9",
+      "id": "asset:oink-tray-mac-locked-solid-32.png@8c9b79239163",
       "name": "Oink tray mac-locked-solid-32.png",
-      "version": "20b62d8517e9d3cd81b1fffde3b7809fb25cdd2f51789b4ca6a65a5b196ecd11",
+      "version": "8c9b792391636653911ce7dbc81755c39a6e8d2e68215f41255de78def0481b1",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:20b62d8517e9d3cd81b1fffde3b7809fb25cdd2f51789b4ca6a65a5b196ecd11"
+        "integrity": "sha256:8c9b792391636653911ce7dbc81755c39a6e8d2e68215f41255de78def0481b1"
       },
       "path": "crates/oink-agent/src/tray/images/mac-locked-solid-32.png",
-      "sha256": "20b62d8517e9d3cd81b1fffde3b7809fb25cdd2f51789b4ca6a65a5b196ecd11",
+      "sha256": "8c9b792391636653911ce7dbc81755c39a6e8d2e68215f41255de78def0481b1",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1522,17 +1522,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-locked-solid-48.png@2ba072b5c4ea",
+      "id": "asset:oink-tray-mac-locked-solid-48.png@e0d8fd01547e",
       "name": "Oink tray mac-locked-solid-48.png",
-      "version": "2ba072b5c4eaf3ca55fc9eaf0cb3adcbcaf007b2a3e65290aea9580bdb94ff34",
+      "version": "e0d8fd01547e7bbe71a566f8497d987edbf7e25ad6f87929fe60a4a50bed787e",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:2ba072b5c4eaf3ca55fc9eaf0cb3adcbcaf007b2a3e65290aea9580bdb94ff34"
+        "integrity": "sha256:e0d8fd01547e7bbe71a566f8497d987edbf7e25ad6f87929fe60a4a50bed787e"
       },
       "path": "crates/oink-agent/src/tray/images/mac-locked-solid-48.png",
-      "sha256": "2ba072b5c4eaf3ca55fc9eaf0cb3adcbcaf007b2a3e65290aea9580bdb94ff34",
+      "sha256": "e0d8fd01547e7bbe71a566f8497d987edbf7e25ad6f87929fe60a4a50bed787e",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1557,17 +1557,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-paused-outline-16.png@fb6a5c693407",
+      "id": "asset:oink-tray-mac-paused-outline-16.png@2c8f42f97f7d",
       "name": "Oink tray mac-paused-outline-16.png",
-      "version": "fb6a5c69340737c3b78e58bf94eff36c79c7f627d9b78c1f8d323ddfb67a8903",
+      "version": "2c8f42f97f7dd9662cff59f95b6cbd7bce5aa4db56e95d9389b01cade24e6237",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:fb6a5c69340737c3b78e58bf94eff36c79c7f627d9b78c1f8d323ddfb67a8903"
+        "integrity": "sha256:2c8f42f97f7dd9662cff59f95b6cbd7bce5aa4db56e95d9389b01cade24e6237"
       },
       "path": "crates/oink-agent/src/tray/images/mac-paused-outline-16.png",
-      "sha256": "fb6a5c69340737c3b78e58bf94eff36c79c7f627d9b78c1f8d323ddfb67a8903",
+      "sha256": "2c8f42f97f7dd9662cff59f95b6cbd7bce5aa4db56e95d9389b01cade24e6237",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1592,17 +1592,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-paused-outline-32.png@0347f363bf04",
+      "id": "asset:oink-tray-mac-paused-outline-32.png@5891fe4d7648",
       "name": "Oink tray mac-paused-outline-32.png",
-      "version": "0347f363bf047848ac84684a3158c52e85f9e8b508e1aa6dfd02112366083dda",
+      "version": "5891fe4d76480b8ea759610c14111e4c17d5f03b11eac39c64927856144738d4",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:0347f363bf047848ac84684a3158c52e85f9e8b508e1aa6dfd02112366083dda"
+        "integrity": "sha256:5891fe4d76480b8ea759610c14111e4c17d5f03b11eac39c64927856144738d4"
       },
       "path": "crates/oink-agent/src/tray/images/mac-paused-outline-32.png",
-      "sha256": "0347f363bf047848ac84684a3158c52e85f9e8b508e1aa6dfd02112366083dda",
+      "sha256": "5891fe4d76480b8ea759610c14111e4c17d5f03b11eac39c64927856144738d4",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1627,17 +1627,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-paused-outline-48.png@6ad3e952a60c",
+      "id": "asset:oink-tray-mac-paused-outline-48.png@5d90fcdd042b",
       "name": "Oink tray mac-paused-outline-48.png",
-      "version": "6ad3e952a60cdc8133fa768774da27092d44f441edd52416bc19f7587556e569",
+      "version": "5d90fcdd042b474a7f161d152a77a99c06b2d03ecfd2bcff20a48fbb88015915",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:6ad3e952a60cdc8133fa768774da27092d44f441edd52416bc19f7587556e569"
+        "integrity": "sha256:5d90fcdd042b474a7f161d152a77a99c06b2d03ecfd2bcff20a48fbb88015915"
       },
       "path": "crates/oink-agent/src/tray/images/mac-paused-outline-48.png",
-      "sha256": "6ad3e952a60cdc8133fa768774da27092d44f441edd52416bc19f7587556e569",
+      "sha256": "5d90fcdd042b474a7f161d152a77a99c06b2d03ecfd2bcff20a48fbb88015915",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1662,17 +1662,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-paused-solid-16.png@fb8aa71248c3",
+      "id": "asset:oink-tray-mac-paused-solid-16.png@881d56e426cf",
       "name": "Oink tray mac-paused-solid-16.png",
-      "version": "fb8aa71248c3a366e3255a3e142d9f49bfa5eebfa3272655e3429b530f271a8a",
+      "version": "881d56e426cf38f1c075123c831ec9f1cbc36a62297e87679bb09a559bc43b46",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:fb8aa71248c3a366e3255a3e142d9f49bfa5eebfa3272655e3429b530f271a8a"
+        "integrity": "sha256:881d56e426cf38f1c075123c831ec9f1cbc36a62297e87679bb09a559bc43b46"
       },
       "path": "crates/oink-agent/src/tray/images/mac-paused-solid-16.png",
-      "sha256": "fb8aa71248c3a366e3255a3e142d9f49bfa5eebfa3272655e3429b530f271a8a",
+      "sha256": "881d56e426cf38f1c075123c831ec9f1cbc36a62297e87679bb09a559bc43b46",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1697,17 +1697,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-paused-solid-32.png@4da15c455985",
+      "id": "asset:oink-tray-mac-paused-solid-32.png@6ba1b8282291",
       "name": "Oink tray mac-paused-solid-32.png",
-      "version": "4da15c455985418843c3cc571056b931a2c8011fecf26cf8b3f716c387e9813e",
+      "version": "6ba1b8282291e382e08150967c18bd3c3e8e75958c7db018e5c8cbc1074dc524",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:4da15c455985418843c3cc571056b931a2c8011fecf26cf8b3f716c387e9813e"
+        "integrity": "sha256:6ba1b8282291e382e08150967c18bd3c3e8e75958c7db018e5c8cbc1074dc524"
       },
       "path": "crates/oink-agent/src/tray/images/mac-paused-solid-32.png",
-      "sha256": "4da15c455985418843c3cc571056b931a2c8011fecf26cf8b3f716c387e9813e",
+      "sha256": "6ba1b8282291e382e08150967c18bd3c3e8e75958c7db018e5c8cbc1074dc524",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1732,17 +1732,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-paused-solid-48.png@5d86311c11ab",
+      "id": "asset:oink-tray-mac-paused-solid-48.png@de091651064f",
       "name": "Oink tray mac-paused-solid-48.png",
-      "version": "5d86311c11ab42fa7e9efbd928810996c6837e86a7b6e2d0bb18cd35c38e4559",
+      "version": "de091651064f4a8db1c4da856ec1aa12a705ffc649db54de7e36e5ae146145ae",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:5d86311c11ab42fa7e9efbd928810996c6837e86a7b6e2d0bb18cd35c38e4559"
+        "integrity": "sha256:de091651064f4a8db1c4da856ec1aa12a705ffc649db54de7e36e5ae146145ae"
       },
       "path": "crates/oink-agent/src/tray/images/mac-paused-solid-48.png",
-      "sha256": "5d86311c11ab42fa7e9efbd928810996c6837e86a7b6e2d0bb18cd35c38e4559",
+      "sha256": "de091651064f4a8db1c4da856ec1aa12a705ffc649db54de7e36e5ae146145ae",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1767,17 +1767,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-screenOff-outline-16.png@b18de2889dd8",
+      "id": "asset:oink-tray-mac-screenOff-outline-16.png@7c418b3a2232",
       "name": "Oink tray mac-screenOff-outline-16.png",
-      "version": "b18de2889dd87e4a0f774bdfc40d7832d0110b794be3514620e475f1209f5524",
+      "version": "7c418b3a22320f327bae7ff6125518a6258f3438598a7875a4e2e200d5f0deea",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:b18de2889dd87e4a0f774bdfc40d7832d0110b794be3514620e475f1209f5524"
+        "integrity": "sha256:7c418b3a22320f327bae7ff6125518a6258f3438598a7875a4e2e200d5f0deea"
       },
       "path": "crates/oink-agent/src/tray/images/mac-screenOff-outline-16.png",
-      "sha256": "b18de2889dd87e4a0f774bdfc40d7832d0110b794be3514620e475f1209f5524",
+      "sha256": "7c418b3a22320f327bae7ff6125518a6258f3438598a7875a4e2e200d5f0deea",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1802,17 +1802,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-screenOff-outline-32.png@f5e77716f89d",
+      "id": "asset:oink-tray-mac-screenOff-outline-32.png@da762adfd9ab",
       "name": "Oink tray mac-screenOff-outline-32.png",
-      "version": "f5e77716f89d1d86ef6ef28c3f15654ef1e4306f6213a57d0aa8a4dac5baa7be",
+      "version": "da762adfd9abdaca46809b30235aa4593c99290abe8e5e9f90bfbe69217d4635",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:f5e77716f89d1d86ef6ef28c3f15654ef1e4306f6213a57d0aa8a4dac5baa7be"
+        "integrity": "sha256:da762adfd9abdaca46809b30235aa4593c99290abe8e5e9f90bfbe69217d4635"
       },
       "path": "crates/oink-agent/src/tray/images/mac-screenOff-outline-32.png",
-      "sha256": "f5e77716f89d1d86ef6ef28c3f15654ef1e4306f6213a57d0aa8a4dac5baa7be",
+      "sha256": "da762adfd9abdaca46809b30235aa4593c99290abe8e5e9f90bfbe69217d4635",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1837,17 +1837,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-screenOff-outline-48.png@bc935eedccbc",
+      "id": "asset:oink-tray-mac-screenOff-outline-48.png@631c2aa39034",
       "name": "Oink tray mac-screenOff-outline-48.png",
-      "version": "bc935eedccbc15c099cf9abeec2ed52937fdb427bf49dd9283e8722d187defac",
+      "version": "631c2aa3903499c13e92159f09083f0860ee4c5310c1cf6a4b8d7dbf165c5283",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:bc935eedccbc15c099cf9abeec2ed52937fdb427bf49dd9283e8722d187defac"
+        "integrity": "sha256:631c2aa3903499c13e92159f09083f0860ee4c5310c1cf6a4b8d7dbf165c5283"
       },
       "path": "crates/oink-agent/src/tray/images/mac-screenOff-outline-48.png",
-      "sha256": "bc935eedccbc15c099cf9abeec2ed52937fdb427bf49dd9283e8722d187defac",
+      "sha256": "631c2aa3903499c13e92159f09083f0860ee4c5310c1cf6a4b8d7dbf165c5283",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1872,17 +1872,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-screenOff-solid-16.png@4924f88dd50c",
+      "id": "asset:oink-tray-mac-screenOff-solid-16.png@4c483314e707",
       "name": "Oink tray mac-screenOff-solid-16.png",
-      "version": "4924f88dd50cb4fa8affce85d737c1d20e149c820633e058c15ce954d2a698eb",
+      "version": "4c483314e70743fae4c06223a22b5a547f04b53a39e55fcef66f0b40dee10756",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:4924f88dd50cb4fa8affce85d737c1d20e149c820633e058c15ce954d2a698eb"
+        "integrity": "sha256:4c483314e70743fae4c06223a22b5a547f04b53a39e55fcef66f0b40dee10756"
       },
       "path": "crates/oink-agent/src/tray/images/mac-screenOff-solid-16.png",
-      "sha256": "4924f88dd50cb4fa8affce85d737c1d20e149c820633e058c15ce954d2a698eb",
+      "sha256": "4c483314e70743fae4c06223a22b5a547f04b53a39e55fcef66f0b40dee10756",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1907,17 +1907,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-screenOff-solid-32.png@fbfdef57b41c",
+      "id": "asset:oink-tray-mac-screenOff-solid-32.png@0a85520c671a",
       "name": "Oink tray mac-screenOff-solid-32.png",
-      "version": "fbfdef57b41c5130f0209827ea5e9a30e066a71dfb175a3b48b8cec06a9295cc",
+      "version": "0a85520c671abe44bf8f4c5de4ebf95c26552302b54031cff8910bc846dcf77c",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:fbfdef57b41c5130f0209827ea5e9a30e066a71dfb175a3b48b8cec06a9295cc"
+        "integrity": "sha256:0a85520c671abe44bf8f4c5de4ebf95c26552302b54031cff8910bc846dcf77c"
       },
       "path": "crates/oink-agent/src/tray/images/mac-screenOff-solid-32.png",
-      "sha256": "fbfdef57b41c5130f0209827ea5e9a30e066a71dfb175a3b48b8cec06a9295cc",
+      "sha256": "0a85520c671abe44bf8f4c5de4ebf95c26552302b54031cff8910bc846dcf77c",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -1942,17 +1942,17 @@
       "ownership": "first-party"
     },
     {
-      "id": "asset:oink-tray-mac-screenOff-solid-48.png@5c935a2cbb87",
+      "id": "asset:oink-tray-mac-screenOff-solid-48.png@740cbf611b25",
       "name": "Oink tray mac-screenOff-solid-48.png",
-      "version": "5c935a2cbb87eb33399823b3b4dab647e9e054d93cbfead729dfbf9b837742e8",
+      "version": "740cbf611b2530f40f20c37d2532238460dc1587151e5004c49885eb4490bd1b",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:5c935a2cbb87eb33399823b3b4dab647e9e054d93cbfead729dfbf9b837742e8"
+        "integrity": "sha256:740cbf611b2530f40f20c37d2532238460dc1587151e5004c49885eb4490bd1b"
       },
       "path": "crates/oink-agent/src/tray/images/mac-screenOff-solid-48.png",
-      "sha256": "5c935a2cbb87eb33399823b3b4dab647e9e054d93cbfead729dfbf9b837742e8",
+      "sha256": "740cbf611b2530f40f20c37d2532238460dc1587151e5004c49885eb4490bd1b",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -2511,17 +2511,17 @@
       "trademarkNotice": "WeChat Pay names and brand identifiers remain the property of their respective owners. The project license covers this project-authored SVG implementation and grants no trademark rights or endorsement."
     },
     {
-      "id": "asset:oink-paste-menu-mark.svg@083518ebc616",
+      "id": "asset:oink-paste-menu-mark.svg@f5e7ae4cad2e",
       "name": "Oink Paste as File mark.svg",
-      "version": "083518ebc616896ef5fdeb1b35364d432290772f76e1756a3e6e20e04a0a202a",
+      "version": "f5e7ae4cad2e71a18d40c31e47a613639426b0a8452f2dd9309213e0008a16f8",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:083518ebc616896ef5fdeb1b35364d432290772f76e1756a3e6e20e04a0a202a"
+        "integrity": "sha256:f5e7ae4cad2e71a18d40c31e47a613639426b0a8452f2dd9309213e0008a16f8"
       },
       "path": "apps/finder-sync/Resources/mark.svg",
-      "sha256": "083518ebc616896ef5fdeb1b35364d432290772f76e1756a3e6e20e04a0a202a",
+      "sha256": "f5e7ae4cad2e71a18d40c31e47a613639426b0a8452f2dd9309213e0008a16f8",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -2548,17 +2548,17 @@
       "provenance": "Copied from the VI b2 brand mark source used by the native menu icon generator."
     },
     {
-      "id": "asset:oink-paste-menu-mark-reversed.svg@073acecbc07d",
+      "id": "asset:oink-paste-menu-mark-reversed.svg@ebf46d81bdd2",
       "name": "Oink Paste as File mark-reversed.svg",
-      "version": "073acecbc07d5c5a76583885c0347f1d28b1c7f9ff894ee40760423aa3a6933c",
+      "version": "ebf46d81bdd2cf832839e7d3c261355a461bc126f7f77e1a1fa0e287a973a8c6",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:073acecbc07d5c5a76583885c0347f1d28b1c7f9ff894ee40760423aa3a6933c"
+        "integrity": "sha256:ebf46d81bdd2cf832839e7d3c261355a461bc126f7f77e1a1fa0e287a973a8c6"
       },
       "path": "apps/finder-sync/Resources/mark-reversed.svg",
-      "sha256": "073acecbc07d5c5a76583885c0347f1d28b1c7f9ff894ee40760423aa3a6933c",
+      "sha256": "ebf46d81bdd2cf832839e7d3c261355a461bc126f7f77e1a1fa0e287a973a8c6",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": false,
@@ -2585,17 +2585,17 @@
       "provenance": "Copied from the VI b2 brand mark source used by the native menu icon generator."
     },
     {
-      "id": "asset:oink-paste-menu-OinkPasteMenu.png@c196a4444c98",
+      "id": "asset:oink-paste-menu-OinkPasteMenu.png@5306c2d0f93f",
       "name": "Oink Paste as File OinkPasteMenu.png",
-      "version": "c196a4444c985331d26be1e7b2798543af16eeb289f0d9601d932a05e7099e75",
+      "version": "5306c2d0f93fe95dd9eee2e71524989583ea69fd99f83458893a7544aada5836",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:c196a4444c985331d26be1e7b2798543af16eeb289f0d9601d932a05e7099e75"
+        "integrity": "sha256:5306c2d0f93fe95dd9eee2e71524989583ea69fd99f83458893a7544aada5836"
       },
       "path": "apps/finder-sync/Resources/OinkPasteMenu.png",
-      "sha256": "c196a4444c985331d26be1e7b2798543af16eeb289f0d9601d932a05e7099e75",
+      "sha256": "5306c2d0f93fe95dd9eee2e71524989583ea69fd99f83458893a7544aada5836",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": true,
@@ -2622,17 +2622,17 @@
       "provenance": "Rendered by tools/generate-paste-menu-icons.py from the VI b2 mark SVG."
     },
     {
-      "id": "asset:oink-paste-menu-OinkPasteMenu@2x.png@5645c702c824",
+      "id": "asset:oink-paste-menu-OinkPasteMenu@2x.png@93871c8967d9",
       "name": "Oink Paste as File OinkPasteMenu@2x.png",
-      "version": "5645c702c8240c231a365ede0104b2549ad8d9979a805baccdc019d702c37315",
+      "version": "93871c8967d9816c41c88195ed072a7452f7dfd036abaf66afc4a704babb73a3",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:5645c702c8240c231a365ede0104b2549ad8d9979a805baccdc019d702c37315"
+        "integrity": "sha256:93871c8967d9816c41c88195ed072a7452f7dfd036abaf66afc4a704babb73a3"
       },
       "path": "apps/finder-sync/Resources/OinkPasteMenu@2x.png",
-      "sha256": "5645c702c8240c231a365ede0104b2549ad8d9979a805baccdc019d702c37315",
+      "sha256": "93871c8967d9816c41c88195ed072a7452f7dfd036abaf66afc4a704babb73a3",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": true,
@@ -2659,17 +2659,17 @@
       "provenance": "Rendered by tools/generate-paste-menu-icons.py from the VI b2 mark SVG."
     },
     {
-      "id": "asset:oink-paste-menu-OinkPasteMenuDark.png@3b5bc78187d9",
+      "id": "asset:oink-paste-menu-OinkPasteMenuDark.png@f779d00dec26",
       "name": "Oink Paste as File OinkPasteMenuDark.png",
-      "version": "3b5bc78187d9f595b52431d4403b4731683ce8bb6fe08135af7aaa88c4a73d0d",
+      "version": "f779d00dec26d1c88bcb0508b32657bb15e40877042f24c0278485033ccccc3a",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:3b5bc78187d9f595b52431d4403b4731683ce8bb6fe08135af7aaa88c4a73d0d"
+        "integrity": "sha256:f779d00dec26d1c88bcb0508b32657bb15e40877042f24c0278485033ccccc3a"
       },
       "path": "apps/finder-sync/Resources/OinkPasteMenuDark.png",
-      "sha256": "3b5bc78187d9f595b52431d4403b4731683ce8bb6fe08135af7aaa88c4a73d0d",
+      "sha256": "f779d00dec26d1c88bcb0508b32657bb15e40877042f24c0278485033ccccc3a",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": true,
@@ -2696,17 +2696,17 @@
       "provenance": "Rendered by tools/generate-paste-menu-icons.py from the VI b2 mark SVG."
     },
     {
-      "id": "asset:oink-paste-menu-OinkPasteMenuDark@2x.png@8957e494306c",
+      "id": "asset:oink-paste-menu-OinkPasteMenuDark@2x.png@714b2ff53395",
       "name": "Oink Paste as File OinkPasteMenuDark@2x.png",
-      "version": "8957e494306c37df27dba812625e57a551d8c88188e7c88ee3b31fcb4c299d1d",
+      "version": "714b2ff5339506c82e4ff72fab44c8e6c28121f1a5bfac3b366058222e7331d8",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:8957e494306c37df27dba812625e57a551d8c88188e7c88ee3b31fcb4c299d1d"
+        "integrity": "sha256:714b2ff5339506c82e4ff72fab44c8e6c28121f1a5bfac3b366058222e7331d8"
       },
       "path": "apps/finder-sync/Resources/OinkPasteMenuDark@2x.png",
-      "sha256": "8957e494306c37df27dba812625e57a551d8c88188e7c88ee3b31fcb4c299d1d",
+      "sha256": "714b2ff5339506c82e4ff72fab44c8e6c28121f1a5bfac3b366058222e7331d8",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": true,
@@ -2733,17 +2733,17 @@
       "provenance": "Rendered by tools/generate-paste-menu-icons.py from the VI b2 mark SVG."
     },
     {
-      "id": "asset:oink-paste-menu-OinkPasteMenu.ico@a2ae03e04626",
+      "id": "asset:oink-paste-menu-OinkPasteMenu.ico@9aafc7cb5d8c",
       "name": "Oink Paste as File OinkPasteMenu.ico",
-      "version": "a2ae03e04626499ebfded131953234e7a3891a292bb1d7d40f0c45aac66c483c",
+      "version": "9aafc7cb5d8c2915a3f8d0fb88b5ad0305850b1eb84a13ffe890273a2538ab43",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:a2ae03e04626499ebfded131953234e7a3891a292bb1d7d40f0c45aac66c483c"
+        "integrity": "sha256:9aafc7cb5d8c2915a3f8d0fb88b5ad0305850b1eb84a13ffe890273a2538ab43"
       },
       "path": "packaging/windows/OinkPasteMenu.ico",
-      "sha256": "a2ae03e04626499ebfded131953234e7a3891a292bb1d7d40f0c45aac66c483c",
+      "sha256": "9aafc7cb5d8c2915a3f8d0fb88b5ad0305850b1eb84a13ffe890273a2538ab43",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": true,
@@ -2770,17 +2770,17 @@
       "provenance": "Rendered by tools/generate-paste-menu-icons.py from the VI b2 mark SVG."
     },
     {
-      "id": "asset:oink-paste-menu-OinkPasteMenuDark.ico@fc38e0387eea",
+      "id": "asset:oink-paste-menu-OinkPasteMenuDark.ico@cac283d004b7",
       "name": "Oink Paste as File OinkPasteMenuDark.ico",
-      "version": "fc38e0387eea815c26da514a0e6165ce70e8d8454c30c772bbfba12beac99982",
+      "version": "cac283d004b78951d2c2e25214cbce43806082807aa783cb2f87a2768fba58ac",
       "ecosystem": "asset",
       "repository": "https://github.com/oinkvm/oink",
       "source": {
         "url": "https://github.com/oinkvm/oink",
-        "integrity": "sha256:fc38e0387eea815c26da514a0e6165ce70e8d8454c30c772bbfba12beac99982"
+        "integrity": "sha256:cac283d004b78951d2c2e25214cbce43806082807aa783cb2f87a2768fba58ac"
       },
       "path": "packaging/windows/OinkPasteMenuDark.ico",
-      "sha256": "fc38e0387eea815c26da514a0e6165ce70e8d8454c30c772bbfba12beac99982",
+      "sha256": "cac283d004b78951d2c2e25214cbce43806082807aa783cb2f87a2768fba58ac",
       "licenseExpression": "GPL-3.0-only",
       "selectedLicense": "GPL-3.0-only",
       "modified": true,

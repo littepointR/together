@@ -66,7 +66,8 @@ class MsiContent(unittest.TestCase):
         ET.SubElement(xml, 'ServiceInstall', Name='TogetherInput', Account='LocalSystem', Start='auto')
         for protocol in ('udp', 'tcp'):
             ET.SubElement(xml, 'FirewallException', Protocol=protocol, Program='[#ui]', Profile='all', Scope='any',
-                          Name='Oink - Bulk transfer (TCP)', Description='Oink - Bulk transfer (TCP)')
+                          Name=f"{IDENTITY['name']} - Bulk transfer (TCP)",
+                          Description=f"{IDENTITY['name']} - Bulk transfer (TCP)")
         acl = {'MsiLockPermissionsEx': [
             ['root-acl', 'INSTALLFOLDER', 'CreateFolder', 'O:BAG:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;GRGX;;;BU)', ''],
             ['maintenance-acl', 'MAINTENANCEFOLDER', 'CreateFolder', 'O:BAG:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;;GRGX;;;BU)', '']],
@@ -97,7 +98,7 @@ class MsiContent(unittest.TestCase):
         acl['Icon'] = [['OinkIcon.ico', hashlib.sha256((ROOT / 'apps/oink/src-tauri/icons/icon.ico').read_bytes()).hexdigest()]]
         acl['Binary'] = [[name, hashlib.sha256((ROOT / 'packaging/windows' / asset).read_bytes()).hexdigest()]
                          for name, asset in [('WixUI_Bmp_Dialog', 'installer-background.bmp'), ('WixUI_Bmp_Banner', 'installer-banner.bmp')]]
-        acl['Dialog'] = [[name, '50', '50', '370', '270', '3', 'Oink Setup', 'Artwork', default, default]
+        acl['Dialog'] = [[name, '50', '50', '370', '270', '3', 'Together Setup', 'Artwork', default, default]
                          for name, default in [('OinkWelcomeDlg', 'Install'), ('OinkExitDlg', 'Finish')]]
         acl['Shortcut'] = [[name, directory, 'Oink', component, target, '', '', '', 'OinkIcon.ico', '0', '', 'INSTALLFOLDER']
                            for name, directory, component, target in [
@@ -114,8 +115,8 @@ class MsiContent(unittest.TestCase):
         acl['AppSearch'].append(['OINK_SAVED_LOGIN', 'SavedLoginChoice'])
         acl['Control'] = [[dialog, control, 'CheckBox', '0', '0', '200', '18', '3', prop, label]
                           for dialog, control, prop, label in [
-                              ('OinkExitDlg', 'LaunchChoice', 'OinkLaunch', 'Launch Oink'),
-                              ('OinkWelcomeDlg', 'LoginChoice', 'OinkLogin', 'Start Oink when I sign in'),
+                              ('OinkExitDlg', 'LaunchChoice', 'OinkLaunch', 'Launch Together'),
+                              ('OinkWelcomeDlg', 'LoginChoice', 'OinkLogin', 'Start Together when I sign in'),
                               ('OinkWelcomeDlg', 'DesktopChoice', 'OinkDesktop', 'Create a desktop shortcut')]]
         license_rtf = root / 'license.rtf'
         B.write_license_rtf(license_rtf)
@@ -129,7 +130,7 @@ class MsiContent(unittest.TestCase):
         acl['ControlEvent'] = [['OinkExitDlg', 'Finish', 'DoAction', 'FinishInstall',
                                'UILevel = 5 AND NOT Installed AND NOT REMOVE AND (OinkLaunch = "1" OR OINK_START_AT_LOGIN = "1")', '1']]
         acl['Control'] += [['OinkFinishWarningDlg', 'Description', 'Text', '20', '49', '330', '58', '3', '',
-                            'Open Oink from the Start menu and check Start at login in Settings.']]
+                            'Open Together from the Start menu and check Start at login in Settings.']]
         acl['ControlEvent'] += [['OinkExitDlg', 'Finish', '[OinkFinishFailed]', '[OinkFinishFailed]', '1', '2'],
                                 ['OinkExitDlg', 'Finish', 'SpawnDialog', 'OinkFinishWarningDlg', 'OinkFinishFailed = "1"', '3'],
                                 ['OinkExitDlg', 'Finish', 'EndDialog', 'Return', '1', '999'],
@@ -337,10 +338,10 @@ class MsiContent(unittest.TestCase):
             for y in range(height * 3):
                 row = data[offset + y * stride + start_x * 9:offset + y * stride + end_x * 9]
                 self.assertEqual(row, b'\xf0' * (end_x - start_x) * 9, (name, y))
-            # Both images contain the existing dark cursor and pink B2 tail,
-            # so a blank or old kite/animal asset cannot satisfy the layout.
+            # Both images contain the Together dark cursor (#1B1E28) and blue portal (#2E7BFF),
+            # so a blank or old Oink asset cannot satisfy the layout.
             self.assertIn(bytes.fromhex('281e1b'), data[offset:])
-            self.assertIn(bytes.fromhex('916fff'), data[offset:])
+            self.assertIn(bytes.fromhex('ff7b2e'), data[offset:])
 
     def test_icons_and_finish_actions_cannot_escape_client_ui(self):
         with tempfile.TemporaryDirectory() as temp:

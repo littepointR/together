@@ -63,9 +63,9 @@
                       Name="pv" Type="raw" />
     </Property>
     <Launch Condition="Installed OR (WEBVIEW2RUNTIME AND WEBVIEW2RUNTIME &lt;&gt; &quot;0.0.0.0&quot;)"
-            Message="Install the Microsoft Edge WebView2 Evergreen Runtime for all users, then run Oink Setup again: https://developer.microsoft.com/microsoft-edge/webview2/" />
+            Message="Install the Microsoft Edge WebView2 Evergreen Runtime for all users, then run Together Setup again: https://developer.microsoft.com/microsoft-edge/webview2/" />
     <Property Id="ARPNOMODIFY" Value="1" />
-    <Property Id="ARPCOMMENTS" Value="Uninstalling removes Oink and its local user data." />
+    <Property Id="ARPCOMMENTS" Value="Uninstalling removes Together and its local user data." />
     <!-- Start maps a real shortcut target to its removable ARP product. Set the
          resolved primary folder after costing, not a literal formatted value. -->
     <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" Sequence="execute" />
@@ -120,7 +120,7 @@
                                 Scope="any" Outbound="no" Action="allow" Enabled="yes" IgnoreFailure="no" />
           <fw:FirewallException Id="BackendTcpInbound" File="UiExe"
                                 Name="$(var.ProductName) - Bulk transfer (TCP)"
-                                Description="Oink - Bulk transfer (TCP)"
+                                Description="$(var.ProductName) - Bulk transfer (TCP)"
                                 Grouping="$(var.ProductName)" Protocol="tcp" Profile="all"
                                 Scope="any" Outbound="no" Action="allow" Enabled="yes" IgnoreFailure="no" />
         </Component>

@@ -24,7 +24,7 @@ pub(super) fn system() -> io::Result<()> {
 pub(in crate::platform) fn root() -> io::Result<PathBuf> {
     // Use the OS known folder, never ProgramFiles from a caller's environment.
     let parent = security::install_dir()?.parent().ok_or_else(denied)?.to_owned();
-    Ok(parent.join("Oink"))
+    Ok(parent.join("Together"))
 }
 pub(super) fn maintenance() -> io::Result<PathBuf> {
     Ok(root()?.join("maintenance"))
