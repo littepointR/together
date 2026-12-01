@@ -25,6 +25,8 @@ Together 的实现建立在以下优秀开源项目的基础与参考之上，�
 | `crates/together-capture/src/lib.rs`<br>`crates/together-capture/native/sck_capture.m` | CrossDesk `apps/desktop/src/platform/macos/screen_capturer/screen_capturer_sck_impl.mm` | `cc2ca42098e8746444861beabdebfde8bba3d542` | 仅借鉴 `SCStream` 启动超时、`SCFrameStatusComplete` 过滤与停止排空策略（CrossDesk 该文件包含 WebRTC BSD 声明，Together 未复制其代码）。 |
 | `crates/together-codec/src/macos/encoder.rs`<br>`crates/together-codec/native/vt_encoder.m` | MiniRTC `src/media/video/encode/video_toolbox/video_toolbox_encoder.mm` | `eb20825de6b58335d9e5a14981efc252c6749dec` | 仅参考 `VTCompressionSession` 硬件/低延迟规格尝试顺序与低延迟属性集。 |
 | `crates/together-codec/src/macos/decoder.rs`<br>`crates/together-codec/native/vt_decoder.m` | MiniRTC `src/media/video/decode/video_toolbox/video_toolbox_decoder.mm` | `eb20825de6b58335d9e5a14981efc252c6749dec` | 仅参考 `VTDecompressionSession` 参数集变化重建会话与异步帧等待流程。 |
+| `crates/together-capture/src/windows.rs` | CrossDesk `apps/desktop/src/platform/windows/screen_capturer/screen_capturer_wgc.cpp`<br>`apps/desktop/src/platform/windows/screen_capturer/screen_capturer_dxgi.cpp` | `cc2ca42098e8746444861beabdebfde8bba3d542` | 仅借鉴 Windows Graphics Capture（WGC）会话/帧池配置与 DXGI Desktop Duplication 回退边界（Together 从零以 `windows = "0.62"` 重写）。 |
+| `crates/together-codec/src/windows/mod.rs`<br>`crates/together-codec/src/windows/encoder.rs`<br>`crates/together-codec/src/windows/decoder.rs` | MiniRTC `src/media/video/encode/wmf/wmf_video_encoder.cpp` | `eb20825de6b58335d9e5a14981efc252c6749dec` | 仅参考 Media Foundation 硬件 MFT 枚举、`ICodecAPI` 低延迟零 B 帧参数顺序；严格未使用任何 NVIDIA SDK sample（`nvcodec`）代码。 |
 
 ## 重要许可说明（MiniRTC 参考范围约束）
 

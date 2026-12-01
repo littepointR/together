@@ -58,19 +58,20 @@ Together 在统一布局中支持两种设备模式，遵循一条铁律：**同
 
 1. **`crates/together-media`（共享帧原语与高精度时钟）**
    - **macOS**：封装 `CLOCK_UPTIME_RAW` 单调时钟、`mach_timebase_info` 时间戳换算、`CVPixelBuffer` (`'420v'` NV12 + IOSurface + Metal 兼容) 与 `CVPixelBufferPool`，供采集、编解码与渲染零拷贝传递。
+   - **Windows**（已在 M5 完成）：提供共享 `Nv12Buffer` / `Nv12BufferPool` 与 BT.709 BGRA↔NV12↔RGB24 转换，直接对接 WGC/DXGI 采屏、Media Foundation 编解码与 D3D11 `VideoProcessorBlt` 渲染。
 
 2. **`crates/together-capture`（跨平台屏幕采集）**
    - **macOS**：基于原生 `native/sck_capture.m` 封装 `ScreenCaptureKit`（`SCStream`）采集单显示器 NV12 帧（`CVPixelBuffer`），设计参考 CrossDesk `apps/desktop/src/platform/macos/screen_capturer/screen_capturer_sck_impl.mm`；含 `CGPreflightScreenCaptureAccess` 无弹窗预检与安全停止队列排空。
-   - **Windows**（M5）：基于 `windows` crate 封装 Windows Graphics Capture（WGC）与 DXGI Desktop Duplication，参考 CrossDesk `apps/desktop/src/platform/windows/screen_capturer/screen_capturer_wgc.cpp` 与 `screen_capturer_dxgi.cpp`。
+   - **Windows**（已在 M5 完成）：基于 `windows` crate 封装 Windows Graphics Capture（WGC）与 DXGI Desktop Duplication 自动回退，并结合 `GetDpiForMonitor` 提供 Per-Monitor-V2 DPI 显示器枚举，设计参考 CrossDesk `apps/desktop/src/platform/windows/screen_capturer/screen_capturer_wgc.cpp` 与 `screen_capturer_dxgi.cpp`。
 
 3. **`crates/together-codec`（低延迟 H.264 硬件编解码）**
    - **macOS**：基于原生 `native/vt_encoder.m` / `native/vt_decoder.m` 封装 VideoToolbox（`VTCompressionSession` / `VTDecompressionSession`），设计参考 MiniRTC `minirtc/src/media/video/encode/video_toolbox/video_toolbox_encoder.mm` 与 `decode/video_toolbox/video_toolbox_decoder.mm`，内置纯 Rust H.264 Annex-B / AVCC 拆包工具。
-   - **Windows**（M5）：封装 Media Foundation（WMF）硬件 MFT，参考 MiniRTC `minirtc/src/media/video/encode/wmf/wmf_video_encoder.cpp` 与 `decode/wmf/`。
+   - **Windows**（已在 M5 完成）：封装 Media Foundation（WMF）硬件/系统 H.264 MFT（`MFTEnumEx` + `ICodecAPI` 低延迟参数），设计参考 MiniRTC `minirtc/src/media/video/encode/wmf/wmf_video_encoder.cpp`。
    - 强制低延迟参数：禁用 B 帧（zero-reorder）、支持实时动态码率调整与按需请求 IDR 关键帧（PLI/FIR）。
 
 4. **`crates/together-render` 与 `crates/together-loopback`（原生渲染与本地回环压测）**
-   - **`together-render`**：macOS 通过 `native/render.m` 构建托管 `AVSampleBufferDisplayLayer` 的原生 `NSWindow`，直接提交解码后 `CVPixelBuffer`；独立工具复用 `app::init/run/stop`，M2 集成进 Tauri 时将直接使用窗口而不接管主事件循环。
-   - **`together-loopback`**：本地「合成源/屏幕采集 → 编码 → 解码 → 原生渲染」端到端回环压测与延迟统计 CLI（详见 [M1-LOOPBACK.md](M1-LOOPBACK.md)）。
+   - **`together-render`**：macOS 通过 `native/render.m` 构建托管 `AVSampleBufferDisplayLayer` 的原生 `NSWindow`；Windows（已在 M5 完成）使用 Win32 Per-Monitor-V2 窗口 + D3D11 Flip-Discard SwapChain（优先 `ID3D11VideoDevice` GPU NV12 转换，自动回退 BGRA）直接呈现硬解帧并实时报告 `WindowGeometry`。
+   - **`together-loopback`**：跨平台（macOS / Windows）本地「合成源/屏幕采集 → 编码 → 解码 → 原生渲染」端到端回环压测与延迟统计 CLI（详见 [M1-LOOPBACK.md](M1-LOOPBACK.md) 与 [M5-WINDOWS.md](M5-WINDOWS.md)）。
 
 5. **`crates/together-video`（会话、控制信令与实时传输，已在 M2 完成）**
    - 负责视频会话生命周期、`together.video/1` 协商转换（`0x1400..=0x1406`）、`12 KiB` 分片与有损保护重装、以及基于队列深度的 AIMD 码率自适应（`BitrateController`）。
