@@ -54,18 +54,25 @@ Together 在统一布局中支持两种设备模式，遵循一条铁律：**同
 
 ## 3. 新增 Rust Crate 分层（`crates/together-*`）
 
-为清晰隔离新材料与上游 `oink-*` 代码，视频管线拆分为三个独立 crate：
+为清晰隔离新材料与上游 `oink-*` 代码，视频管线按职责拆分为如下独立 crate；macOS 原生集成采用与 `oink-audio` 一致的模式——Objective-C 胶水代码置于各 crate 的 `native/` 目录，通过 `build.rs` + `cc` 编译并经窄 C ABI 暴露给 Rust：
 
-1. **`crates/together-capture`（跨平台屏幕采集）**
-   - **macOS**：基于 `objc2-screen-capture-kit`（`SCStream`）采集单显示器/区域帧（`CVPixelBuffer` NV12），参考 CrossDesk `apps/desktop/src/platform/macos/screen_capturer/screen_capturer_sck_impl.mm`。
-   - **Windows**：基于 `windows` crate 封装 Windows Graphics Capture（WGC）与 DXGI Desktop Duplication，参考 CrossDesk `apps/desktop/src/platform/windows/screen_capturer/screen_capturer_wgc.cpp` 与 `screen_capturer_dxgi.cpp`。
+1. **`crates/together-media`（共享帧原语与高精度时钟）**
+   - **macOS**：封装 `CLOCK_UPTIME_RAW` 单调时钟、`mach_timebase_info` 时间戳换算、`CVPixelBuffer` (`'420v'` NV12 + IOSurface + Metal 兼容) 与 `CVPixelBufferPool`，供采集、编解码与渲染零拷贝传递。
 
-2. **`crates/together-codec`（低延迟 H.264 硬件编解码）**
-   - **macOS**：封装 VideoToolbox（`VTCompressionSession` / `VTDecompressionSession`），参考 MiniRTC `minirtc/src/media/video/encode/video_toolbox/video_toolbox_encoder.mm` 与 `decode/video_toolbox/video_toolbox_decoder.mm`。
-   - **Windows**：封装 Media Foundation（WMF）硬件 MFT，参考 MiniRTC `minirtc/src/media/video/encode/wmf/wmf_video_encoder.cpp` 与 `decode/wmf/`。
+2. **`crates/together-capture`（跨平台屏幕采集）**
+   - **macOS**：基于原生 `native/sck_capture.m` 封装 `ScreenCaptureKit`（`SCStream`）采集单显示器 NV12 帧（`CVPixelBuffer`），设计参考 CrossDesk `apps/desktop/src/platform/macos/screen_capturer/screen_capturer_sck_impl.mm`；含 `CGPreflightScreenCaptureAccess` 无弹窗预检与安全停止队列排空。
+   - **Windows**（M5）：基于 `windows` crate 封装 Windows Graphics Capture（WGC）与 DXGI Desktop Duplication，参考 CrossDesk `apps/desktop/src/platform/windows/screen_capturer/screen_capturer_wgc.cpp` 与 `screen_capturer_dxgi.cpp`。
+
+3. **`crates/together-codec`（低延迟 H.264 硬件编解码）**
+   - **macOS**：基于原生 `native/vt_encoder.m` / `native/vt_decoder.m` 封装 VideoToolbox（`VTCompressionSession` / `VTDecompressionSession`），设计参考 MiniRTC `minirtc/src/media/video/encode/video_toolbox/video_toolbox_encoder.mm` 与 `decode/video_toolbox/video_toolbox_decoder.mm`，内置纯 Rust H.264 Annex-B / AVCC 拆包工具。
+   - **Windows**（M5）：封装 Media Foundation（WMF）硬件 MFT，参考 MiniRTC `minirtc/src/media/video/encode/wmf/wmf_video_encoder.cpp` 与 `decode/wmf/`。
    - 强制低延迟参数：禁用 B 帧（zero-reorder）、支持实时动态码率调整与按需请求 IDR 关键帧（PLI/FIR）。
 
-3. **`crates/together-video`（会话、控制信令与实时传输）**
+4. **`crates/together-render` 与 `crates/together-loopback`（原生渲染与本地回环压测）**
+   - **`together-render`**：macOS 通过 `native/render.m` 构建托管 `AVSampleBufferDisplayLayer` 的原生 `NSWindow`，直接提交解码后 `CVPixelBuffer`；独立工具复用 `app::init/run/stop`，M2 集成进 Tauri 时将直接使用窗口而不接管主事件循环。
+   - **`together-loopback`**：本地「合成源/屏幕采集 → 编码 → 解码 → 原生渲染」端到端回环压测与延迟统计 CLI（详见 [M1-LOOPBACK.md](M1-LOOPBACK.md)）。
+
+5. **`crates/together-video`（会话、控制信令与实时传输，M2）**
    - 负责视频会话生命周期、能力/分辨率/编码协商、帧分片与发送 pacing、丢帧超时恢复与关键帧请求、以及基于带宽与 RTT 的码率自适应。
    - **控制信令**：复用 `oink-network` 已建立的加密 QUIC 连接，在 `oink-protocol` v1 registry 中以向后兼容方式追加 `Video*` 控制消息与能力位。
    - **媒体传输演进路线**：首期采用"每帧一个单向 QUIC 流 + 过期帧主动 `reset`（防队头阻塞）"快速打通端到端链路；后续结合 MiniRTC 的 `qos/`、`fec/`、`paced_sender/` 设计，评估引入 QUIC Datagram + FEC 以进一步压低高丢包场景尾延迟。

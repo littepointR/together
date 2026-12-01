@@ -16,6 +16,16 @@ Together 的实现建立在以下优秀开源项目的基础与参考之上，�
 - 如果 Oink 的基础能力帮助到了你，欢迎前往支持 Oink 原作者：https://ko-fi.com/hachiwii
 - Together 已在应用中移除启动时的远程赞助弹窗拉取请求，原版赞助说明可参见上游仓库。
 
+## M1 原生媒体管线设计参考（原创实现，未直接复制代码）
+
+以下 Together 新增文件在系统 API 选用、编码参数策略与线程生命周期设计上参考了对应上游实现（所有代码均为从零编写，并在各文件头部标注）：
+
+| Together 文件 | 参考对象与文件 | 参考 Commit | 许可范围说明 |
+|---|---|---|---|
+| `crates/together-capture/src/lib.rs`<br>`crates/together-capture/native/sck_capture.m` | CrossDesk `apps/desktop/src/platform/macos/screen_capturer/screen_capturer_sck_impl.mm` | `cc2ca42098e8746444861beabdebfde8bba3d542` | 仅借鉴 `SCStream` 启动超时、`SCFrameStatusComplete` 过滤与停止排空策略（CrossDesk 该文件包含 WebRTC BSD 声明，Together 未复制其代码）。 |
+| `crates/together-codec/src/macos/encoder.rs`<br>`crates/together-codec/native/vt_encoder.m` | MiniRTC `src/media/video/encode/video_toolbox/video_toolbox_encoder.mm` | `eb20825de6b58335d9e5a14981efc252c6749dec` | 仅参考 `VTCompressionSession` 硬件/低延迟规格尝试顺序与低延迟属性集。 |
+| `crates/together-codec/src/macos/decoder.rs`<br>`crates/together-codec/native/vt_decoder.m` | MiniRTC `src/media/video/decode/video_toolbox/video_toolbox_decoder.mm` | `eb20825de6b58335d9e5a14981efc252c6749dec` | 仅参考 `VTDecompressionSession` 参数集变化重建会话与异步帧等待流程。 |
+
 ## 重要许可说明（MiniRTC 参考范围约束）
 
 - MiniRTC 仓库中的 WebRTC 派生文件（`src/common`、`src/qos`、部分 RTP/RTCP 与 `h264_bitstream_parser.*`）受 WebRTC BSD 许可证与专利授权条款（`thirdparty/webrtc/LICENSE` 与 `thirdparty/webrtc/PATENTS`）约束；如在后续里程碑中移植相关逻辑，必须在代码中保留完整声明。

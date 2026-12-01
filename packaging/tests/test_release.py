@@ -149,7 +149,7 @@ class WorkflowContract(unittest.TestCase):
         lock = json.loads((ROOT / 'package-lock.json').read_text(encoding='utf-8'))
         self.assertEqual(lock['packages']['apps/oink']['version'], version)
         rust_lock = tomllib.loads((ROOT / 'Cargo.lock').read_text(encoding='utf-8'))
-        workspace = [p for p in rust_lock['package'] if p['name'].startswith('oink-')]
+        workspace = [p for p in rust_lock['package'] if p['name'].startswith(('oink-', 'together-'))]
         self.assertEqual(len(workspace), len(cargo['workspace']['members']))
         self.assertTrue(all(p['version'] == version for p in workspace))
 

@@ -5626,6 +5626,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "together-capture"
+version = "0.3.7"
+dependencies = [
+ "cc",
+ "thiserror 2.0.21",
+ "together-media",
+ "tracing",
+]
+
+[[package]]
+name = "together-codec"
+version = "0.3.7"
+dependencies = [
+ "cc",
+ "thiserror 2.0.21",
+ "together-media",
+ "tracing",
+]
+
+[[package]]
+name = "together-loopback"
+version = "0.3.7"
+dependencies = [
+ "serde",
+ "serde_json",
+ "together-capture",
+ "together-codec",
+ "together-media",
+ "together-render",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "together-media"
+version = "0.3.7"
+dependencies = [
+ "cc",
+]
+
+[[package]]
+name = "together-render"
+version = "0.3.7"
+dependencies = [
+ "cc",
+ "thiserror 2.0.21",
+ "together-media",
+ "tracing",
+]
+
+[[package]]
 name = "tokio"
 version = "1.53.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
