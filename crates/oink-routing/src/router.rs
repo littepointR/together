@@ -55,6 +55,7 @@ mod local_click;
 mod local_modes;
 mod windows_lock;
 pub use windows_lock::WindowsLockPermit;
+mod projected_portal;
 mod screen;
 mod source_foreground;
 #[cfg(test)]
@@ -624,6 +625,11 @@ pub struct Router {
     sync_seq: u64,
     next_sync: Option<Micros>,
 
+    // ---- 投射传送门 ----
+    projected_portals: Vec<oink_display::portal::ProjectedPortal>,
+    portal_cursor: Option<projected_portal::PortalCursor>,
+    portal_escaped_session: Option<u32>,
+
     out: Vec<Output>,
     diagnostics: Option<Arc<dyn RoutingDiagnostics>>,
 }
@@ -750,6 +756,9 @@ impl Router {
             peers: BTreeMap::new(),
             sync_seq: 0,
             next_sync: None,
+            projected_portals: Vec::new(),
+            portal_cursor: None,
+            portal_escaped_session: None,
             out: Vec::new(),
             diagnostics: None,
         };
@@ -1119,6 +1128,7 @@ impl Router {
             self.apply_game_preference();
         }
         if paused {
+            self.portal_cursor = None;
             self.cancel_source_contacts();
             self.retire_received_multifinger();
             self.fresh_join = false;
@@ -1207,6 +1217,9 @@ impl Router {
     /// 本机收回了焦点的岛以外的一切情况）时收回到本机，光标出现在本机主屏中央；焦点已在本机时不动。
     /// 保留设备自己的指针锁偏好，并通告新的焦点（epoch + 1）。
     pub fn return_pointer_home(&mut self) {
+        if let Some(pc) = self.portal_cursor.take() {
+            self.portal_escaped_session = Some(pc.session_id);
+        }
         if !self.paused && self.redirect_target(self.me()).is_some() {
             self.enforce_screen_policy();
             return;
@@ -1405,6 +1418,7 @@ impl Router {
         self.release_input_disables();
         self.end_focus_lock();
         self.fresh_join = false;
+        self.portal_cursor = None;
         let me = self.me();
         self.esc_down_at = None;
         // 源端：发往远端的抬起照常发送；本机补按的修饰键抬起；本机放行的键等物理抬起。之后的物理抬起吞掉。
@@ -1764,6 +1778,9 @@ impl Router {
                 self.local_motion(dx, dy, if local_mouse_woke { None } else { ev.cursor }, now)
             }
             InputEvent::Button { button, pressed } => {
+                if pressed && ev.physical && self.holder == self.me() && !self.mouse_local() {
+                    self.projected_portal_click_entry(ev.cursor);
+                }
                 let result = self.local_button(button, pressed);
                 if pressed && self.buttons.contains_key(&button) {
                     self.button_diagnostics.press(
@@ -1942,6 +1959,9 @@ impl Router {
             };
         }
         if self.holder != me {
+            if let Some(d) = self.projected_portal_motion(dx, dy) {
+                return d;
+            }
             let s = self.reference_per_native_unit();
             let (mx, my) = (dx * s, dy * s);
             self.send_motion(mx, my);
@@ -1973,6 +1993,9 @@ impl Router {
         let cur = ScreenPos::new(ScreenId::new(me, key), bounds.clamp(c));
         self.pointer = Some(cur.clone());
         self.local_cursor = Some(cur.clone());
+        if let Some(d) = self.projected_portal_local_entry(&cur) {
+            return d;
+        }
         // 1. 系统把光标移到了本机的另一块屏幕：按布局看这一步从原来的屏幕出发通往哪里。
         //    通往其他设备（布局里本机屏幕之间的排列与系统排列不同）→ 移交；否则尊重系统的跨屏。
         if let Some(prev) = prev.clone().filter(|p| p.screen != cur.screen && p.screen.device == me) {
@@ -4005,6 +4028,7 @@ impl Router {
         }
         self.epoch = epoch;
         self.holder = me;
+        self.portal_cursor = None;
         self.publish_lock_escape();
         self.local_mouse_hidden = false;
         self.last_pointer_source = None;
@@ -4314,6 +4338,9 @@ impl Router {
             self.gesture_lock = Some(Target::Dropped);
         }
         // 焦点在它那里：收回焦点，光标回到离开本机时的位置（epoch、组内焦点不变，不影响其他设备；岛）。
+        if self.portal_cursor.as_ref().is_some_and(|pc| pc.target.device == peer) {
+            self.portal_cursor = None;
+        }
         if self.holder == peer {
             self.island();
             self.rejoin = true;
