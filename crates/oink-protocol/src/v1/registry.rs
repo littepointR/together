@@ -132,6 +132,7 @@ pub const CAPABILITIES: &[&str] = &[
     "oink.auto-unlock.sync/1",
     "together.video/1",
     "together.video.thumbnails/1",
+    "together.windows/1",
 ];
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct Stream {

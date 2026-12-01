@@ -150,6 +150,7 @@ pub fn capture_live_jpeg_thumbnail(
         let cap = ScreenCapture::start(
             CaptureConfig {
                 display_id: Some(display.id),
+                window_id: None,
                 width: Some(even_w),
                 height: Some(even_h),
                 fps: 15,

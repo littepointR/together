@@ -83,3 +83,32 @@ wire_map!(VideoThumbnail, no_validation, {
     4 => captured_at_ms: u64 = required;
     5 => jpeg: Bytes<12288> = required;
 });
+
+wire_map!(RemoteWindowInfo, no_validation, {
+    1 => window_id: u32 = required;
+    2 => app_name: Text<128> = required;
+    3 => title: Text<256> = required;
+    4 => width: u16 = required;
+    5 => height: u16 = required;
+});
+
+wire_map!(VideoWindowListRequest, no_validation, {
+    1 => max_entries: u16 = required;
+});
+
+wire_map!(VideoWindowList, no_validation, {
+    1 => windows: List<RemoteWindowInfo, 64> = required;
+});
+
+wire_map!(VideoOpenWindow, no_validation, {
+    1 => session_id: u32 = required;
+    2 => window_id: u32 = required;
+    3 => max_width: u16 = required;
+    4 => max_height: u16 = required;
+    5 => fps: u8 = required;
+    6 => codec: VideoCodecKind = required;
+});
+
+wire_map!(VideoActivateWindow, no_validation, {
+    1 => window_id: u32 = required;
+});

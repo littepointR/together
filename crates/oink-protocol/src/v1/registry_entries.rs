@@ -197,4 +197,8 @@ message_registry! {
     0x1406 => VideoResize(VideoResize), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
     0x1407 => VideoThumbnailRequest(VideoThumbnailRequest), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1", "together.video.thumbnails/1"], Suspend;
     0x1408 => VideoThumbnail(VideoThumbnail), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1", "together.video.thumbnails/1"], Suspend;
+    0x1409 => VideoWindowListRequest(VideoWindowListRequest), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1", "together.windows/1"], Suspend;
+    0x140a => VideoWindowList(VideoWindowList), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1", "together.windows/1"], Suspend;
+    0x140b => VideoOpenWindow(VideoOpenWindow), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1", "together.windows/1"], Suspend;
+    0x140c => VideoActivateWindow(VideoActivateWindow), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1", "together.windows/1"], Suspend;
 }

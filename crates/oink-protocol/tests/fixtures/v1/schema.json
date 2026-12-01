@@ -61,7 +61,8 @@
     "oink.input.lock-remote-windows/1",
     "oink.auto-unlock.sync/1",
     "together.video/1",
-    "together.video.thumbnails/1"
+    "together.video.thumbnails/1",
+    "together.windows/1"
   ],
   "diagnostic_events": [
     "protocol-violation/1",
@@ -13253,6 +13254,144 @@
           }
         ],
         "name": "VideoThumbnail"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "id": 5129,
+      "name": "VideoWindowListRequest",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "max_entries",
+            "shape": "u16"
+          }
+        ],
+        "name": "VideoWindowListRequest"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "id": 5130,
+      "name": "VideoWindowList",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "windows",
+            "shape": "List<RemoteWindowInfo, 64>"
+          }
+        ],
+        "name": "VideoWindowList"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "id": 5131,
+      "name": "VideoOpenWindow",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "session_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "window_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 3,
+            "name": "max_width",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 4,
+            "name": "max_height",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 5,
+            "name": "fps",
+            "shape": "u8"
+          },
+          {
+            "absence": "required",
+            "key": 6,
+            "name": "codec",
+            "shape": "VideoCodecKind"
+          }
+        ],
+        "name": "VideoOpenWindow"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "id": 5132,
+      "name": "VideoActivateWindow",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "window_id",
+            "shape": "u32"
+          }
+        ],
+        "name": "VideoActivateWindow"
       }
     }
   ],
@@ -28420,6 +28559,115 @@
         }
       ],
       "name": "VideoThumbnail"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "window_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "app_name",
+          "shape": "Text<128>"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "title",
+          "shape": "Text<256>"
+        },
+        {
+          "absence": "required",
+          "key": 4,
+          "name": "width",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 5,
+          "name": "height",
+          "shape": "u16"
+        }
+      ],
+      "name": "RemoteWindowInfo"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "max_entries",
+          "shape": "u16"
+        }
+      ],
+      "name": "VideoWindowListRequest"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "windows",
+          "shape": "List<RemoteWindowInfo, 64>"
+        }
+      ],
+      "name": "VideoWindowList"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "session_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "window_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "max_width",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 4,
+          "name": "max_height",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 5,
+          "name": "fps",
+          "shape": "u8"
+        },
+        {
+          "absence": "required",
+          "key": 6,
+          "name": "codec",
+          "shape": "VideoCodecKind"
+        }
+      ],
+      "name": "VideoOpenWindow"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "window_id",
+          "shape": "u32"
+        }
+      ],
+      "name": "VideoActivateWindow"
     }
   ],
   "streams": [

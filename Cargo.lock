@@ -3190,6 +3190,7 @@ dependencies = [
  "thiserror 2.0.21",
  "time",
  "together-video",
+ "together-virtual-display",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -5695,6 +5696,17 @@ dependencies = [
  "together-media",
  "together-render",
  "tracing",
+]
+
+[[package]]
+name = "together-virtual-display"
+version = "0.3.7"
+dependencies = [
+ "cc",
+ "serde",
+ "thiserror 2.0.21",
+ "tracing",
+ "windows",
 ]
 
 [[package]]

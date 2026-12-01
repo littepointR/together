@@ -22,11 +22,30 @@ pub struct DisplayInfo {
     pub is_main: bool,
 }
 
+/// 可共享屏幕的顶层应用窗口摘要。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CapturableWindow {
+    /// 平台窗口标识（macOS `CGWindowID` / Windows `HWND`）。
+    pub window_id: u32,
+    /// 所属应用名称。
+    pub app_name: String,
+    /// 窗口标题。
+    pub title: String,
+    /// 窗口内容宽度（逻辑像素/物理像素）。
+    pub width: u32,
+    /// 窗口内容高度。
+    pub height: u32,
+    /// 当前是否位于可见桌面。
+    pub on_screen: bool,
+}
+
 /// 屏幕采集参数配置。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CaptureConfig {
     /// 目标显示器 ID；`None` 表示主显示器。
     pub display_id: Option<u32>,
+    /// 目标单窗口 ID（M6）；非空时覆盖 `display_id` 并采集独立窗口内容。
+    pub window_id: Option<u32>,
     /// 输出像素宽度；`None` 表示使用原生像素宽度。
     pub width: Option<u32>,
     /// 输出像素高度；`None` 表示使用原生像素高度。
@@ -45,6 +64,7 @@ impl Default for CaptureConfig {
     fn default() -> Self {
         Self {
             display_id: None,
+            window_id: None,
             width: None,
             height: None,
             fps: 60,
@@ -70,6 +90,9 @@ pub enum CaptureError {
     /// 未找到指定显示器。
     #[error("requested display not found")]
     DisplayNotFound,
+    /// 未找到指定窗口。
+    #[error("requested window not found")]
+    WindowNotFound,
     /// 系统采集接口返回错误。
     #[error("platform screen capture error: {0}")]
     Os(String),
@@ -86,7 +109,17 @@ mod macos {
 
     use together_media::{PixelBuffer, now_ns};
 
-    use crate::{CaptureConfig, CaptureError, DisplayInfo};
+    use crate::{CapturableWindow, CaptureConfig, CaptureError, DisplayInfo};
+
+    #[repr(C)]
+    struct TogetherWindowInfoC {
+        window_id: u32,
+        width: u32,
+        height: u32,
+        on_screen: i32,
+        app_name: [c_char; 128],
+        title: [c_char; 256],
+    }
 
     unsafe extern "C" {
         fn together_cap_preflight() -> i32;
@@ -100,8 +133,11 @@ mod macos {
             pt_h: *mut u32,
             is_main: *mut i32,
         ) -> i32;
+        fn together_cap_list_windows(out: *mut TogetherWindowInfoC, max: u32) -> u32;
+        fn together_cap_activate_window(window_id: u32) -> i32;
         fn together_cap_start(
             display_id: u32,
+            window_id: u32,
             w: u32,
             h: u32,
             fps: u32,
@@ -223,6 +259,45 @@ mod macos {
         Ok(displays)
     }
 
+    fn c_buf_to_string(buf: &[c_char]) -> String {
+        let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+        let bytes: Vec<u8> = buf[..len].iter().map(|&c| c as u8).collect();
+        String::from_utf8_lossy(&bytes).into_owned()
+    }
+
+    /// 枚举当前桌面顶层可见窗口（调用 `CGWindowListCopyWindowInfo`，不触发 macOS 录屏权限弹窗）。
+    pub fn list_windows() -> Result<Vec<CapturableWindow>, CaptureError> {
+        let mut raw = Vec::<TogetherWindowInfoC>::with_capacity(64);
+        // SAFETY: `TogetherWindowInfoC` 全部字段均允许零初始化。
+        raw.resize_with(64, || unsafe { std::mem::zeroed() });
+        // SAFETY: `raw` 容量为 64，`together_cap_list_windows` 至多写入 `max` 项。
+        let count = unsafe { together_cap_list_windows(raw.as_mut_ptr(), 64) } as usize;
+        let out = raw
+            .into_iter()
+            .take(count.min(64))
+            .map(|item| CapturableWindow {
+                window_id: item.window_id,
+                app_name: c_buf_to_string(&item.app_name),
+                title: c_buf_to_string(&item.title),
+                width: item.width,
+                height: item.height,
+                on_screen: item.on_screen != 0,
+            })
+            .collect();
+        Ok(out)
+    }
+
+    /// 激活指定本机窗口所属应用并将其前置。
+    pub fn activate_window(window_id: u32) -> Result<(), CaptureError> {
+        // SAFETY: 按窗口 ID 查询宿主进程 PID 并在主队列激活。
+        let rc = unsafe { together_cap_activate_window(window_id) };
+        if rc == 0 {
+            Ok(())
+        } else {
+            Err(CaptureError::WindowNotFound)
+        }
+    }
+
     /// 运行中的 macOS ScreenCaptureKit 屏幕采集会话。
     pub struct ScreenCapture {
         handle: Option<NonNull<c_void>>,
@@ -257,6 +332,7 @@ mod macos {
             let ptr = unsafe {
                 together_cap_start(
                     config.display_id.unwrap_or(0),
+                    config.window_id.unwrap_or(0),
                     w,
                     h,
                     config.fps,
@@ -283,6 +359,7 @@ mod macos {
                     1 => CaptureError::PermissionDenied,
                     2 => CaptureError::Timeout,
                     3 => CaptureError::DisplayNotFound,
+                    5 => CaptureError::WindowNotFound,
                     _ => CaptureError::Os(msg),
                 });
             };
@@ -325,18 +402,24 @@ mod macos {
 }
 
 #[cfg(target_os = "macos")]
-pub use macos::{CapturedFrame, ScreenCapture, list_displays, preflight_permission, request_permission};
+pub use macos::{
+    CapturedFrame, ScreenCapture, activate_window, list_displays, list_windows, preflight_permission,
+    request_permission,
+};
 
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
-pub use windows::{CapturedFrame, ScreenCapture, list_displays, preflight_permission, request_permission};
+pub use windows::{
+    CapturedFrame, ScreenCapture, activate_window, list_displays, list_windows, preflight_permission,
+    request_permission,
+};
 
 #[cfg(not(any(target_os = "macos", windows)))]
 mod unsupported {
-    use crate::{CaptureConfig, CaptureError, DisplayInfo};
+    use crate::{CapturableWindow, CaptureConfig, CaptureError, DisplayInfo};
 
-    /// 非 macOS 平台上的采集帧占位定义。
+    /// 非 macOS/Windows 平台上的采集帧占位定义。
     #[derive(Debug, Clone)]
     pub struct CapturedFrame {
         /// 显示时间戳（纳秒）。
@@ -347,12 +430,12 @@ mod unsupported {
         pub sequence: u64,
     }
 
-    /// 检查录屏权限（非 macOS 平台返回 false）。
+    /// 检查录屏权限（未实现平台返回 false）。
     pub fn preflight_permission() -> bool {
         false
     }
 
-    /// 请求录屏权限（非 macOS 平台返回 false）。
+    /// 请求录屏权限（未实现平台返回 false）。
     pub fn request_permission() -> bool {
         false
     }
@@ -362,7 +445,17 @@ mod unsupported {
         Err(CaptureError::Unsupported)
     }
 
-    /// 非 macOS 平台占位采集会话。
+    /// 枚举顶层窗口（当前平台未实现）。
+    pub fn list_windows() -> Result<Vec<CapturableWindow>, CaptureError> {
+        Err(CaptureError::Unsupported)
+    }
+
+    /// 激活指定窗口（当前平台未实现）。
+    pub fn activate_window(_window_id: u32) -> Result<(), CaptureError> {
+        Err(CaptureError::Unsupported)
+    }
+
+    /// 占位采集会话。
     #[derive(Debug)]
     pub struct ScreenCapture;
 
@@ -381,7 +474,10 @@ mod unsupported {
 }
 
 #[cfg(not(any(target_os = "macos", windows)))]
-pub use unsupported::{CapturedFrame, ScreenCapture, list_displays, preflight_permission, request_permission};
+pub use unsupported::{
+    CapturedFrame, ScreenCapture, activate_window, list_displays, list_windows, preflight_permission,
+    request_permission,
+};
 
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
@@ -394,11 +490,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn active_displays_and_preflight_return_promptly() {
+    fn active_displays_and_windows_and_preflight_return_promptly() {
         let displays = list_displays().expect("list displays");
         assert!(!displays.is_empty(), "expected at least one active display");
         for d in &displays {
             assert!(d.pixel_width > 0 && d.pixel_height > 0);
+        }
+        let windows = list_windows().expect("list windows without tcc popup");
+        for w in &windows {
+            assert!(w.window_id > 0 && w.width >= 80 && w.height >= 60);
         }
         let _granted = preflight_permission();
     }

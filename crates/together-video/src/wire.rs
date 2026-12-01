@@ -5,10 +5,11 @@
 use oink_protocol::v1::{
     self, Message, RawMap,
     dto::{
-        VideoChunk, VideoClose, VideoCodecKind, VideoFeedback, VideoOpen, VideoReady, VideoRequestKeyframe,
-        VideoResize, VideoStopReason, VideoThumbnail, VideoThumbnailRequest,
+        RemoteWindowInfo, VideoActivateWindow, VideoChunk, VideoClose, VideoCodecKind, VideoFeedback, VideoOpen,
+        VideoOpenWindow, VideoReady, VideoRequestKeyframe, VideoResize, VideoStopReason, VideoThumbnail,
+        VideoThumbnailRequest, VideoWindowList, VideoWindowListRequest,
     },
-    schema::{Bytes, WireDto, WireValue},
+    schema::{Bytes, List, Text, WireDto, WireValue},
 };
 use together_media::EncodedFrame;
 
@@ -109,6 +110,45 @@ impl std::fmt::Debug for VideoThumbnailSpec {
     }
 }
 
+/// 远端可采集/切换的顶层应用窗口描述符（`0x140a` 成员）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteWindowSpec {
+    pub window_id: u32,
+    pub app_name: String,
+    pub title: String,
+    pub width: u16,
+    pub height: u16,
+}
+
+/// 请求对端上报当前可见顶层应用窗口列表（`0x1409`）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VideoWindowListRequestSpec {
+    pub max_entries: u16,
+}
+
+/// 对端可见顶层应用窗口列表响应（`0x140a`）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VideoWindowListSpec {
+    pub windows: Vec<RemoteWindowSpec>,
+}
+
+/// 请求打开对端单窗口隔离视频流（`0x140b`）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VideoOpenWindowSpec {
+    pub session_id: u32,
+    pub window_id: u32,
+    pub max_width: u16,
+    pub max_height: u16,
+    pub fps: u8,
+    pub codec: VideoCodecKind,
+}
+
+/// 请求对端前置/激活指定本机窗口（`0x140c`）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VideoActivateWindowSpec {
+    pub window_id: u32,
+}
+
 /// 解析后的类型化 `together.video/1` 线协议消息。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VideoWireMessage {
@@ -121,6 +161,10 @@ pub enum VideoWireMessage {
     Resize(VideoResizeSpec),
     ThumbnailRequest(VideoThumbnailRequestSpec),
     Thumbnail(VideoThumbnailSpec),
+    WindowListRequest(VideoWindowListRequestSpec),
+    WindowList(VideoWindowListSpec),
+    OpenWindow(VideoOpenWindowSpec),
+    ActivateWindow(VideoActivateWindowSpec),
 }
 
 fn proto_err(e: impl std::fmt::Display) -> VideoError {
@@ -341,6 +385,131 @@ impl VideoThumbnailSpec {
     }
 }
 
+impl VideoWindowListRequestSpec {
+    /// 转换为 `oink_protocol::v1::Message`。
+    pub fn to_protocol_message(&self) -> Result<Message, VideoError> {
+        let raw: RawMap = [(1, self.max_entries.write())].into();
+        Ok(Message::VideoWindowListRequest(
+            VideoWindowListRequest::from_raw(raw).map_err(proto_err)?,
+        ))
+    }
+
+    /// 从 DTO 解析。
+    pub fn from_dto(dto: &VideoWindowListRequest) -> Result<Self, VideoError> {
+        Ok(Self {
+            max_entries: dto.max_entries().map_err(proto_err)?,
+        })
+    }
+}
+
+fn truncate_utf8(s: &str, max_bytes: usize) -> String {
+    if s.len() <= max_bytes {
+        return s.to_owned();
+    }
+    let mut end = max_bytes;
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    s[..end].to_owned()
+}
+
+impl RemoteWindowSpec {
+    fn to_dto(&self) -> Result<RemoteWindowInfo, VideoError> {
+        let app = truncate_utf8(&self.app_name, 128);
+        let title = truncate_utf8(&self.title, 256);
+        let raw: RawMap = [
+            (1, self.window_id.write()),
+            (2, Text::<128>(app).write()),
+            (3, Text::<256>(title).write()),
+            (4, self.width.write()),
+            (5, self.height.write()),
+        ]
+        .into();
+        RemoteWindowInfo::from_raw(raw).map_err(proto_err)
+    }
+
+    fn from_dto(dto: &RemoteWindowInfo) -> Result<Self, VideoError> {
+        Ok(Self {
+            window_id: dto.window_id().map_err(proto_err)?,
+            app_name: dto.app_name().map_err(proto_err)?.0,
+            title: dto.title().map_err(proto_err)?.0,
+            width: dto.width().map_err(proto_err)?,
+            height: dto.height().map_err(proto_err)?,
+        })
+    }
+}
+
+impl VideoWindowListSpec {
+    /// 转换为 `oink_protocol::v1::Message`（超长截断至 64 项）。
+    pub fn to_protocol_message(&self) -> Result<Message, VideoError> {
+        let mut dtos = Vec::with_capacity(self.windows.len().min(64));
+        for w in self.windows.iter().take(64) {
+            dtos.push(w.to_dto()?);
+        }
+        let raw: RawMap = [(1, List::<RemoteWindowInfo, 64>(dtos).write())].into();
+        Ok(Message::VideoWindowList(
+            VideoWindowList::from_raw(raw).map_err(proto_err)?,
+        ))
+    }
+
+    /// 从 DTO 解析。
+    pub fn from_dto(dto: &VideoWindowList) -> Result<Self, VideoError> {
+        let list = dto.windows().map_err(proto_err)?.0;
+        let mut windows = Vec::with_capacity(list.len());
+        for w in &list {
+            windows.push(RemoteWindowSpec::from_dto(w)?);
+        }
+        Ok(Self { windows })
+    }
+}
+
+impl VideoOpenWindowSpec {
+    /// 转换为 `oink_protocol::v1::Message`。
+    pub fn to_protocol_message(&self) -> Result<Message, VideoError> {
+        let raw: RawMap = [
+            (1, self.session_id.write()),
+            (2, self.window_id.write()),
+            (3, self.max_width.write()),
+            (4, self.max_height.write()),
+            (5, self.fps.write()),
+            (6, self.codec.write()),
+        ]
+        .into();
+        Ok(Message::VideoOpenWindow(
+            VideoOpenWindow::from_raw(raw).map_err(proto_err)?,
+        ))
+    }
+
+    /// 从 DTO 解析。
+    pub fn from_dto(dto: &VideoOpenWindow) -> Result<Self, VideoError> {
+        Ok(Self {
+            session_id: dto.session_id().map_err(proto_err)?,
+            window_id: dto.window_id().map_err(proto_err)?,
+            max_width: dto.max_width().map_err(proto_err)?,
+            max_height: dto.max_height().map_err(proto_err)?,
+            fps: dto.fps().map_err(proto_err)?,
+            codec: dto.codec().map_err(proto_err)?,
+        })
+    }
+}
+
+impl VideoActivateWindowSpec {
+    /// 转换为 `oink_protocol::v1::Message`。
+    pub fn to_protocol_message(&self) -> Result<Message, VideoError> {
+        let raw: RawMap = [(1, self.window_id.write())].into();
+        Ok(Message::VideoActivateWindow(
+            VideoActivateWindow::from_raw(raw).map_err(proto_err)?,
+        ))
+    }
+
+    /// 从 DTO 解析。
+    pub fn from_dto(dto: &VideoActivateWindow) -> Result<Self, VideoError> {
+        Ok(Self {
+            window_id: dto.window_id().map_err(proto_err)?,
+        })
+    }
+}
+
 impl VideoWireMessage {
     /// 构造关键帧请求消息。
     pub fn request_keyframe_message(session_id: u32) -> Result<Message, VideoError> {
@@ -362,10 +531,14 @@ impl VideoWireMessage {
             Self::Resize(v) => v.to_protocol_message(),
             Self::ThumbnailRequest(v) => v.to_protocol_message(),
             Self::Thumbnail(v) => v.to_protocol_message(),
+            Self::WindowListRequest(v) => v.to_protocol_message(),
+            Self::WindowList(v) => v.to_protocol_message(),
+            Self::OpenWindow(v) => v.to_protocol_message(),
+            Self::ActivateWindow(v) => v.to_protocol_message(),
         }
     }
 
-    /// 从 `oink_protocol::v1::Message` 解析；若属于其他流的消息则返 `Ok(None)`。
+    /// 从 `oink_protocol::v1::Message` 解析；若属于其他流的消息则返回 `Ok(None)`。
     pub fn from_protocol_message(msg: &Message) -> Result<Option<Self>, v1::Error> {
         match msg {
             Message::VideoOpen(dto) => Ok(Some(Self::Open(
@@ -394,6 +567,18 @@ impl VideoWireMessage {
             ))),
             Message::VideoThumbnail(dto) => Ok(Some(Self::Thumbnail(
                 VideoThumbnailSpec::from_dto(dto).map_err(|_| v1::ErrorCode::MalformedFrame)?,
+            ))),
+            Message::VideoWindowListRequest(dto) => Ok(Some(Self::WindowListRequest(
+                VideoWindowListRequestSpec::from_dto(dto).map_err(|_| v1::ErrorCode::MalformedFrame)?,
+            ))),
+            Message::VideoWindowList(dto) => Ok(Some(Self::WindowList(
+                VideoWindowListSpec::from_dto(dto).map_err(|_| v1::ErrorCode::MalformedFrame)?,
+            ))),
+            Message::VideoOpenWindow(dto) => Ok(Some(Self::OpenWindow(
+                VideoOpenWindowSpec::from_dto(dto).map_err(|_| v1::ErrorCode::MalformedFrame)?,
+            ))),
+            Message::VideoActivateWindow(dto) => Ok(Some(Self::ActivateWindow(
+                VideoActivateWindowSpec::from_dto(dto).map_err(|_| v1::ErrorCode::MalformedFrame)?,
             ))),
             _ => Ok(None),
         }
@@ -631,5 +816,39 @@ mod tests {
             too_big.to_protocol_message(),
             Err(VideoError::InvalidFrame(_))
         ));
+    }
+
+    #[test]
+    fn window_protocol_messages_roundtrip_cleanly() {
+        let req = VideoWireMessage::WindowListRequest(VideoWindowListRequestSpec { max_entries: 16 });
+        let wire = req.to_protocol_message().expect("encode window list req");
+        assert_eq!(VideoWireMessage::from_protocol_message(&wire).unwrap(), Some(req));
+
+        let list = VideoWireMessage::WindowList(VideoWindowListSpec {
+            windows: vec![RemoteWindowSpec {
+                window_id: 42,
+                app_name: "Terminal".into(),
+                title: "zsh — together".into(),
+                width: 1280,
+                height: 800,
+            }],
+        });
+        let wire = list.to_protocol_message().expect("encode window list");
+        assert_eq!(VideoWireMessage::from_protocol_message(&wire).unwrap(), Some(list));
+
+        let open_w = VideoWireMessage::OpenWindow(VideoOpenWindowSpec {
+            session_id: 7,
+            window_id: 42,
+            max_width: 1280,
+            max_height: 800,
+            fps: 30,
+            codec: VideoCodecKind::H264,
+        });
+        let wire = open_w.to_protocol_message().expect("encode open window");
+        assert_eq!(VideoWireMessage::from_protocol_message(&wire).unwrap(), Some(open_w));
+
+        let act = VideoWireMessage::ActivateWindow(VideoActivateWindowSpec { window_id: 42 });
+        let wire = act.to_protocol_message().expect("encode activate window");
+        assert_eq!(VideoWireMessage::from_protocol_message(&wire).unwrap(), Some(act));
     }
 }

@@ -291,6 +291,11 @@ dto_schemas! {
     VideoResize,
     VideoThumbnailRequest,
     VideoThumbnail,
+    RemoteWindowInfo,
+    VideoWindowListRequest,
+    VideoWindowList,
+    VideoOpenWindow,
+    VideoActivateWindow,
 }
 enum_schemas! {
     MouseButtonKind,GestureKind,GesturePhase,SwipeAxis,

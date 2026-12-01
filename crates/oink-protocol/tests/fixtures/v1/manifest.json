@@ -82976,6 +82976,531 @@
       "file": "dto-VideoThumbnail.hex",
       "kind": "dto",
       "schema": "VideoThumbnail"
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          }
+        }
+      },
+      "file": "1409.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoWindowListRequest",
+      "type_id": 5129
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "1409-future.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoWindowListRequest",
+      "type_id": 5129
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "list": []
+          }
+        }
+      },
+      "file": "140a.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoWindowList",
+      "type_id": 5130
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "list": []
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "140a-future.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoWindowList",
+      "type_id": 5130
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          },
+          "4": {
+            "uint": "1"
+          },
+          "5": {
+            "uint": "1"
+          },
+          "6": {
+            "uint": "1"
+          }
+        }
+      },
+      "file": "140b.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoOpenWindow",
+      "type_id": 5131
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          },
+          "4": {
+            "uint": "1"
+          },
+          "5": {
+            "uint": "1"
+          },
+          "6": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "140b-future.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoOpenWindow",
+      "type_id": 5131
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          }
+        }
+      },
+      "file": "140c.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoActivateWindow",
+      "type_id": 5132
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.windows/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "140c-future.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoActivateWindow",
+      "type_id": 5132
+    },
+    {
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "text": "synthetic"
+          },
+          "3": {
+            "text": "synthetic"
+          },
+          "4": {
+            "uint": "1"
+          },
+          "5": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "dto-RemoteWindowInfo.hex",
+      "kind": "dto",
+      "schema": "RemoteWindowInfo"
+    },
+    {
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "dto-VideoWindowListRequest.hex",
+      "kind": "dto",
+      "schema": "VideoWindowListRequest"
+    },
+    {
+      "expected": {
+        "map": {
+          "1": {
+            "list": []
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "dto-VideoWindowList.hex",
+      "kind": "dto",
+      "schema": "VideoWindowList"
+    },
+    {
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          },
+          "4": {
+            "uint": "1"
+          },
+          "5": {
+            "uint": "1"
+          },
+          "6": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "dto-VideoOpenWindow.hex",
+      "kind": "dto",
+      "schema": "VideoOpenWindow"
+    },
+    {
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "dto-VideoActivateWindow.hex",
+      "kind": "dto",
+      "schema": "VideoActivateWindow"
     }
   ],
   "frozen": false,
@@ -82988,5 +83513,5 @@
     "reliable_frame": 16384
   },
   "revision": "2026-10-15-ui-freeze",
-  "schema_sha256": "1a2547ad8b4fa11eef8dd750fa8ef8ad824fe4abdcea40008afd22714a637996"
+  "schema_sha256": "b8006a150264aefb44309548983774ccfb19eb2efc44e5699b8a056fc9733f4b"
 }

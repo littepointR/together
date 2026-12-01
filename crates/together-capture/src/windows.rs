@@ -15,7 +15,7 @@ use windows::Graphics::Capture::{Direct3D11CaptureFramePool, GraphicsCaptureItem
 use windows::Graphics::DirectX::Direct3D11::IDirect3DDevice;
 use windows::Graphics::DirectX::DirectXPixelFormat;
 use windows::Graphics::SizeInt32;
-use windows::Win32::Foundation::{LPARAM, RECT};
+use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, RECT};
 use windows::Win32::Graphics::Direct3D::{
     D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1,
 };
@@ -23,6 +23,7 @@ use windows::Win32::Graphics::Direct3D11::{
     D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE, D3D11_SDK_VERSION,
     D3D11_TEXTURE2D_DESC, D3D11_USAGE_STAGING, D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext, ID3D11Texture2D,
 };
+use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Dxgi::{
     CreateDXGIFactory1, DXGI_ERROR_ACCESS_LOST, DXGI_ERROR_WAIT_TIMEOUT, IDXGIAdapter1, IDXGIDevice, IDXGIFactory1,
@@ -33,6 +34,10 @@ use windows::Win32::Graphics::Gdi::{
     MONITORINFOEXW,
 };
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
+use windows::Win32::System::Threading::{
+    GetCurrentProcessId, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+    PROCESS_NAME_WIN32,
+};
 use windows::Win32::System::WinRT::Direct3D11::{
     CreateDirect3D11DeviceFromDXGIDevice, IDirect3DDxgiInterfaceAccess,
 };
@@ -40,10 +45,14 @@ use windows::Win32::System::WinRT::Graphics::Capture::IGraphicsCaptureItemIntero
 use windows::Win32::UI::HiDpi::{
     DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForMonitor, MDT_EFFECTIVE_DPI, SetThreadDpiAwarenessContext,
 };
-use windows::Win32::UI::WindowsAndMessaging::MONITORINFOF_PRIMARY;
-use windows::core::{BOOL, HRESULT, Interface, PCWSTR};
+use windows::Win32::UI::WindowsAndMessaging::{
+    EnumWindows, GWL_EXSTYLE, GetWindowLongPtrW, GetWindowRect, GetWindowTextLengthW, GetWindowTextW,
+    GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, MONITORINFOF_PRIMARY, SW_RESTORE,
+    SetForegroundWindow, ShowWindow, WS_EX_TOOLWINDOW,
+};
+use windows::core::{BOOL, HRESULT, Interface, PCWSTR, PWSTR};
 
-use crate::{CaptureConfig, CaptureError, DisplayInfo};
+use crate::{CapturableWindow, CaptureConfig, CaptureError, DisplayInfo};
 
 /// 采集到的单帧画面（NV12 像素缓冲）。
 #[derive(Debug, Clone)]
@@ -157,6 +166,138 @@ pub fn request_permission() -> bool {
 /// 枚举当前 Windows 活跃显示器列表与物理/逻辑分辨率。
 pub fn list_displays() -> Result<Vec<DisplayInfo>, CaptureError> {
     Ok(enum_monitors().into_iter().map(|m| m.info).collect())
+}
+
+struct EnumWindowsCtx {
+    self_pid: u32,
+    windows: Vec<CapturableWindow>,
+}
+
+fn process_image_basename(pid: u32) -> Option<String> {
+    // SAFETY: 仅以只读限制权限查询进程可执行文件名，完成后配对关闭句柄。
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }.ok()?;
+    let mut buf = [0u16; 512];
+    let mut len = buf.len() as u32;
+    // SAFETY: `buf` 可写且 `len` 准确传递可用字符容量。
+    let ok = unsafe { QueryFullProcessImageNameW(handle, PROCESS_NAME_WIN32, PWSTR(buf.as_mut_ptr()), &mut len) };
+    // SAFETY: 与上方 `OpenProcess` 配对关闭进程句柄。
+    unsafe {
+        let _ = CloseHandle(handle);
+    }
+    if ok.is_err() || len == 0 {
+        return None;
+    }
+    let path = String::from_utf16_lossy(&buf[..len as usize]);
+    let base = path.rsplit('\\').next().unwrap_or(&path);
+    Some(base.strip_suffix(".exe").or_else(|| base.strip_suffix(".EXE")).unwrap_or(base).to_owned())
+}
+
+unsafe extern "system" fn enum_window_cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
+    // SAFETY: `lparam` 指向 `list_windows()` 栈上的 `EnumWindowsCtx`，仅在同步回调期内有效。
+    let ctx = unsafe { &mut *(lparam.0 as *mut EnumWindowsCtx) };
+    if ctx.windows.len() >= 64 {
+        return BOOL(0);
+    }
+    // SAFETY: 只读查询窗口可见性与工具窗口扩展样式。
+    let visible = unsafe { IsWindowVisible(hwnd).as_bool() };
+    if !visible {
+        return BOOL(1);
+    }
+    // SAFETY: 读取扩展样式过滤非应用栏工具窗。
+    let ex_style = unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) } as u32;
+    if (ex_style & WS_EX_TOOLWINDOW.0) != 0 {
+        return BOOL(1);
+    }
+    let mut cloaked = 0u32;
+    // SAFETY: 过滤虚拟桌面隐藏（cloaked）的 UWP/后台窗口。
+    if unsafe { DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, (&raw mut cloaked).cast(), size_of::<u32>() as u32) }
+        .is_ok()
+        && cloaked != 0
+    {
+        return BOOL(1);
+    }
+
+    let mut pid = 0u32;
+    // SAFETY: 查询窗口宿主进程 ID 过滤本进程自身窗口。
+    unsafe {
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+    }
+    if pid == 0 || pid == ctx.self_pid {
+        return BOOL(1);
+    }
+
+    let mut rc = RECT::default();
+    // SAFETY: 读取窗口屏幕矩形尺寸。
+    if unsafe { GetWindowRect(hwnd, &mut rc) }.is_err() {
+        return BOOL(1);
+    }
+    let w = (rc.right - rc.left).max(0) as u32;
+    let h = (rc.bottom - rc.top).max(0) as u32;
+    if w < 80 || h < 60 {
+        return BOOL(1);
+    }
+
+    // SAFETY: 读取窗口标题文本，过滤空标题占位窗口。
+    let title_len = unsafe { GetWindowTextLengthW(hwnd) };
+    if title_len <= 0 {
+        return BOOL(1);
+    }
+    let mut buf = vec![0u16; (title_len as usize).min(255) + 1];
+    // SAFETY: `buf` 已分配 `title_len + 1` 个 UTF-16 单元。
+    let read = unsafe { GetWindowTextW(hwnd, &mut buf) };
+    if read <= 0 {
+        return BOOL(1);
+    }
+    let title = String::from_utf16_lossy(&buf[..read as usize]);
+    let app_name = process_image_basename(pid).unwrap_or_else(|| "Windows".into());
+    let wid = hwnd.0 as usize as u32;
+    if wid == 0 {
+        return BOOL(1);
+    }
+    ctx.windows.push(CapturableWindow {
+        window_id: wid,
+        app_name,
+        title,
+        width: w,
+        height: h,
+        on_screen: true,
+    });
+    BOOL(1)
+}
+
+/// 枚举当前 Windows 桌面可见顶层窗口列表（最多 64 个）。
+pub fn list_windows() -> Result<Vec<CapturableWindow>, CaptureError> {
+    // SAFETY: 只读获取当前进程 PID。
+    let self_pid = unsafe { GetCurrentProcessId() };
+    let mut ctx = EnumWindowsCtx {
+        self_pid,
+        windows: Vec::with_capacity(16),
+    };
+    let ptr = (&raw mut ctx) as isize;
+    // SAFETY: `EnumWindows` 在返回前同步完成全部枚举回调。
+    let _ = unsafe { EnumWindows(Some(enum_window_cb), LPARAM(ptr)) };
+    Ok(ctx.windows)
+}
+
+/// 激活并前置指定 Windows 窗口（`window_id` 为 USER `HWND` 低 32 位句柄值）。
+pub fn activate_window(window_id: u32) -> Result<(), CaptureError> {
+    if window_id == 0 {
+        return Err(CaptureError::WindowNotFound);
+    }
+    let hwnd = HWND(window_id as usize as *mut std::ffi::c_void);
+    // SAFETY: 校验窗口仍存在，最小化时恢复并前置为前景窗口。
+    unsafe {
+        if !IsWindow(Some(hwnd)).as_bool() {
+            return Err(CaptureError::WindowNotFound);
+        }
+        if IsIconic(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+        }
+        if !SetForegroundWindow(hwnd).as_bool() {
+            return Err(CaptureError::WindowNotFound);
+        }
+    }
+    Ok(())
 }
 
 struct ComGuard;
@@ -298,6 +439,7 @@ impl WgcPipeline {
     fn create(
         device: &ID3D11Device,
         monitor: &WinMonitor,
+        window_id: Option<u32>,
         queue_depth: u32,
         show_cursor: bool,
     ) -> Result<Self, CaptureError> {
@@ -313,10 +455,20 @@ impl WgcPipeline {
 
         let interop: IGraphicsCaptureItemInterop = windows::core::factory::<GraphicsCaptureItem, _>()
             .map_err(|e| CaptureError::Os(format!("WGC GraphicsCaptureItem factory unavailable: {e}")))?;
-        let hmon = HMONITOR(monitor.hmonitor as *mut std::ffi::c_void);
-        // SAFETY: `hmon` 为 `EnumDisplayMonitors` 返回的有效显示器句柄。
-        let item: GraphicsCaptureItem = unsafe { interop.CreateForMonitor(hmon) }
-            .map_err(|e| CaptureError::Os(format!("WGC CreateForMonitor failed: {e}")))?;
+        let item: GraphicsCaptureItem = if let Some(wid) = window_id.filter(|&w| w != 0) {
+            let hwnd = HWND(wid as usize as *mut std::ffi::c_void);
+            // SAFETY: 校验目标 HWND 存活后构造单窗口 `GraphicsCaptureItem`。
+            if !unsafe { IsWindow(Some(hwnd)).as_bool() } {
+                return Err(CaptureError::WindowNotFound);
+            }
+            // SAFETY: `hwnd` 刚刚验证为有效顶层窗口句柄。
+            unsafe { interop.CreateForWindow(hwnd) }.map_err(|_| CaptureError::WindowNotFound)?
+        } else {
+            let hmon = HMONITOR(monitor.hmonitor as *mut std::ffi::c_void);
+            // SAFETY: `hmon` 为 `EnumDisplayMonitors` 返回的有效显示器句柄。
+            unsafe { interop.CreateForMonitor(hmon) }
+                .map_err(|e| CaptureError::Os(format!("WGC CreateForMonitor failed: {e}")))?
+        };
 
         let size = item
             .Size()
@@ -510,9 +662,19 @@ fn run_capture_loop(
         _ => (monitor.info.pixel_width & !1, monitor.info.pixel_height & !1),
     };
 
-    let mut pipeline = match WgcPipeline::create(&device, &monitor, config.queue_depth, config.show_cursor) {
+    let mut pipeline = match WgcPipeline::create(
+        &device,
+        &monitor,
+        config.window_id,
+        config.queue_depth,
+        config.show_cursor,
+    ) {
         Ok(wgc) => ActivePipeline::Wgc(wgc),
         Err(wgc_err) => {
+            if config.window_id.is_some_and(|w| w != 0) {
+                let _ = ready_tx.send(Err(wgc_err));
+                return;
+            }
             tracing::debug!(%wgc_err, "WGC capture unavailable; falling back to DXGI Desktop Duplication");
             match DxgiPipeline::create(&device, &monitor) {
                 Ok(dxgi) => ActivePipeline::Dxgi(dxgi),

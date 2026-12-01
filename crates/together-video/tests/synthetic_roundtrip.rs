@@ -142,6 +142,7 @@ fn synthetic_sender_and_headless_receiver_decode_15_frames_end_to_end() {
     let mut sender = VideoSender::start(SenderConfig {
         session_id: 77,
         display_id: 0,
+        window_id: None,
         max_width: 640,
         max_height: 360,
         fps: 30,

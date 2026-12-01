@@ -20,6 +20,8 @@ pub struct SenderConfig {
     pub session_id: u32,
     /// 目标显示器 ID；`0` 表示主显示器。
     pub display_id: u32,
+    /// 可选单窗口采集 ID（M6）；非零时按独立应用窗口采集并忽略 `display_id`。
+    pub window_id: Option<u32>,
     pub max_width: u16,
     pub max_height: u16,
     pub fps: u8,
@@ -34,6 +36,7 @@ impl Default for SenderConfig {
         Self {
             session_id: 1,
             display_id: 0,
+            window_id: None,
             max_width: 1920,
             max_height: 1080,
             fps: 30,
@@ -67,7 +70,7 @@ mod platform {
     use std::time::{Duration, Instant};
 
     use together_capture::{
-        CaptureConfig, CaptureError, CapturedFrame, ScreenCapture, list_displays, preflight_permission,
+        CaptureConfig, CaptureError, CapturedFrame, ScreenCapture, list_displays, list_windows, preflight_permission,
     };
     use together_codec::{CodecError, EncoderConfig, H264Encoder};
     use together_media::{EncodedFrame, PixelBufferPool, now_ns};
@@ -136,17 +139,28 @@ mod platform {
                     if !preflight_permission() {
                         return Err(VideoError::PermissionDenied);
                     }
-                    let displays = list_displays()?;
-                    let target = if config.display_id == 0 {
-                        displays.iter().find(|d| d.is_main).or_else(|| displays.first())
-                    } else {
-                        displays.iter().find(|d| d.id == config.display_id)
-                    }
-                    .ok_or(CaptureError::DisplayNotFound)?;
+                    let (actual_display_id, source_w, source_h, target_window) =
+                        if let Some(wid) = config.window_id.filter(|&w| w != 0) {
+                            let win_dims = list_windows()
+                                .ok()
+                                .and_then(|wins| wins.into_iter().find(|w| w.window_id == wid))
+                                .map(|w| (w.width.max(2), w.height.max(2)))
+                                .unwrap_or((u32::from(config.max_width), u32::from(config.max_height)));
+                            (0u32, win_dims.0, win_dims.1, Some(wid))
+                        } else {
+                            let displays = list_displays()?;
+                            let target = if config.display_id == 0 {
+                                displays.iter().find(|d| d.is_main).or_else(|| displays.first())
+                            } else {
+                                displays.iter().find(|d| d.id == config.display_id)
+                            }
+                            .ok_or(CaptureError::DisplayNotFound)?;
+                            (target.id, target.pixel_width, target.pixel_height, None)
+                        };
 
                     let (width, height) = fit_even_dimensions(
-                        target.pixel_width,
-                        target.pixel_height,
+                        source_w,
+                        source_h,
                         config.max_width,
                         config.max_height,
                     );
@@ -154,7 +168,8 @@ mod platform {
                     let (frame_tx, frame_rx) = mpsc::sync_channel(2);
                     let capture = ScreenCapture::start(
                         CaptureConfig {
-                            display_id: Some(target.id),
+                            display_id: target_window.is_none().then_some(actual_display_id),
+                            window_id: target_window,
                             width: Some(u32::from(width)),
                             height: Some(u32::from(height)),
                             fps: u32::from(fps),
@@ -169,15 +184,15 @@ mod platform {
 
                     Ok(Self {
                         session_id: config.session_id,
-                        actual_display_id: target.id,
+                        actual_display_id,
                         width,
                         height,
                         fps,
                         max_width: config.max_width,
                         max_height: config.max_height,
                         source_kind: config.source,
-                        source_w: target.pixel_width,
-                        source_h: target.pixel_height,
+                        source_w,
+                        source_h,
                         driver: SourceDriver::ScreenCapture {
                             capture,
                             frames: frame_rx,
