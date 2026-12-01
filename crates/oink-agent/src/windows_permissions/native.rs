@@ -98,8 +98,8 @@ fn firewall(exe: &Path) -> Result<PermissionState> {
         }
         let rules = policy.Rules()?;
         for (name, protocol) in [
-            ("Oink - Discovery and QUIC (UDP)", 17),
-            ("Oink - Bulk transfer (TCP)", 6),
+            ("Together - Discovery and QUIC (UDP)", 17),
+            ("Together - Bulk transfer (TCP)", 6),
         ] {
             let rule = match rules.Item(&BSTR::from(name)) {
                 Ok(rule) => rule,
@@ -203,9 +203,9 @@ mod tests {
 
     #[test]
     fn installer_rule_must_cover_this_executable_protocol_and_profiles() {
-        let exe = Path::new(r"C:\Program Files\Oink\oink.exe");
+        let exe = Path::new(r"C:\Program Files\Together\oink.exe");
         let mut rule = Rule {
-            app: r"c:\program files\oink\OINK.EXE".into(),
+            app: r"c:\program files\together\OINK.EXE".into(),
             protocol: 17,
             profiles: i32::MAX,
             enabled: true,

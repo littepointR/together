@@ -91,7 +91,7 @@ fn run(active: Arc<AtomicBool>, stop: Arc<AtomicBool>) {
     // One lease per interactive session, across backend/probe processes. A second
     // backend must not restore the first backend's crash marker or original state.
     // SAFETY: named kernel mutex, owned/released by this worker only.
-    let Ok(mutex) = (unsafe { CreateMutexW(None, false, w!("Local\\OinkMouseKeysCompensation")) }) else {
+    let Ok(mutex) = (unsafe { CreateMutexW(None, false, w!("Local\\TogetherMouseKeysCompensation")) }) else {
         return;
     };
     // SAFETY: valid owned handle, zero-timeout acquire on this worker.
@@ -165,7 +165,7 @@ impl Native {
         Self {
             marker: std::env::var_os("LOCALAPPDATA").filter(|_| ok).map(|base| {
                 PathBuf::from(base)
-                    .join("Oink")
+                    .join("Together")
                     .join(format!("mouse-keys-session-{session}.bin"))
             }),
         }

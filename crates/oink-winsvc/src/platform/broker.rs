@@ -519,8 +519,14 @@ fn spawn(target: crate::prelogin_route::Target) -> io::Result<Child> {
     let event_sd = security::system_security()?;
     let event_sa = event_sd.attrs();
     // SAFETY: named SYSTEM-only manual reset event, never inherit handles.
-    let stop =
-        Handle::new(unsafe { CreateEventW(&event_sa, 1, 0, wide(&format!(r"Global\Oink.Input.Stop.{id}")).as_ptr()) })?;
+    let stop = Handle::new(unsafe {
+        CreateEventW(
+            &event_sa,
+            1,
+            0,
+            wide(&format!(r"Global\Together.Input.Stop.{id}")).as_ptr(),
+        )
+    })?;
     // SAFETY: immediately after CreateEvent; fail closed on pre-existing name rather than trust it.
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
         return Err(denied());

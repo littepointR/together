@@ -13,14 +13,14 @@
 #include <wtsapi32.h>
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "wtsapi32.lib")
-inline constexpr wchar_t PipeName[] = L"\\\\.\\pipe\\Oink.AutoUnlock.v1";
+inline constexpr wchar_t PipeName[] = L"\\\\.\\pipe\\Together.AutoUnlock.v1";
 inline constexpr wchar_t ProviderId[] =
-    L"{361D74A8-F854-44FD-96B4-CAD7BFB51E09}";
+    L"{7B4E9D12-5C8A-4F31-9E62-1D8A4C70B5E3}";
 inline const CLSID CLSID_Oink = {
-    0x361d74a8,
-    0xf854,
-    0x44fd,
-    {0x96, 0xb4, 0xca, 0xd7, 0xbf, 0xb5, 0x1e, 0x09}};
+    0x7b4e9d12,
+    0x5c8a,
+    0x4f31,
+    {0x9e, 0x62, 0x1d, 0x8a, 0x4c, 0x70, 0xb5, 0xe3}};
 enum Op : DWORD {
   Status = 1,
   Store = 2,

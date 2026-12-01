@@ -649,7 +649,7 @@ extern "C" DWORD oink_unlock_start(Authenticate auth) {
   if (FAILED(
           SHGetKnownFolderPath(FOLDERID_ProgramData, 0, nullptr, &programData)))
     return ERROR_PATH_NOT_FOUND;
-  root = std::wstring(programData) + L"\\OinkAutoUnlock";
+  root = std::wstring(programData) + L"\\TogetherAutoUnlock";
   CoTaskMemFree(programData);
   Descriptor sd(OnlySystem);
   if (!sd.p)
@@ -885,7 +885,7 @@ extern "C" DWORD oink_unlock_unregister(DWORD *step, wchar_t *object,
       SHGetKnownFolderPath(FOLDERID_ProgramData, 0, nullptr, &programData);
   if (FAILED(hr))
     return out.fail(UnregisterProgramData, L"", HRESULT_CODE(hr));
-  auto vault = std::wstring(programData) + L"\\OinkAutoUnlock";
+  auto vault = std::wstring(programData) + L"\\TogetherAutoUnlock";
   CoTaskMemFree(programData);
   return oink_unlock_unregister_under(HKEY_LOCAL_MACHINE, vault.c_str(), step,
                                       object, capacity);
@@ -899,6 +899,6 @@ extern "C" DWORD oink_unlock_register(const wchar_t *dll) {
   if (!e)
     e = setValue(cls + L"\\InprocServer32", L"ThreadingModel", L"Apartment");
   if (!e)
-    e = setValue(cp, nullptr, L"Oink auto unlock");
+    e = setValue(cp, nullptr, L"Together auto unlock");
   return e;
 }

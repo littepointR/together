@@ -15,7 +15,7 @@ use windows_sys::Win32::{
     System::{Pipes::*, RemoteDesktop::*, Threading::*},
 };
 fn name(id: u32) -> Vec<u16> {
-    wide(&format!(r"\\.\pipe\Oink.Update.v1.{id}"))
+    wide(&format!(r"\\.\pipe\Together.Update.v1.{id}"))
 }
 fn send(pipe: &Handle, value: &impl serde::Serialize) -> io::Result<()> {
     let bytes = ipc::encode(value).map_err(io::Error::other)?;

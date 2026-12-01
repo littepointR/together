@@ -118,7 +118,7 @@ pub(crate) fn apply(settings: &Settings) -> io::Result<()> {
         }
         register_windows(
             &agent,
-            "OinkPasteAsFile",
+            "TogetherPasteAsFile",
             settings.paste_as_file,
             language(settings.ui_language),
         )?;
@@ -168,7 +168,7 @@ pub fn register_windows(exe: &Path, verb: &str, enabled: bool, language: &str) -
 
 #[cfg(windows)]
 fn register_windows_with_theme(exe: &Path, verb: &str, enabled: bool, language: &str, dark: bool) -> io::Result<()> {
-    const CLSID: &str = "{87D83265-289B-446D-A5F9-E4B9DA83A875}";
+    const CLSID: &str = "{9C3A6F41-8E2D-4B75-A1D4-6F2E9B50C814}";
     let class_key = format!("HKCU\\Software\\Classes\\CLSID\\{CLSID}");
     let dll = exe.with_file_name("OinkPasteMenu.dll");
     if enabled {
@@ -284,7 +284,7 @@ pub fn refresh_windows_icon(dark: bool) -> io::Result<()> {
         .settings;
     register_windows_with_theme(
         &agent,
-        "OinkPasteAsFile",
+        "TogetherPasteAsFile",
         settings.paste_as_file,
         language(settings.ui_language),
         dark,
@@ -381,7 +381,7 @@ pub fn dispatch_shell_args() -> Option<std::process::ExitCode> {
                 core::PCWSTR,
             };
             let message: Vec<u16> = format!("{error:#}").encode_utf16().chain(Some(0)).collect();
-            let title: Vec<u16> = "Oink".encode_utf16().chain(Some(0)).collect();
+            let title: Vec<u16> = "Together".encode_utf16().chain(Some(0)).collect();
             // SAFETY: both UTF-16 strings are terminated and live for the modal call.
             unsafe {
                 MessageBoxW(

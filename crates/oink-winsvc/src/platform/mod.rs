@@ -91,10 +91,10 @@ fn session() -> io::Result<u32> {
     Ok(id)
 }
 fn pipe_name(id: u32) -> Vec<u16> {
-    wide(&format!(r"\\.\pipe\Oink.Input.v1.{id}"))
+    wide(&format!(r"\\.\pipe\Together.Input.v1.{id}"))
 }
 fn prelogin_pipe_name(id: u32) -> Vec<u16> {
-    wide(&format!(r"\\.\pipe\Oink.Prelogin.Input.v1.{id}"))
+    wide(&format!(r"\\.\pipe\Together.Prelogin.Input.v1.{id}"))
 }
 pub fn run() -> io::Result<()> {
     security::verify_self()?;

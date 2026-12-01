@@ -83,7 +83,7 @@ inline bool reset_tasks(MSIHANDLE install) {
     if (SUCCEEDED(result)) result = folder->GetTasks(TASK_ENUM_HIDDEN, &tasks);
     LONG count = 0;
     if (SUCCEEDED(result)) result = tasks->get_Count(&count);
-    const std::wstring prefix = L"OinkUpdate-";
+    const std::wstring prefix = L"TogetherUpdate-";
     std::vector<std::wstring> names;
     for (LONG index = 1; SUCCEEDED(result) && index <= count; ++index) {
         VARIANT item; VariantInit(&item); item.vt = VT_I4; item.lVal = index;

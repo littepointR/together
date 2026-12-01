@@ -10,7 +10,7 @@ use windows_sys::Win32::{
 };
 
 fn name(id: u32) -> Vec<u16> {
-    wide(&format!(r"\\.\pipe\Oink.Backend.v1.{id}"))
+    wide(&format!(r"\\.\pipe\Together.Backend.v1.{id}"))
 }
 
 pub fn uiaccess() -> io::Result<bool> {

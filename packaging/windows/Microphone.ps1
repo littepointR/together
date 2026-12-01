@@ -351,7 +351,7 @@ try {
     $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
     if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Administrator authorization required' }
     # Serialize explicit clicks across sessions and MSI removal.
-    $mutex = New-Object Threading.Mutex($false, 'Global\OinkMicrophoneInstaller')
+    $mutex = New-Object Threading.Mutex($false, 'Global\TogetherMicrophoneInstaller')
     if (!$mutex.WaitOne(0)) { throw 'A microphone operation is already pending' }
     try {
         if ($operationToken) { BeginProgress; Progress 'verify' }

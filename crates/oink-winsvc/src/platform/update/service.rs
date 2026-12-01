@@ -1321,7 +1321,7 @@ mod tests {
     fn receipt() -> msi::Receipt {
         msi::Receipt {
             schema: 1,
-            product: "Oink".into(),
+            product: "Together".into(),
             source_tree_sha256: "a".repeat(64),
             version: "0.3.5".into(),
             build: 305001,

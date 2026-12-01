@@ -125,8 +125,8 @@ mod tests {
         ) -> u32;
     }
     /// Registration paths, spelled independently of the native literals.
-    const PROVIDER: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\Credential Providers\{361D74A8-F854-44FD-96B4-CAD7BFB51E09}";
-    const CLASS: &str = r"SOFTWARE\Classes\CLSID\{361D74A8-F854-44FD-96B4-CAD7BFB51E09}";
+    const PROVIDER: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\Credential Providers\{7B4E9D12-5C8A-4F31-9E62-1D8A4C70B5E3}";
+    const CLASS: &str = r"SOFTWARE\Classes\CLSID\{7B4E9D12-5C8A-4F31-9E62-1D8A4C70B5E3}";
 
     /// A volatile HKCU tree standing in for HKLM, deleted on drop.
     struct Scratch {
@@ -201,11 +201,11 @@ mod tests {
     fn already_clean_state_is_removed() {
         // Never enabled, or provider keys deleted by hand (issue #46).
         let scratch = Scratch::new("clean");
-        unregister_under(&scratch, &vault_path("clean").join("OinkAutoUnlock")).unwrap();
+        unregister_under(&scratch, &vault_path("clean").join("TogetherAutoUnlock")).unwrap();
         // A missing parent (no ProgramData entry at all) is absent too.
         unregister_under(
             &scratch,
-            &vault_path("clean-parent").join("missing").join("OinkAutoUnlock"),
+            &vault_path("clean-parent").join("missing").join("TogetherAutoUnlock"),
         )
         .unwrap();
     }
@@ -251,12 +251,12 @@ mod tests {
 
     #[test]
     fn failures_name_step_object_and_os_error() {
-        let object = wide(r"C:\ProgramData\OinkAutoUnlock");
+        let object = wide(r"C:\ProgramData\TogetherAutoUnlock");
         let error = unregister_result(32, 8, &object).unwrap_err();
         assert_eq!(
             error.to_string(),
             format!(
-                r"unregister credential provider: remove auto unlock vault directory C:\ProgramData\OinkAutoUnlock: {}",
+                r"unregister credential provider: remove auto unlock vault directory C:\ProgramData\TogetherAutoUnlock: {}",
                 io::Error::from_raw_os_error(32)
             )
         );
