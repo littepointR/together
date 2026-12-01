@@ -636,12 +636,32 @@ export function App() {
             toast.danger({ title: tr('无法查看屏幕：{0}', failureText(e)) });
         });
     };
+    const activeVirtualDisplays = state.virtualDisplays?.displays ?? [];
+    const toggleVirtualDisplay = () => {
+        const first = activeVirtualDisplays[0];
+        const op = first ? api.removeVirtualDisplay(first.id) : api.createVirtualDisplay({});
+        void op
+            .then(status => agent.adopt('virtualDisplays', status))
+            .catch(e => toast.danger({ title: tr('虚拟显示器操作失败'), description: failureText(e) }));
+    };
+    const refreshRemoteWindows = (peerId: string) => {
+        void api.refreshRemoteWindows(peerId).catch(e => {
+            toast.danger({ title: tr('无法刷新窗口列表'), description: failureText(e) });
+        });
+    };
+    const openWindowView = (peerId: string, win: { window_id: number; title: string }) => {
+        void api.openScreenView({ peer: peerId, window_id: win.window_id, window_title: win.title }).catch(e => {
+            toast.danger({ title: tr('无法查看屏幕：{0}', failureText(e)) });
+        });
+    };
     const hiddenScreens = new Map<string, number>();
     for (const s of menuScreens) if (s.hidden) hiddenScreens.set(s.device, (hiddenScreens.get(s.device) ?? 0) + 1);
     const menu: Omit<SideContextMenuProps, 'children'> = {
         devices, screens: menuScreens,
         screenEditPending: savingLayout, editableScreenDevices: editable,
         onViewScreen: toggleScreenView, onToggleScreenViewFullscreen: toggleScreenViewFullscreen, viewingDeviceIds, fullscreenViewingDeviceIds,
+        onToggleVirtualDisplay: toggleVirtualDisplay, hasVirtualDisplay: activeVirtualDisplays.length > 0,
+        remoteWindows: state.remoteWindows, onRefreshRemoteWindows: refreshRemoteWindows, onOpenWindowView: openWindowView,
         onHideScreen: id => {
             const present = history.value;
             const key = menuScreens.find(s => s.id === id)?.key;

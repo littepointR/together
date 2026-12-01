@@ -24,7 +24,8 @@ pub use oink_update::{
 
 pub use oink_autostart::{LaunchAtLoginState, LaunchAtLoginStatus};
 pub use crate::switcher::{TaskSwitcherItem, TaskSwitcherMode, TaskSwitcherState};
-pub use crate::video::{OpenScreenViewParams, ScreenViewPhase, ScreenViewSession};
+pub use crate::video::{OpenScreenViewParams, RemoteWindowEntry, ScreenViewPhase, ScreenViewSession};
+pub use crate::virtual_display::{CreateVirtualDisplayParams, VirtualDisplayStatus};
 
 use std::fmt;
 use std::sync::Arc;
@@ -1828,6 +1829,13 @@ pub enum ApiEvent {
     ScreenViewsChanged(Vec<ScreenViewSession>),
     /// Cross-device Task Switcher overlay state or selection changed.
     TaskSwitcherChanged(TaskSwitcherState),
+    /// Headless virtual display state or list changed.
+    VirtualDisplaysChanged(VirtualDisplayStatus),
+    /// Cached remote top-level windows for a peer refreshed.
+    RemoteWindowsChanged {
+        peer: DeviceKey,
+        windows: Vec<RemoteWindowEntry>,
+    },
 }
 
 /// 紧急暂停事件。
@@ -2216,6 +2224,38 @@ pub trait AgentApi: Send + Sync {
         })
     }
 
+    // Headless Virtual Display & Window-Level Switcher (M6).
+    fn virtual_displays(&self) -> ApiResult<VirtualDisplayStatus> {
+        Err(ApiError::Unsupported {
+            message: "virtual displays unavailable".into(),
+        })
+    }
+    fn create_virtual_display(&self, _params: CreateVirtualDisplayParams) -> ApiResult<VirtualDisplayStatus> {
+        Err(ApiError::Unsupported {
+            message: "virtual displays unavailable".into(),
+        })
+    }
+    fn remove_virtual_display(&self, _id: u32) -> ApiResult<VirtualDisplayStatus> {
+        Err(ApiError::Unsupported {
+            message: "virtual displays unavailable".into(),
+        })
+    }
+    fn remote_windows(&self, _peer: DeviceKey) -> ApiResult<Vec<RemoteWindowEntry>> {
+        Err(ApiError::Unsupported {
+            message: "remote windows unavailable".into(),
+        })
+    }
+    fn refresh_remote_windows(&self, _peer: DeviceKey) -> ApiResult<()> {
+        Err(ApiError::Unsupported {
+            message: "remote windows unavailable".into(),
+        })
+    }
+    fn activate_remote_window(&self, _peer: DeviceKey, _window_id: u32) -> ApiResult<()> {
+        Err(ApiError::Unsupported {
+            message: "remote windows unavailable".into(),
+        })
+    }
+
     // 事件
     fn subscribe(&self, sink: EventSink) -> SubscriptionId;
     fn unsubscribe(&self, id: SubscriptionId);
@@ -2563,6 +2603,21 @@ pub enum Request {
         index: Option<usize>,
     },
     TaskSwitcherCancel,
+    VirtualDisplays,
+    CreateVirtualDisplay(CreateVirtualDisplayParams),
+    RemoveVirtualDisplay {
+        id: u32,
+    },
+    RemoteWindows {
+        peer: DeviceKey,
+    },
+    RefreshRemoteWindows {
+        peer: DeviceKey,
+    },
+    ActivateRemoteWindow {
+        peer: DeviceKey,
+        window_id: u32,
+    },
 }
 
 /// 调用结果。序列化时只输出内容本身（无标签），`Unit` 为 `null`。
@@ -2623,6 +2678,8 @@ pub enum Reply {
     ScreenViews(Vec<ScreenViewSession>),
     ScreenView(ScreenViewSession),
     TaskSwitcher(TaskSwitcherState),
+    VirtualDisplays(VirtualDisplayStatus),
+    RemoteWindows(Vec<RemoteWindowEntry>),
 }
 
 fn default_diagnostics_minutes() -> Option<u32> {
@@ -2865,6 +2922,12 @@ pub fn dispatch<A: AgentApi + ?Sized>(api: &A, req: Request) -> ApiResult<Reply>
         R::TaskSwitcherStep { reverse } => api.task_switcher_step(reverse).map(Reply::TaskSwitcher),
         R::TaskSwitcherCommit { index } => api.task_switcher_commit(index).map(Reply::TaskSwitcher),
         R::TaskSwitcherCancel => api.task_switcher_cancel().map(Reply::TaskSwitcher),
+        R::VirtualDisplays => api.virtual_displays().map(Reply::VirtualDisplays),
+        R::CreateVirtualDisplay(params) => api.create_virtual_display(params).map(Reply::VirtualDisplays),
+        R::RemoveVirtualDisplay { id } => api.remove_virtual_display(id).map(Reply::VirtualDisplays),
+        R::RemoteWindows { peer } => api.remote_windows(peer).map(Reply::RemoteWindows),
+        R::RefreshRemoteWindows { peer } => unit(api.refresh_remote_windows(peer)),
+        R::ActivateRemoteWindow { peer, window_id } => unit(api.activate_remote_window(peer, window_id)),
     }
 }
 

@@ -28,3 +28,24 @@
 
 4. **致谢、许可证与设计文档**
    - 将原 Oink README 归档至 `docs/upstream/oink/`；新增 `README.md`、`README.en.md`、`ACKNOWLEDGEMENTS.md`、`MODIFICATIONS.md`、`UPSTREAM.md`、`AGENTS.md` 及 `docs/together/{LICENSING,rebrand-inventory,ARCHITECTURE,ROADMAP}.md`，并在 `NOTICE` 顶部补充衍生声明。
+
+## 2026-12-01（M1–M6：低延迟屏幕投射、统一输入传送门、任务切换器、Windows 对等与虚拟显示器）
+
+1. **新增 Together 原生媒体与虚拟显示器 Crates（`crates/together-*`）**
+   - `crates/together-media`：零拷贝帧描述符、NV12/BGRA 缓冲池、`FrameTiming` 时延埋点。
+   - `crates/together-capture`：macOS ScreenCaptureKit（支持显示器与 `SCContentFilter` 单窗口采集、TCC 安全的 `CGWindowListCopyWindowInfo` 窗口枚举与激活）及 Windows WGC（含单窗口 `CreateForWindow`）+ DXGI Desktop Duplication 回退。
+   - `crates/together-codec`：macOS VideoToolbox（低延迟 `VTCompressionSession` / `VTDecompressionSession`）及 Windows Media Foundation 硬件 MFT 低延迟 H.264 编解码器。
+   - `crates/together-render`：macOS `winit` + Metal `CAMetalLayer` 与 Windows Win32 Per-Monitor-V2 + D3D11 `VideoProcessor` `SwapChain` 独立投影窗口渲染器，并向 `oink-agent` 暴露实时 `WindowGeometry`。
+   - `crates/together-loopback`：本机零网络回环端到端演示工具与延迟验证基线。
+   - `crates/together-video`：基于 Oink QUIC 可靠流与非阻塞数据报/发送队列的流式编排（H.264 分片/重组、动态码率退避、`<= 12 KiB` 低帧率 JPEG 实况缩略图编码/解码与远端窗口协调）。
+   - `crates/together-virtual-display`：无显示器扩展（Headless Virtual Display）控制层——macOS `CGVirtualDisplay` 运行时创建/热插拔卸载，Windows `\\.\TogetherIddCx` IddCx 驱动控制面与支持探测。
+
+2. **扩展协议、空间模型、输入路由与顶层 HUD（保留全部 `oink-*` crate 名）**
+   - `crates/oink-protocol`：在 `v1` 协议新增 `StreamKind::Video = 16`（`V0`）及 `"together.video/1"`、`together.video.thumbnails/1`、`together.windows/1` 消息（`0x1400..=0x140c`）与测试夹具。
+   - `crates/oink-display` & `crates/oink-routing`：新增 `portal` 统一输入映射、"窗口即传送门"跨空间指针进出（含全屏边界锁定）、单一 `I0` 通道防双倍事件约束，以及 `Ctrl+Alt+Tab` 按住循环 / 松开提交 / `Shift` 反向 / `Escape` 取消状态机。
+   - `crates/oink-locator`：新增平台顶层跨设备任务切换器原生 HUD（macOS `NSPanel` / Windows Layered `Popup`）。
+   - `crates/oink-agent`：集成 `video` / `switcher` / `virtual_display` 模块、JSON-RPC/CLI/UI API 与双节点真实 QUIC 集成测试。
+
+3. **桌面前端与文档（`apps/oink` & `docs/together/`）**
+   - `apps/oink` 接入设备卡片"查看屏幕"、投射全屏/缩放切换、`TaskSwitcherOverlay` 实况缩略图与远端窗口卡片、虚拟显示器开关与分辨率管理及多语言文案。
+   - 新增 `docs/together/{M1-LOOPBACK,M2-STREAMING,M3-PORTAL-INPUT,M4-TASK-SWITCHER,M5-WINDOWS,M6-VIRTUAL-DISPLAY-AND-WINDOWS}.md` 设计与验证文档，并同步更新 `ACKNOWLEDGEMENTS.md`。

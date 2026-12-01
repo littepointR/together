@@ -1075,4 +1075,11 @@ export const en = {
   "点击卡片或松开快捷键切换，Esc 取消": "Click a card or release the modifiers to switch, or press Esc to cancel",
   "切换设备失败": "Could not switch device",
   "取消切换失败": "Could not cancel device switcher",
+  "应用窗口": "App window",
+  "查看应用窗口": "View app window",
+  "刷新窗口列表": "Refresh windows",
+  "添加虚拟显示器": "Add virtual display",
+  "移除虚拟显示器": "Remove virtual display",
+  "虚拟显示器操作失败": "Could not update virtual display",
+  "无法刷新窗口列表": "Could not refresh remote windows",
 } as const satisfies Record<string, Message>;

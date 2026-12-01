@@ -15,7 +15,8 @@ use oink_network::link::ModulePort;
 use oink_protocol::v1::dto::{VideoCodecKind, VideoStopReason};
 use serde::{Deserialize, Serialize};
 use together_video::{
-    CaptureSource, ReceiverConfig, RenderSink, SenderConfig, VideoError, VideoReceiver, VideoSender, WindowGeometry,
+    CaptureSource, ReceiverConfig, RemoteWindowSpec, RenderSink, SenderConfig, VideoActivateWindowSpec, VideoError,
+    VideoOpenWindowSpec, VideoReceiver, VideoSender, VideoWindowListRequestSpec, VideoWindowListSpec, WindowGeometry,
     wire::{
         VideoChunkSpec, VideoCloseSpec, VideoFeedbackSpec, VideoOpenSpec, VideoReadySpec, VideoResizeSpec,
         VideoThumbnailRequestSpec, VideoThumbnailSpec, VideoWireMessage,
@@ -38,6 +39,16 @@ pub enum ScreenViewPhase {
     Failed,
 }
 
+/// 远端可切换与可单独投射的应用窗口信息（M6）。
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RemoteWindowEntry {
+    pub window_id: u32,
+    pub app_name: String,
+    pub title: String,
+    pub width: u16,
+    pub height: u16,
+}
+
 /// 单个远端屏幕查看会话状态（通过 `AgentApi::screen_views` 与 `ApiEvent::ScreenViewsChanged` 暴露）。
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScreenViewSession {
@@ -45,6 +56,10 @@ pub struct ScreenViewSession {
     pub peer: DeviceKey,
     pub peer_name: String,
     pub display_id: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_id: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_title: Option<String>,
     pub width: u16,
     pub height: u16,
     pub fps: u8,
@@ -73,6 +88,10 @@ pub struct OpenScreenViewParams {
     pub peer: DeviceKey,
     #[serde(default)]
     pub display_id: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_id: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_title: Option<String>,
     #[serde(default = "default_max_width")]
     pub max_width: u16,
     #[serde(default = "default_max_height")]
@@ -88,6 +107,7 @@ enum VideoCommand {
         peer: DeviceId,
         peer_name: String,
         display_id: u32,
+        window_id: Option<u32>,
         max_width: u16,
         max_height: u16,
         fps: u8,
@@ -114,6 +134,13 @@ enum VideoCommand {
         peers: Vec<DeviceId>,
         max_width: u16,
         max_height: u16,
+    },
+    RequestWindows {
+        peers: Vec<DeviceId>,
+    },
+    ActivateRemoteWindow {
+        peer: DeviceId,
+        window_id: u32,
     },
 }
 
@@ -143,6 +170,8 @@ struct ViewerRecord {
     peer: DeviceId,
     peer_name: String,
     display_id: u32,
+    window_id: Option<u32>,
+    window_title: Option<String>,
     width: u16,
     height: u16,
     fps: u8,
@@ -160,6 +189,8 @@ impl ViewerRecord {
             peer: self.peer.into(),
             peer_name: self.peer_name.clone(),
             display_id: self.display_id,
+            window_id: self.window_id,
+            window_title: self.window_title.clone(),
             width: self.width,
             height: self.height,
             fps: self.fps,
@@ -177,6 +208,7 @@ struct SharedTable {
     viewers: Vec<ViewerRecord>,
     commands: VecDeque<VideoCommand>,
     thumbnails: HashMap<DeviceId, CachedThumbnail>,
+    remote_windows: HashMap<DeviceId, Vec<RemoteWindowEntry>>,
 }
 
 /// 挂在 `node::Inner` 上的跨设备视频查看共享状态。
@@ -185,6 +217,7 @@ pub(crate) struct State {
     table: Mutex<SharedTable>,
     next_session_id: AtomicU32,
     thumbnail_seq: AtomicU64,
+    last_activated_window: AtomicU32,
     wake: Arc<tokio::sync::Notify>,
 }
 
@@ -194,6 +227,7 @@ impl std::fmt::Debug for SharedTable {
             .field("viewer_count", &self.viewers.len())
             .field("pending_commands", &self.commands.len())
             .field("thumbnail_count", &self.thumbnails.len())
+            .field("remote_window_peers", &self.remote_windows.len())
             .finish()
     }
 }
@@ -204,6 +238,7 @@ impl Default for State {
             table: Mutex::default(),
             next_session_id: AtomicU32::new(1),
             thumbnail_seq: AtomicU64::new(0),
+            last_activated_window: AtomicU32::new(0),
             wake: Arc::new(tokio::sync::Notify::new()),
         }
     }
@@ -216,6 +251,7 @@ impl State {
         t.commands.clear();
         t.viewers.clear();
         t.thumbnails.clear();
+        t.remote_windows.clear();
         drop(t);
         self.wake.notify_one();
     }
@@ -224,6 +260,53 @@ impl State {
 /// 读取最近缓存的对端低帧率实况缩略图。
 pub(crate) fn thumbnail_for(node: &Node, peer: DeviceId) -> Option<CachedThumbnail> {
     lock(&node.inner.video.table).thumbnails.get(&peer).cloned()
+}
+
+/// 查询已缓存的某台对端设备顶层窗口列表。
+pub(crate) fn remote_windows_for(node: &Node, peer: DeviceId) -> Vec<RemoteWindowEntry> {
+    lock(&node.inner.video.table)
+        .remote_windows
+        .get(&peer)
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// 向在线对端请求刷新其可切换顶层窗口列表（`0x1409`）。
+pub(crate) fn request_remote_windows(node: &Node, peers: Vec<DeviceId>) {
+    if peers.is_empty() {
+        return;
+    }
+    let mut t = lock(&node.inner.video.table);
+    t.commands.push_back(VideoCommand::RequestWindows { peers });
+    drop(t);
+    node.inner.video.wake.notify_one();
+}
+
+/// 通知对端激活指定窗口（`0x140c`）。
+pub(crate) fn activate_remote_window(node: &Node, peer: DeviceId, window_id: u32) -> ApiResult<()> {
+    if peer == node.id() {
+        return together_video::activate_window(window_id).map_err(|e| ApiError::InvalidArgument {
+            message: e.to_string(),
+        });
+    }
+    let group = node.link_config()?;
+    if !group.members().members.iter().any(|m| m.device == peer) {
+        return Err(ApiError::NotFound {
+            message: "未在当前设备组中找到目标设备".into(),
+        });
+    }
+    let mut t = lock(&node.inner.video.table);
+    t.commands
+        .push_back(VideoCommand::ActivateRemoteWindow { peer, window_id });
+    drop(t);
+    node.inner.video.wake.notify_one();
+    Ok(())
+}
+
+/// 测试辅助：读取本节点最近一次收到的远端窗口激活 ID（无原生界面模式）。
+#[cfg(test)]
+pub(crate) fn last_activated_window_for_test(node: &Node) -> u32 {
+    node.inner.video.last_activated_window.load(Ordering::Acquire)
 }
 
 /// 向在线对端发送低帧率缩略图刷新请求（由任务切换器打开期间调用）。
@@ -367,6 +450,21 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
         });
     }
 
+    let target_window_id = params.window_id.filter(|&w| w != 0);
+    if target_window_id.is_some() {
+        let windows_supported = link_entry
+            .as_ref()
+            .is_some_and(|a| a.contains("together.windows/1"))
+            || config_agreement
+                .as_ref()
+                .is_some_and(|a| a.contains("together.windows/1"));
+        if !windows_supported {
+            return Err(ApiError::Unsupported {
+                message: "目标设备不支持跨设备窗口查看协议 (together.windows/1)".into(),
+            });
+        }
+    }
+
     let max_width = params.max_width.clamp(320, 3840);
     let max_height = params.max_height.clamp(240, 2160);
     let fps = params.fps.clamp(5, 60);
@@ -376,6 +474,7 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
         if let Some(existing) = t.viewers.iter().find(|v| {
             v.peer == peer
                 && v.display_id == params.display_id
+                && v.window_id == target_window_id
                 && matches!(v.phase, ScreenViewPhase::Connecting | ScreenViewPhase::Streaming)
         }) {
             let sid = existing.session_id;
@@ -386,7 +485,8 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
             return Ok(snap);
         }
         // 移除该设备先前残留的 failed 记录，开启全新会话。
-        t.viewers.retain(|v| !(v.peer == peer && v.display_id == params.display_id));
+        t.viewers
+            .retain(|v| !(v.peer == peer && v.display_id == params.display_id && v.window_id == target_window_id));
 
         let session_id = node.inner.video.next_session_id.fetch_add(1, Ordering::Relaxed);
         let record = ViewerRecord {
@@ -394,6 +494,8 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
             peer,
             peer_name: peer_name.clone(),
             display_id: params.display_id,
+            window_id: target_window_id,
+            window_title: params.window_title.clone(),
             width: 0,
             height: 0,
             fps,
@@ -410,6 +512,7 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
             peer,
             peer_name,
             display_id: params.display_id,
+            window_id: target_window_id,
             max_width,
             max_height,
             fps,
@@ -515,6 +618,10 @@ enum SenderEvent {
         peer: DeviceId,
         spec: VideoThumbnailSpec,
     },
+    WindowListReady {
+        peer: DeviceId,
+        spec: VideoWindowListSpec,
+    },
 }
 
 struct OutgoingSession {
@@ -548,6 +655,7 @@ struct IncomingSession {
     session_id: u32,
     peer: DeviceId,
     peer_name: String,
+    window_title: Option<String>,
     width: u16,
     height: u16,
     receiver: Option<VideoReceiver>,
@@ -707,6 +815,14 @@ fn handle_sender_event(
                 let _ = streams.send(peer, &msg, now);
             }
         }
+        SenderEvent::WindowListReady { peer, spec } => {
+            if !streams.is_paused()
+                && streams.supports_windows(peer)
+                && let Ok(msg) = spec.to_protocol_message()
+            {
+                let _ = streams.send(peer, &msg, now);
+            }
+        }
     }
 }
 
@@ -742,6 +858,7 @@ fn update_viewers_on_peer_lost(node: &Node, peer: DeviceId) {
         let before = t.viewers.len();
         t.viewers.retain(|v| v.peer != peer);
         t.thumbnails.remove(&peer);
+        t.remote_windows.remove(&peer);
         t.viewers.len() != before
     };
     if changed {
@@ -763,27 +880,49 @@ fn handle_local_command(
             peer,
             peer_name,
             display_id,
+            window_id,
             max_width,
             max_height,
             fps,
         } => {
-            let open = VideoOpenSpec {
-                session_id,
-                display_id,
-                max_width,
-                max_height,
-                fps,
-                codec: VideoCodecKind::H264,
+            let window_title = {
+                let t = lock(&node.inner.video.table);
+                t.viewers
+                    .iter()
+                    .find(|v| v.session_id == session_id)
+                    .and_then(|v| v.window_title.clone())
             };
-            match open.to_protocol_message().map(|m| streams.send(peer, &m, now)) {
+            let msg_res = if let Some(wid) = window_id {
+                (VideoOpenWindowSpec {
+                    session_id,
+                    window_id: wid,
+                    max_width,
+                    max_height,
+                    fps,
+                    codec: VideoCodecKind::H264,
+                })
+                .to_protocol_message()
+            } else {
+                (VideoOpenSpec {
+                    session_id,
+                    display_id,
+                    max_width,
+                    max_height,
+                    fps,
+                    codec: VideoCodecKind::H264,
+                })
+                .to_protocol_message()
+            };
+            match msg_res.map(|m| streams.send(peer, &m, now)) {
                 Ok(Ok(())) => {
-                    tracing::debug!(?peer, session_id, "sent VideoOpen");
+                    tracing::debug!(?peer, session_id, ?window_id, "sent VideoOpen/VideoOpenWindow");
                     incoming.insert(
                         (peer, session_id),
                         IncomingSession {
                             session_id,
                             peer,
                             peer_name,
+                            window_title,
                             width: 0,
                             height: 0,
                             receiver: None,
@@ -885,6 +1024,122 @@ fn handle_local_command(
                 }
             }
         }
+        VideoCommand::RequestWindows { peers } => {
+            if streams.is_paused() {
+                return;
+            }
+            for peer in peers {
+                if streams.supports_windows(peer)
+                    && let Ok(msg) = (VideoWindowListRequestSpec { max_entries: 32 }).to_protocol_message()
+                {
+                    let _ = streams.send(peer, &msg, now);
+                }
+            }
+        }
+        VideoCommand::ActivateRemoteWindow { peer, window_id } => {
+            if streams.is_paused() || !streams.supports_windows(peer) {
+                return;
+            }
+            if let Ok(msg) = (VideoActivateWindowSpec { window_id }).to_protocol_message() {
+                let _ = streams.send(peer, &msg, now);
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn start_outgoing_sender(
+    streams: &mut VideoStreams,
+    outgoing: &mut HashMap<DeviceId, OutgoingSession>,
+    tx_events: &mpsc::Sender<SenderEvent>,
+    native_surfaces: bool,
+    peer: DeviceId,
+    session_id: u32,
+    display_id: u32,
+    window_id: Option<u32>,
+    max_width: u16,
+    max_height: u16,
+    fps: u8,
+    now: Instant,
+) {
+    if streams.is_paused() {
+        if let Ok(close) = (VideoCloseSpec {
+            session_id,
+            reason: VideoStopReason::UserRequested,
+        })
+        .to_protocol_message()
+        {
+            let _ = streams.send(peer, &close, now);
+        }
+        return;
+    }
+    if let Some(mut old) = outgoing.remove(&peer) {
+        old.shutdown();
+    }
+    let source = if native_surfaces {
+        CaptureSource::ScreenCaptureKit
+    } else {
+        CaptureSource::Synthetic {
+            width: u32::from(max_width.clamp(320, 1280)),
+            height: u32::from(max_height.clamp(240, 720)),
+            fps: fps.clamp(5, 60),
+        }
+    };
+    let cfg = SenderConfig {
+        session_id,
+        display_id,
+        window_id,
+        max_width: max_width.clamp(320, 3840),
+        max_height: max_height.clamp(240, 2160),
+        fps: fps.clamp(5, 60),
+        bitrate_bps: 6_000_000,
+        min_bitrate_bps: 1_000_000,
+        max_bitrate_bps: 16_000_000,
+        source,
+    };
+    match VideoSender::start(cfg) {
+        Ok(sender) => {
+            let (width, height) = sender.actual_dimensions();
+            let ready = VideoReadySpec {
+                session_id,
+                display_id: sender.actual_display_id(),
+                width,
+                height,
+                fps: sender.fps(),
+                codec: VideoCodecKind::H264,
+            };
+            if let Ok(msg) = ready.to_protocol_message() {
+                let _ = streams.send(peer, &msg, now);
+            }
+            let stop = Arc::new(AtomicBool::new(false));
+            let stop_thread = Arc::clone(&stop);
+            let (ctrl_tx, ctrl_rx) = std::sync::mpsc::channel();
+            let ev_tx = tx_events.clone();
+            let thread = std::thread::Builder::new()
+                .name(format!("together-video-tx-{session_id}"))
+                .spawn(move || run_sender_thread(peer, session_id, sender, stop_thread, ctrl_rx, ev_tx))
+                .ok();
+            outgoing.insert(
+                peer,
+                OutgoingSession {
+                    session_id,
+                    stop,
+                    ctrl_tx,
+                    thread,
+                },
+            );
+        }
+        Err(err) => {
+            let reason = match err {
+                VideoError::PermissionDenied => VideoStopReason::PermissionDenied,
+                VideoError::Unsupported => VideoStopReason::Unsupported,
+                VideoError::Capture(_) => VideoStopReason::CaptureUnavailable,
+                _ => VideoStopReason::InternalError,
+            };
+            if let Ok(msg) = (VideoCloseSpec { session_id, reason }).to_protocol_message() {
+                let _ = streams.send(peer, &msg, now);
+            }
+        }
     }
 }
 
@@ -904,90 +1159,42 @@ fn handle_inbound_message(
     match msg {
         VideoWireMessage::Open(req) => {
             tracing::debug!(?peer, session_id = req.session_id, paused = streams.is_paused(), "received VideoOpen");
-            if streams.is_paused() {
-                if let Ok(close) = (VideoCloseSpec {
-                    session_id: req.session_id,
-                    reason: VideoStopReason::UserRequested,
-                })
-                .to_protocol_message()
-                {
-                    let _ = streams.send(peer, &close, now);
-                }
-                return;
-            }
-            if let Some(mut old) = outgoing.remove(&peer) {
-                old.shutdown();
-            }
-            let source = if native_surfaces {
-                CaptureSource::ScreenCaptureKit
-            } else {
-                CaptureSource::Synthetic {
-                    width: u32::from(req.max_width.clamp(320, 1280)),
-                    height: u32::from(req.max_height.clamp(240, 720)),
-                    fps: req.fps.clamp(5, 60),
-                }
-            };
-            let cfg = SenderConfig {
-                session_id: req.session_id,
-                display_id: req.display_id,
-                max_width: req.max_width.clamp(320, 3840),
-                max_height: req.max_height.clamp(240, 2160),
-                fps: req.fps.clamp(5, 60),
-                bitrate_bps: 6_000_000,
-                min_bitrate_bps: 1_000_000,
-                max_bitrate_bps: 16_000_000,
-                source,
-            };
-            match VideoSender::start(cfg) {
-                Ok(sender) => {
-                    let (width, height) = sender.actual_dimensions();
-                    let ready = VideoReadySpec {
-                        session_id: req.session_id,
-                        display_id: sender.actual_display_id(),
-                        width,
-                        height,
-                        fps: sender.fps(),
-                        codec: VideoCodecKind::H264,
-                    };
-                    if let Ok(msg) = ready.to_protocol_message() {
-                        let _ = streams.send(peer, &msg, now);
-                    }
-                    let session_id = req.session_id;
-                    let stop = Arc::new(AtomicBool::new(false));
-                    let stop_thread = Arc::clone(&stop);
-                    let (ctrl_tx, ctrl_rx) = std::sync::mpsc::channel();
-                    let ev_tx = tx_events.clone();
-                    let thread = std::thread::Builder::new()
-                        .name(format!("together-video-tx-{session_id}"))
-                        .spawn(move || run_sender_thread(peer, session_id, sender, stop_thread, ctrl_rx, ev_tx))
-                        .ok();
-                    outgoing.insert(
-                        peer,
-                        OutgoingSession {
-                            session_id,
-                            stop,
-                            ctrl_tx,
-                            thread,
-                        },
-                    );
-                }
-                Err(err) => {
-                    let reason = match err {
-                        VideoError::PermissionDenied => VideoStopReason::PermissionDenied,
-                        VideoError::Unsupported => VideoStopReason::Unsupported,
-                        VideoError::Capture(_) => VideoStopReason::CaptureUnavailable,
-                        _ => VideoStopReason::InternalError,
-                    };
-                    if let Ok(msg) = (VideoCloseSpec {
-                        session_id: req.session_id,
-                        reason,
-                    })
-                    .to_protocol_message()
-                    {
-                        let _ = streams.send(peer, &msg, now);
-                    }
-                }
-            }
+            start_outgoing_sender(
+                streams,
+                outgoing,
+                tx_events,
+                native_surfaces,
+                peer,
+                req.session_id,
+                req.display_id,
+                None,
+                req.max_width,
+                req.max_height,
+                req.fps,
+                now,
+            );
+        }
+        VideoWireMessage::OpenWindow(req) => {
+            tracing::debug!(
+                ?peer,
+                session_id = req.session_id,
+                window_id = req.window_id,
+                "received VideoOpenWindow"
+            );
+            start_outgoing_sender(
+                streams,
+                outgoing,
+                tx_events,
+                native_surfaces,
+                peer,
+                req.session_id,
+                0,
+                Some(req.window_id),
+                req.max_width,
+                req.max_height,
+                req.fps,
+                now,
+            );
         }
         VideoWireMessage::Ready(ready) => {
             tracing::debug!(?peer, session_id = ready.session_id, width = ready.width, height = ready.height, "received VideoReady");
@@ -998,10 +1205,14 @@ fn handle_inbound_message(
             let close_node = node.clone();
             let geom_node = node.clone();
             let sid = ready.session_id;
+            let title = match session.window_title.as_deref() {
+                Some(t) if !t.is_empty() => format!("{} ({t}) — Together", session.peer_name),
+                _ => format!("{} — Together", session.peer_name),
+            };
             let receiver_res = VideoReceiver::new_with_callbacks(
                 ReceiverConfig {
                     session_id: sid,
-                    title: format!("{} — Together", session.peer_name),
+                    title,
                     width_pt: win_w,
                     height_pt: win_h,
                     render_sink: if native_surfaces {
@@ -1205,6 +1416,88 @@ fn handle_inbound_message(
                 }
                 crate::switcher::on_thumbnail_updated(&node, peer);
             });
+        }
+        VideoWireMessage::WindowListRequest(req) => {
+            if streams.is_paused() || !streams.supports_windows(peer) {
+                return;
+            }
+            let max_entries = usize::from(req.max_entries.clamp(1, 64));
+            let use_native = native_surfaces && node.native_services_enabled();
+            let ev_tx = tx_events.clone();
+            node.inner.rt.spawn_blocking(move || {
+                let windows = if use_native {
+                    together_video::list_windows()
+                        .unwrap_or_default()
+                        .into_iter()
+                        .take(max_entries)
+                        .map(|w| RemoteWindowSpec {
+                            window_id: w.window_id,
+                            app_name: w.app_name,
+                            title: w.title,
+                            width: u16::try_from(w.width).unwrap_or(u16::MAX),
+                            height: u16::try_from(w.height).unwrap_or(u16::MAX),
+                        })
+                        .collect()
+                } else {
+                    vec![
+                        RemoteWindowSpec {
+                            window_id: 101,
+                            app_name: "Terminal".into(),
+                            title: "zsh — 120×36".into(),
+                            width: 1280,
+                            height: 760,
+                        },
+                        RemoteWindowSpec {
+                            window_id: 102,
+                            app_name: "Code".into(),
+                            title: "together — main.rs".into(),
+                            width: 1440,
+                            height: 900,
+                        },
+                    ]
+                    .into_iter()
+                    .take(max_entries)
+                    .collect()
+                };
+                let _ = ev_tx.blocking_send(SenderEvent::WindowListReady {
+                    peer,
+                    spec: VideoWindowListSpec { windows },
+                });
+            });
+        }
+        VideoWireMessage::WindowList(spec) => {
+            let entries: Vec<RemoteWindowEntry> = spec
+                .windows
+                .into_iter()
+                .map(|w| RemoteWindowEntry {
+                    window_id: w.window_id,
+                    app_name: w.app_name,
+                    title: w.title,
+                    width: w.width,
+                    height: w.height,
+                })
+                .collect();
+            {
+                let mut t = lock(&node.inner.video.table);
+                t.remote_windows.insert(peer, entries.clone());
+            }
+            node.emit(ApiEvent::RemoteWindowsChanged {
+                peer: peer.into(),
+                windows: entries,
+            });
+            crate::switcher::on_windows_updated(node, peer);
+        }
+        VideoWireMessage::ActivateWindow(req) => {
+            node.inner
+                .video
+                .last_activated_window
+                .store(req.window_id, Ordering::Release);
+            if native_surfaces && node.native_services_enabled() {
+                let wid = req.window_id;
+                node.inner.rt.spawn_blocking(move || {
+                    let _ = together_video::activate_window(wid);
+                });
+            }
         }
     }
 }

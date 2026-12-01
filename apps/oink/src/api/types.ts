@@ -347,7 +347,9 @@ export type ApiEvent =
 
   | { type: "wallpapers" }
   | { type: "screen_views_changed"; data: ScreenViewSession[] }
-  | { type: "task_switcher_changed"; data: TaskSwitcherState };
+  | { type: "task_switcher_changed"; data: TaskSwitcherState }
+  | { type: "virtual_displays_changed"; data: VirtualDisplayStatus }
+  | { type: "remote_windows_changed"; data: { peer: DeviceKey; windows: RemoteWindowEntry[] } };
 
 export interface ScreenWallpaper {
   key: ScreenKey;
@@ -659,6 +661,8 @@ export interface ScreenViewSession {
   peer: DeviceKey;
   peer_name: string;
   display_id: number;
+  window_id?: number | null;
+  window_title?: string | null;
   width: number;
   height: number;
   fps: number;
@@ -672,18 +676,22 @@ export interface ScreenViewSession {
 export interface OpenScreenViewParams {
   peer: DeviceKey;
   display_id?: number;
+  window_id?: number | null;
+  window_title?: string | null;
   max_width?: number;
   max_height?: number;
   fps?: number;
 }
 
-export type TaskSwitcherMode = "local" | "physical" | "projected";
+export type TaskSwitcherMode = "local" | "physical" | "projected" | "window";
 
 export interface TaskSwitcherItem {
   device: DeviceKey;
   name: string;
   mode: TaskSwitcherMode;
   session_id?: number | null;
+  window_id?: number | null;
+  app_name?: string | null;
   fullscreen?: boolean;
   focused?: boolean;
   thumbnail?: string | null;
@@ -693,4 +701,42 @@ export interface TaskSwitcherState {
   open: boolean;
   selected: number;
   items: TaskSwitcherItem[];
+}
+
+export interface RemoteWindowEntry {
+  window_id: number;
+  app_name: string;
+  title: string;
+  width: number;
+  height: number;
+}
+
+export interface VirtualDisplayInfo {
+  id: number;
+  display_id: number;
+  name: string;
+  width: number;
+  height: number;
+  refresh_hz: number;
+  hidpi: boolean;
+}
+
+export interface VirtualDisplaySupport {
+  supported: boolean;
+  backend: "core_graphics_virtual_display" | "windows_idd_cx" | "simulated";
+  driver_installed: boolean;
+  detail: string;
+}
+
+export interface VirtualDisplayStatus {
+  support: VirtualDisplaySupport;
+  displays: VirtualDisplayInfo[];
+}
+
+export interface CreateVirtualDisplayParams {
+  name?: string;
+  width?: number;
+  height?: number;
+  refresh_hz?: number;
+  hidpi?: boolean;
 }

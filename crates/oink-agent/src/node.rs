@@ -219,6 +219,8 @@ pub(crate) struct Inner {
     pub(crate) switcher: crate::switcher::State,
     /// 跨设备实时视频查看状态。
     pub(crate) video: crate::video::State,
+    /// 无物理显示器虚拟显示器控制状态。
+    pub(crate) virtual_displays: crate::virtual_display::State,
     /// 桌面壁纸缩略图。
     pub(crate) wallpaper: crate::wallpaper::State,
     tasks: Mutex<Vec<JoinHandle<()>>>,
@@ -472,6 +474,7 @@ impl Node {
                 projection: crate::projection::State::default(),
                 switcher: crate::switcher::State::default(),
                 video: crate::video::State::default(),
+                virtual_displays: crate::virtual_display::State::default(),
                 wallpaper: crate::wallpaper::State::new(opts.display_backend),
                 tasks: Mutex::new(Vec::new()),
                 log_listener: Mutex::new(None),
@@ -615,6 +618,7 @@ impl Node {
         self.drain_input_trace();
         self.inner.switcher.shutdown();
         self.inner.video.shutdown();
+        self.inner.virtual_displays.shutdown();
         if let Some(audio) = self.inner.audio.get() {
             audio.stop();
         }

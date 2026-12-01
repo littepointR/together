@@ -58,6 +58,7 @@ fn prelogin_offer_keeps_the_v1_baseline_and_drops_components_it_does_not_install
             "oink.input.trail/1",
             "together.video/1",
             "together.video.thumbnails/1",
+            "together.windows/1",
         ])
     {
         assert!(!offer.capabilities.iter().any(|c| c == absent), "{absent}");

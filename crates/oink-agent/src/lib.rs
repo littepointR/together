@@ -39,6 +39,7 @@ pub mod switcher;
 pub mod telemetry;
 mod usage_days;
 pub mod video;
+pub mod virtual_display;
 mod wallpaper;
 #[cfg(any(windows, test))]
 mod windows_permissions;

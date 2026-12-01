@@ -92,6 +92,8 @@ fn open_screen_view_rejects_self_and_unknown_device() {
                 n.open_screen_view(OpenScreenViewParams {
                     peer: n.id().into(),
                     display_id: 0,
+                    window_id: None,
+                    window_title: None,
                     max_width: 640,
                     max_height: 360,
                     fps: 30,
@@ -105,6 +107,8 @@ fn open_screen_view_rejects_self_and_unknown_device() {
                 n.open_screen_view(OpenScreenViewParams {
                     peer: DeviceKey(DeviceId([0x77; 32])),
                     display_id: 0,
+                    window_id: None,
+                    window_title: None,
                     max_width: 640,
                     max_height: 360,
                     fps: 30,
@@ -144,6 +148,8 @@ fn two_nodes_stream_synthetic_h264_over_quic_and_close_cleanly() {
                 n.open_screen_view(OpenScreenViewParams {
                     peer: b_key,
                     display_id: 0,
+                    window_id: None,
+                    window_title: None,
                     max_width: 640,
                     max_height: 360,
                     fps: 30,
@@ -193,6 +199,8 @@ fn two_nodes_stream_synthetic_h264_over_quic_and_close_cleanly() {
                 n.open_screen_view(OpenScreenViewParams {
                     peer: b_key,
                     display_id: 0,
+                    window_id: None,
+                    window_title: None,
                     max_width: 640,
                     max_height: 360,
                     fps: 30,
@@ -236,6 +244,8 @@ fn projected_portal_routes_input_and_clipboard_over_quic_and_escapes_cleanly() {
                 n.open_screen_view(OpenScreenViewParams {
                     peer: host_key,
                     display_id: 0,
+                    window_id: None,
+                    window_title: None,
                     max_width: 640,
                     max_height: 360,
                     fps: 30,
@@ -561,11 +571,13 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
                 "trigger key Tab must never leak to host: {host_injected:?}"
             );
 
-            // Phase B: Switcher wraps cleanly back to Local (self) while focus is on Physical host.
+            // Phase B: Switcher steps reverse cleanly back to Local (self) while focus is on Physical host.
             feed_key(&viewer.input, ctrl, true, 200);
             feed_key(&viewer.input, alt, true, 210);
+            feed_key(&viewer.input, shift, true, 215);
             assert_eq!(feed_key(&viewer.input, tab, true, 220), Disposition::Swallow);
             assert_eq!(feed_key(&viewer.input, tab, false, 230), Disposition::Swallow);
+            feed_key(&viewer.input, shift, false, 235);
             wait_for("switcher selects local device", 3.0, || {
                 viewer
                     .node
@@ -599,6 +611,8 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
                 n.open_screen_view(OpenScreenViewParams {
                     peer: host_key,
                     display_id: 0,
+                    window_id: None,
+                    window_title: None,
                     max_width: 640,
                     max_height: 360,
                     fps: 30,
@@ -724,8 +738,10 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
             // Switching back to Local exits projected portal cleanly.
             feed_key(&viewer.input, ctrl, true, 520);
             feed_key(&viewer.input, alt, true, 530);
+            feed_key(&viewer.input, shift, true, 535);
             feed_key(&viewer.input, tab, true, 540);
             feed_key(&viewer.input, tab, false, 550);
+            feed_key(&viewer.input, shift, false, 555);
             wait_for("switcher selects local to exit portal", 3.0, || {
                 viewer
                     .node
@@ -750,6 +766,112 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
             api(&viewer.node, move |n| n.close_screen_view(opened.session_id))
                 .await
                 .expect("close screen view");
+            viewer.node.shutdown().await;
+            host.node.shutdown().await;
+        },
+    );
+}
+
+#[test]
+fn virtual_display_lifecycle_creates_lists_and_removes_simulated_displays() {
+    crate::test_watchdog::run(
+        module_path!(),
+        "virtual_display_lifecycle_creates_lists_and_removes_simulated_displays",
+        Some(10),
+        async {
+            let host = start("vd-host").await;
+
+            let initial = host.node.virtual_displays().expect("query initial virtual displays");
+            assert!(initial.support.supported);
+            assert!(initial.displays.is_empty());
+
+            let created = api(&host.node, move |n| {
+                n.create_virtual_display(crate::api::CreateVirtualDisplayParams {
+                    name: Some("Headless 4K".into()),
+                    width: Some(1920),
+                    height: Some(1080),
+                    refresh_hz: Some(60),
+                    hidpi: Some(true),
+                })
+            })
+            .await
+            .expect("create simulated virtual display");
+            assert_eq!(created.displays.len(), 1);
+            let vd_id = created.displays[0].id;
+            assert_eq!(created.displays[0].name, "Headless 4K");
+
+            let after_remove = api(&host.node, move |n| n.remove_virtual_display(vd_id))
+                .await
+                .expect("remove simulated virtual display");
+            assert!(after_remove.displays.is_empty());
+
+            host.node.shutdown().await;
+        },
+    );
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn remote_window_enumeration_single_window_stream_and_task_switcher_window_activation() {
+    crate::test_watchdog::run(
+        module_path!(),
+        "remote_window_enumeration_single_window_stream_and_task_switcher_window_activation",
+        Some(12),
+        async {
+            let viewer = start("win-viewer").await;
+            let host = start("win-host").await;
+            common::pair(&viewer.node, &host.node).await;
+            let host_key: DeviceKey = host.node.id().into();
+
+            api(&viewer.node, move |n| n.refresh_remote_windows(host_key))
+                .await
+                .expect("request remote windows");
+            wait_for("viewer receives remote windows list from host", 5.0, || {
+                viewer
+                    .node
+                    .remote_windows(host_key)
+                    .is_ok_and(|wins| wins.iter().any(|w| w.window_id == 101))
+            })
+            .await;
+
+            // Task Switcher surfaces Window items alongside physical/projected cards.
+            let opened_sw = api(&viewer.node, move |n| n.task_switcher_step(false))
+                .await
+                .expect("step switcher");
+            let win_idx = opened_sw
+                .items
+                .iter()
+                .position(|i| i.mode == TaskSwitcherMode::Window && i.window_id == Some(101))
+                .expect("expected remote window 101 in task switcher");
+
+            let committed = api(&viewer.node, move |n| n.task_switcher_commit(Some(win_idx)))
+                .await
+                .expect("commit window switcher item");
+            assert!(!committed.open);
+
+            wait_for("host received VideoActivateWindow 101 and streams window frames", 8.0, || {
+                crate::video::last_activated_window_for_test(&host.node) == 101
+                    && viewer.node.screen_views().unwrap_or_default().iter().any(|v| {
+                        v.peer == host_key
+                            && v.window_id == Some(101)
+                            && v.phase == ScreenViewPhase::Streaming
+                            && v.frames_decoded >= 4
+                    })
+            })
+            .await;
+
+            let sid = viewer
+                .node
+                .screen_views()
+                .unwrap()
+                .into_iter()
+                .find(|v| v.window_id == Some(101))
+                .expect("single-window session")
+                .session_id;
+            api(&viewer.node, move |n| n.close_screen_view(sid))
+                .await
+                .expect("close single-window view");
+
             viewer.node.shutdown().await;
             host.node.shutdown().await;
         },

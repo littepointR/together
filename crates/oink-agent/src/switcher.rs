@@ -20,16 +20,17 @@ use crate::node::{Node, lock};
 use crate::threads::input::InputCommand;
 use crate::video::ScreenViewPhase;
 
-/// 设备在任务切换器中的当前交互形态。
+/// 设备或窗口在任务切换器中的当前交互形态。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TaskSwitcherMode {
     Local,
     Physical,
     Projected,
+    Window,
 }
 
-/// 任务切换器中的单个设备条目（前后端共享 DTO）。
+/// 任务切换器中的单个设备或窗口条目（前后端共享 DTO）。
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TaskSwitcherItem {
     pub device: DeviceKey,
@@ -37,6 +38,10 @@ pub struct TaskSwitcherItem {
     pub mode: TaskSwitcherMode,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_id: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_id: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app_name: Option<String>,
     #[serde(default)]
     pub fullscreen: bool,
     #[serde(default)]
@@ -169,26 +174,35 @@ fn build_roster_with_thumbs(
         .filter(|m| m.is_self || m.online)
         .cloned()
         .collect();
-    members.sort_by_key(|m| oink_network::device_order::sort_key(&applied.device_order, m.device));
+    // 始终将本机（Local）排在首位，其余在线设备按拓扑顺序紧随其后，应用窗口卡片追加在末尾，
+    // 确保从物理/投射设备反向（Shift+Tab）可稳定直达本机，从本机正向（Tab）直达首台远端设备。
+    members.sort_by_key(|m| (!m.is_self, oink_network::device_order::sort_key(&applied.device_order, m.device)));
 
     let views = crate::video::views(node);
     let (focused_dev, active_portal_sid) = focused_device_and_portal(node);
 
     let mut items = Vec::with_capacity(members.len());
     let mut thumbs = Vec::with_capacity(members.len());
+    let mut window_items = Vec::new();
+    let mut window_thumbs = Vec::new();
     for m in members {
+        let peer_id = m.device;
+        let peer_name = m.name.clone();
         let (mode, session_id, fullscreen) = if m.is_self {
             (TaskSwitcherMode::Local, None, false)
         } else if let Some(view) = views
             .iter()
             .find(|v| {
-                v.peer.0 == m.device
+                v.peer.0 == peer_id
+                    && v.window_id.is_none()
                     && active_portal_sid.is_some_and(|sid| sid == v.session_id)
                     && matches!(v.phase, ScreenViewPhase::Connecting | ScreenViewPhase::Streaming)
             })
             .or_else(|| {
                 views.iter().find(|v| {
-                    v.peer.0 == m.device && matches!(v.phase, ScreenViewPhase::Connecting | ScreenViewPhase::Streaming)
+                    v.peer.0 == peer_id
+                        && v.window_id.is_none()
+                        && matches!(v.phase, ScreenViewPhase::Connecting | ScreenViewPhase::Streaming)
                 })
             })
         {
@@ -196,19 +210,47 @@ fn build_roster_with_thumbs(
         } else {
             (TaskSwitcherMode::Physical, None, false)
         };
-        let focused = m.device == focused_dev;
-        let (data_url, bgra) = resolve_thumbnail_data(node, m.device, wallpaper_cache);
+        let focused = peer_id == focused_dev && active_portal_sid.is_none_or(|sid| session_id == Some(sid));
+        let (data_url, bgra) = resolve_thumbnail_data(node, peer_id, wallpaper_cache);
         items.push(TaskSwitcherItem {
-            device: m.device.into(),
-            name: m.name,
+            device: peer_id.into(),
+            name: peer_name.clone(),
             mode,
             session_id,
+            window_id: None,
+            app_name: None,
             fullscreen,
             focused,
-            thumbnail: data_url,
+            thumbnail: data_url.clone(),
         });
-        thumbs.push(bgra);
+        thumbs.push(bgra.clone());
+
+        if !m.is_self {
+            for win in crate::video::remote_windows_for(node, peer_id).into_iter().take(2) {
+                let win_view = views.iter().find(|v| {
+                    v.peer.0 == peer_id
+                        && v.window_id == Some(win.window_id)
+                        && matches!(v.phase, ScreenViewPhase::Connecting | ScreenViewPhase::Streaming)
+                });
+                let win_session = win_view.map(|v| v.session_id);
+                let win_focused = win_session.is_some() && active_portal_sid == win_session;
+                window_items.push(TaskSwitcherItem {
+                    device: peer_id.into(),
+                    name: win.title,
+                    mode: TaskSwitcherMode::Window,
+                    session_id: win_session,
+                    window_id: Some(win.window_id),
+                    app_name: Some(format!("{} · {}", win.app_name, peer_name)),
+                    fullscreen: win_view.is_some_and(|v| v.fullscreen),
+                    focused: win_focused,
+                    thumbnail: data_url.clone(),
+                });
+                window_thumbs.push(bgra.clone());
+            }
+        }
     }
+    items.extend(window_items);
+    thumbs.extend(window_thumbs);
     (items, thumbs)
 }
 
@@ -218,6 +260,7 @@ fn mode_badge(item: &TaskSwitcherItem) -> String {
         TaskSwitcherMode::Physical => "KVM".into(),
         TaskSwitcherMode::Projected if item.fullscreen => "FULLSCREEN".into(),
         TaskSwitcherMode::Projected => "PROJECTED".into(),
+        TaskSwitcherMode::Window => "WINDOW".into(),
     }
 }
 
@@ -283,20 +326,29 @@ fn hide_overlay_and_abort_refresh(node: &Node, s: &mut InnerState) {
 fn spawn_thumbnail_refresh_loop(node: &Node) -> JoinHandle<()> {
     let node = node.clone();
     node.inner.rt.clone().spawn(async move {
+        let mut windows_requested = false;
         for _tick in 0..15u8 {
             let peers = {
                 let s = lock(&node.inner.switcher.inner);
                 if !s.open {
                     return;
                 }
-                s.items
+                let mut list: Vec<DeviceId> = s
+                    .items
                     .iter()
                     .map(|i| i.device.0)
                     .filter(|d| *d != node.id())
-                    .collect::<Vec<_>>()
+                    .collect();
+                list.sort_unstable();
+                list.dedup();
+                list
             };
             if !peers.is_empty() {
-                crate::video::request_thumbnails(&node, peers);
+                crate::video::request_thumbnails(&node, peers.clone());
+                if !windows_requested {
+                    crate::video::request_remote_windows(&node, peers);
+                    windows_requested = true;
+                }
             }
             tokio::time::sleep(Duration::from_millis(1000)).await;
         }
@@ -405,6 +457,33 @@ fn activate_item(node: &Node, item: &TaskSwitcherItem) -> ApiResult<()> {
                 })
             }
         }
+        TaskSwitcherMode::Window => {
+            if let Some(sid) = item.session_id {
+                crate::video::focus_view_and_portal(node, sid)
+            } else if let Some(wid) = item.window_id {
+                let _ = crate::video::activate_remote_window(node, item.device.0, wid);
+                crate::video::open_view(
+                    node,
+                    crate::video::OpenScreenViewParams {
+                        peer: item.device,
+                        display_id: 0,
+                        window_id: Some(wid),
+                        window_title: Some(item.name.clone()),
+                        max_width: 1920,
+                        max_height: 1080,
+                        fps: 30,
+                    },
+                )
+                .map(|_| ())
+            } else if let Ok(input) = node.input_thread() {
+                input.send(InputCommand::MovePointerTo(item.device.0));
+                Ok(())
+            } else {
+                Err(ApiError::Unavailable {
+                    message: "输入线程不可用".into(),
+                })
+            }
+        }
     }
 }
 
@@ -494,6 +573,15 @@ pub(crate) fn step_and_commit_once(node: &Node) {
 
 /// 当对端推送了新的低帧率实况缩略图时，若切换器正在打开，则实时重绘叠加层与 UI 列表。
 pub(crate) fn on_thumbnail_updated(node: &Node, _peer: DeviceId) {
+    refresh_open_overlay(node);
+}
+
+/// 当对端同步了新的可切换应用窗口列表时，若切换器正在打开，则实时刷新窗口卡片。
+pub(crate) fn on_windows_updated(node: &Node, _peer: DeviceId) {
+    refresh_open_overlay(node);
+}
+
+fn refresh_open_overlay(node: &Node) {
     let Some((snapshot, thumbs)) = ({
         let mut s = lock(&node.inner.switcher.inner);
         if !s.open {

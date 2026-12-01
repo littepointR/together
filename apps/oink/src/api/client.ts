@@ -126,6 +126,14 @@ export const api = {
   taskSwitcherCommit: (index?: number) =>
     call<T.TaskSwitcherState>("task_switcher_commit", index === undefined ? {} : { index }),
   taskSwitcherCancel: () => call<T.TaskSwitcherState>("task_switcher_cancel"),
+  virtualDisplays: () => call<T.VirtualDisplayStatus>("virtual_displays"),
+  createVirtualDisplay: (params: T.CreateVirtualDisplayParams = {}) =>
+    call<T.VirtualDisplayStatus>("create_virtual_display", params as unknown as Record<string, unknown>),
+  removeVirtualDisplay: (id: number) => call<T.VirtualDisplayStatus>("remove_virtual_display", { id }),
+  remoteWindows: (peer: T.DeviceKey) => call<T.RemoteWindowEntry[]>("remote_windows", { peer }),
+  refreshRemoteWindows: (peer: T.DeviceKey) => call<null>("refresh_remote_windows", { peer }),
+  activateRemoteWindow: (peer: T.DeviceKey, window_id: number) =>
+    call<null>("activate_remote_window", { peer, window_id }),
 
 };
 

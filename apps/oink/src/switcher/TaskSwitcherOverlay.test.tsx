@@ -36,6 +36,13 @@ const SAMPLE_STATE: TaskSwitcherState = {
       fullscreen: true,
       thumbnail: 'data:image/jpeg;base64,/9j/4AAQ',
     },
+    {
+      device: '33'.repeat(32),
+      name: 'zsh — together',
+      mode: 'window',
+      window_id: 101,
+      app_name: 'Terminal · Studio Display',
+    },
   ],
 };
 
@@ -53,9 +60,11 @@ describe('TaskSwitcherOverlay', () => {
     render(<TaskSwitcherOverlay state={SAMPLE_STATE} onSelect={onSelect} onCancel={onCancel} />);
 
     const options = screen.getAllByRole('option');
-    expect(options).toHaveLength(3);
+    expect(options).toHaveLength(4);
     expect(options[2].getAttribute('aria-selected')).toBe('true');
     expect(options[2].textContent).toContain('全屏投射');
+    expect(options[3].textContent).toContain('应用窗口');
+    expect(options[3].textContent).toContain('Terminal · Studio Display');
     expect(options[1].textContent).toContain('跨屏直控');
     expect(options[0].textContent).toContain('本机');
 

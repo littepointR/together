@@ -813,4 +813,5 @@ body:has(.oink-app:is([data-view="main"], [data-view="panel"])) { background: tr
 .task-switcher__badge { position: absolute; top: 6px; right: 6px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 600; background: rgba(14, 16, 22, 0.82); color: #f4f6fb; }
 .task-switcher__active-dot { position: absolute; top: 7px; left: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--ok-accent); }
 .task-switcher__name { font-size: 12px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-switcher__sub { font-size: 10px; opacity: 0.68; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: -4px; }
 .task-switcher__hint { font-size: 11px; opacity: 0.72; text-align: center; }

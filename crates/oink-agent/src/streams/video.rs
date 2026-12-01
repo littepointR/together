@@ -97,6 +97,20 @@ impl VideoStreams {
                     .is_some_and(|agreement| agreement.contains("together.video.thumbnails/1")))
     }
 
+    /// 检查对端是否协商支持跨设备窗口枚举与单窗口投射（`together.windows/1`）。
+    pub fn supports_windows(&self, peer: DeviceId) -> bool {
+        self.supported(peer)
+            && (self
+                .links
+                .links()
+                .by_peer(peer)
+                .is_some_and(|entry| entry.agreement.contains("together.windows/1"))
+                || self
+                    .config
+                    .peer_agreement(peer)
+                    .is_some_and(|agreement| agreement.contains("together.windows/1")))
+    }
+
     /// 获取并清空最近断链的对端设备列表。
     pub fn take_lost_peers(&mut self) -> Vec<DeviceId> {
         std::mem::take(&mut self.lost_peers)

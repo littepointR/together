@@ -6,6 +6,7 @@ import { tr } from '../i18n';
 
 function modeLabel(item: TaskSwitcherItem): string {
   if (item.mode === 'local') return tr('本机');
+  if (item.mode === 'window') return tr('应用窗口');
   if (item.mode === 'projected') return item.fullscreen ? tr('全屏投射') : tr('窗口投射');
   return tr('跨屏直控');
 }
@@ -52,7 +53,7 @@ export function TaskSwitcherOverlay({
             const selected = idx === state.selected;
             return (
               <button
-                key={`${item.device}:${item.session_id ?? 'phys'}`}
+                key={`${item.device}:${item.session_id ?? 'phys'}:${item.window_id ?? 'dev'}`}
                 type="button"
                 role="option"
                 aria-selected={selected}
@@ -74,6 +75,7 @@ export function TaskSwitcherOverlay({
                   {item.focused && <span className="task-switcher__active-dot" aria-label={tr('当前焦点')} />}
                 </div>
                 <span className="task-switcher__name">{item.name}</span>
+                {item.app_name && <span className="task-switcher__sub">{item.app_name}</span>}
               </button>
             );
           })}

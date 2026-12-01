@@ -11,6 +11,7 @@ import { VolumeRow, type SpeakerAction, type MicrophoneAction } from './VolumeRo
 import { faultReason, screenValue } from './data';
 import type { ShareKind, ShareValue } from './data';
 import type { IncomingRequest, Peer } from '../pairing/data';
+import type { RemoteWindowEntry } from '../api/types';
 type Ctx = {
     kind: 'device' | 'screen' | 'tray' | 'request' | 'nearby';
     id: string;
@@ -140,6 +141,16 @@ export interface SideContextMenuProps {
     viewingDeviceIds?: ReadonlySet<string>;
     /** Device ids currently open in a fullscreen screen view window. */
     fullscreenViewingDeviceIds?: ReadonlySet<string>;
+    /** Toggle a headless virtual display on the local device. */
+    onToggleVirtualDisplay?: () => void;
+    /** Whether a managed virtual display is active on the local device. */
+    hasVirtualDisplay?: boolean;
+    /** Cached remote windows keyed by device id. */
+    remoteWindows?: Record<string, RemoteWindowEntry[]>;
+    /** Trigger refreshing top-level windows for a peer. */
+    onRefreshRemoteWindows?: (deviceId: string) => void;
+    /** Open a single-window screen view for a peer's window. */
+    onOpenWindowView?: (deviceId: string, win: RemoteWindowEntry) => void;
     /** Device menu: hide all of its screens, or show them all again when any is hidden. */
     onScreensHidden: (deviceId: string, hidden: boolean) => void;
     screenEditPending?: boolean;
@@ -166,7 +177,7 @@ export interface SideContextMenuProps {
     children: ReactNode;
     standalone?: boolean;
 }
-export function SideContextMenu({ devices, screens = [], onHideScreen, onViewScreen, onToggleScreenViewFullscreen, viewingDeviceIds, fullscreenViewingDeviceIds, onScreensHidden, screenEditPending = false, editableScreenDevices: _editableScreenDevices, requests, nearby, onShare, onMicrophone, onGrantPermission, onGameMode, onPause, onLeave, onEditAddress, onShowWindow, onAbout, onQuit, onAccept, onReject, onPair, onBlock, onOpenChange, children, standalone = false }: SideContextMenuProps) {
+export function SideContextMenu({ devices, screens = [], onHideScreen, onViewScreen, onToggleScreenViewFullscreen, viewingDeviceIds, fullscreenViewingDeviceIds, onToggleVirtualDisplay, hasVirtualDisplay = false, remoteWindows, onRefreshRemoteWindows, onOpenWindowView, onScreensHidden, screenEditPending = false, editableScreenDevices: _editableScreenDevices, requests, nearby, onShare, onMicrophone, onGrantPermission, onGameMode, onPause, onLeave, onEditAddress, onShowWindow, onAbout, onQuit, onAccept, onReject, onPair, onBlock, onOpenChange, children, standalone = false }: SideContextMenuProps) {
     const [ctx, setCtx] = useState<Ctx | null>(null);
     const [open, setOpenState] = useState(false);
     const ctxRef = useRef<Ctx | null>(null);
@@ -222,8 +233,17 @@ export function SideContextMenu({ devices, screens = [], onHideScreen, onViewScr
           {ro ? <><MenuItem icon={anyHidden ? 'eye' : EyeOffIcon} disabled={screenEditPending} onSelect={() => onScreensHidden(d.id, !anyHidden)}>{anyHidden ? tr('显示全部屏幕') : tr('隐藏全部屏幕')}</MenuItem><MenuItem icon="edit" onSelect={() => onEditAddress(d.id)}>{tr('编辑 IP')}</MenuItem><MenuSeparator/>{leaveItem}</> : <>
             <MenuItem icon={locked ? UnlockIcon : 'lock'} disabled={unavailable('screen')} onSelect={() => onShare(d.id, 'screen', locked ? 'shared' : 'locked')}>{locked ? tr('解锁指针') : tr('锁定指针')}</MenuItem>
             <MenuItem icon={anyHidden ? 'eye' : EyeOffIcon} disabled={unavailable('screen') || screenEditPending} onSelect={() => onScreensHidden(d.id, !anyHidden)}>{anyHidden ? tr('显示全部屏幕') : tr('隐藏全部屏幕')}</MenuItem>
+            {onToggleVirtualDisplay && self && <MenuItem icon={ScreenViewIcon} onSelect={onToggleVirtualDisplay}>{hasVirtualDisplay ? tr('移除虚拟显示器') : tr('添加虚拟显示器')}</MenuItem>}
             {onViewScreen && !self && <MenuItem icon={ScreenViewIcon} onSelect={() => onViewScreen(d.id)}>{viewingDeviceIds?.has(d.id) ? tr('关闭屏幕查看') : tr('查看屏幕')}</MenuItem>}
             {onToggleScreenViewFullscreen && !self && viewingDeviceIds?.has(d.id) && <MenuItem icon={ScreenViewIcon} onSelect={() => onToggleScreenViewFullscreen(d.id)}>{fullscreenViewingDeviceIds?.has(d.id) ? tr('退出全屏查看') : tr('全屏查看屏幕')}</MenuItem>}
+            {!self && (onOpenWindowView || onRefreshRemoteWindows) && <MenuSub label={tr('查看应用窗口')} icon={ScreenViewIcon}>
+              {onRefreshRemoteWindows && <MenuItem icon="refresh" onSelect={() => onRefreshRemoteWindows(d.id)}>{tr('刷新窗口列表')}</MenuItem>}
+              {(remoteWindows?.[d.id] ?? []).slice(0, 8).map(win => (
+                <MenuItem key={win.window_id} icon={ScreenViewIcon} onSelect={() => onOpenWindowView?.(d.id, win)}>
+                  {win.app_name ? `${win.app_name} — ${win.title}` : win.title}
+                </MenuItem>
+              ))}
+            </MenuSub>}
             <MenuSub label={tr('输入设备')} icon={glyph('keyboard')}>
               <div className="devmenu__inputs" onKeyDownCapture={onKeyDownCapture} onKeyDown={e => {if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();}}>
               {ROWS.filter(r => r.kind === 'keyboard' || r.kind === 'mouse').sort((a) => a.kind === 'keyboard' ? -1 : 1).map(r => <div className="devmenu__row" data-stop="" key={r.kind}>

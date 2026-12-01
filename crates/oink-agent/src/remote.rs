@@ -940,6 +940,24 @@ impl AgentApi for RemoteApi {
     fn task_switcher_cancel(&self) -> ApiResult<TaskSwitcherState> {
         self.call(Request::TaskSwitcherCancel)
     }
+    fn virtual_displays(&self) -> ApiResult<VirtualDisplayStatus> {
+        self.call(Request::VirtualDisplays)
+    }
+    fn create_virtual_display(&self, params: CreateVirtualDisplayParams) -> ApiResult<VirtualDisplayStatus> {
+        self.call(Request::CreateVirtualDisplay(params))
+    }
+    fn remove_virtual_display(&self, id: u32) -> ApiResult<VirtualDisplayStatus> {
+        self.call(Request::RemoveVirtualDisplay { id })
+    }
+    fn remote_windows(&self, peer: DeviceKey) -> ApiResult<Vec<RemoteWindowEntry>> {
+        self.call(Request::RemoteWindows { peer })
+    }
+    fn refresh_remote_windows(&self, peer: DeviceKey) -> ApiResult<()> {
+        self.call(Request::RefreshRemoteWindows { peer })
+    }
+    fn activate_remote_window(&self, peer: DeviceKey, window_id: u32) -> ApiResult<()> {
+        self.call(Request::ActivateRemoteWindow { peer, window_id })
+    }
     fn subscribe(&self, sink: EventSink) -> SubscriptionId {
         let id = self.inner.next_sink.fetch_add(1, Ordering::Relaxed);
         lock(&self.inner.sinks).push((id, sink));

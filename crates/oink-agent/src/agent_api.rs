@@ -1979,6 +1979,40 @@ impl AgentApi for Node {
         Ok(crate::switcher::cancel(self))
     }
 
+    fn virtual_displays(&self) -> ApiResult<crate::virtual_display::VirtualDisplayStatus> {
+        Ok(crate::virtual_display::status(self))
+    }
+
+    fn create_virtual_display(
+        &self,
+        params: crate::virtual_display::CreateVirtualDisplayParams,
+    ) -> ApiResult<crate::virtual_display::VirtualDisplayStatus> {
+        crate::virtual_display::create(self, params)
+    }
+
+    fn remove_virtual_display(&self, id: u32) -> ApiResult<crate::virtual_display::VirtualDisplayStatus> {
+        crate::virtual_display::remove(self, id)
+    }
+
+    fn remote_windows(&self, peer: DeviceKey) -> ApiResult<Vec<crate::video::RemoteWindowEntry>> {
+        Ok(crate::video::remote_windows_for(self, peer.0))
+    }
+
+    fn refresh_remote_windows(&self, peer: DeviceKey) -> ApiResult<()> {
+        let group = self.link_config()?;
+        if peer.0 != self.id() && !group.members().members.iter().any(|m| m.device == peer.0) {
+            return Err(ApiError::NotFound {
+                message: "未在当前设备组中找到目标设备".into(),
+            });
+        }
+        crate::video::request_remote_windows(self, vec![peer.0]);
+        Ok(())
+    }
+
+    fn activate_remote_window(&self, peer: DeviceKey, window_id: u32) -> ApiResult<()> {
+        crate::video::activate_remote_window(self, peer.0, window_id)
+    }
+
     fn subscribe(&self, sink: EventSink) -> SubscriptionId {
         Node::subscribe(self, sink)
     }

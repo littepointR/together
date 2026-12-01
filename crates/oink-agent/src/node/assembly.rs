@@ -412,6 +412,7 @@ fn offer_profile(components: super::Components) -> oink_network::negotiation::Of
             "oink.input.trail/1",
             "together.video/1",
             "together.video.thumbnails/1",
+            "together.windows/1",
         ]);
     }
     if !components.pairing {
@@ -464,6 +465,7 @@ fn application_profile() -> oink_network::negotiation::OfferProfile {
                 "oink.diagnostics.layout/1",
                 "together.video/1",
                 "together.video.thumbnails/1",
+                "together.windows/1",
             ])
             .map(str::to_owned),
     );
