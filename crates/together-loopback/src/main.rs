@@ -146,10 +146,12 @@ fn parse_args() -> Result<Option<CliArgs>, String> {
     Ok(Some(cfg))
 }
 
-#[cfg(target_os = "macos")]
-mod macos_runner {
+#[cfg(any(target_os = "macos", windows))]
+mod runner {
     use std::collections::HashMap;
-    use std::process::{Command, ExitCode};
+    #[cfg(target_os = "macos")]
+    use std::process::Command;
+    use std::process::ExitCode;
     use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
     use std::sync::mpsc::{TrySendError, sync_channel};
     use std::sync::{Arc, Mutex};
@@ -171,13 +173,20 @@ mod macos_runner {
     }
 
     fn sample_rss_mb() -> Option<f64> {
-        let pid = std::process::id().to_string();
-        let out = Command::new("ps").args(["-o", "rss=", "-p", &pid]).output().ok()?;
-        if !out.status.success() {
-            return None;
+        #[cfg(target_os = "macos")]
+        {
+            let pid = std::process::id().to_string();
+            let out = Command::new("ps").args(["-o", "rss=", "-p", &pid]).output().ok()?;
+            if !out.status.success() {
+                return None;
+            }
+            let kb: f64 = String::from_utf8_lossy(&out.stdout).trim().parse().ok()?;
+            Some(kb / 1024.0)
         }
-        let kb: f64 = String::from_utf8_lossy(&out.stdout).trim().parse().ok()?;
-        Some(kb / 1024.0)
+        #[cfg(not(target_os = "macos"))]
+        {
+            None
+        }
     }
 
     fn resolve_dimensions(args: &CliArgs) -> Result<(u32, u32), String> {
@@ -791,7 +800,7 @@ mod macos_runner {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 mod unsupported {
     use std::process::ExitCode;
 
@@ -817,11 +826,11 @@ fn main() -> ExitCode {
         }
     };
 
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     {
-        macos_runner::run(args)
+        runner::run(args)
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
         unsupported::run(args)
     }

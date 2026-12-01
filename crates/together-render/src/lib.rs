@@ -277,7 +277,12 @@ mod macos {
 #[cfg(target_os = "macos")]
 pub use macos::{VideoWindow, app};
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+mod windows;
+#[cfg(windows)]
+pub use windows::{VideoWindow, app};
+
+#[cfg(not(any(target_os = "macos", windows)))]
 mod unsupported {
     use crate::{RenderError, WindowGeometry};
 
@@ -338,5 +343,5 @@ mod unsupported {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 pub use unsupported::{VideoWindow, app};

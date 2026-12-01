@@ -2,6 +2,8 @@
 
 //! 共享视频帧原语与高精度单调时钟。
 
+pub mod nv12;
+
 /// 返回自进程可比的单调时间（纳秒），macOS 使用 `CLOCK_UPTIME_RAW`。
 pub fn now_ns() -> u64 {
     #[cfg(target_os = "macos")]
@@ -335,3 +337,6 @@ mod macos {
 
 #[cfg(target_os = "macos")]
 pub use macos::{PixelBuffer, PixelBufferPool};
+
+#[cfg(windows)]
+pub use nv12::{Nv12Buffer as PixelBuffer, Nv12BufferPool as PixelBufferPool};

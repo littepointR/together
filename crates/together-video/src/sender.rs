@@ -2,7 +2,7 @@
 
 //! 视频发送会话：采集（ScreenCaptureKit / 合成测试图）、硬件 H.264 编码与分片发送。
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 use crate::BitrateController;
 
 /// 发送端视频源选择。
@@ -60,7 +60,7 @@ pub fn fit_even_dimensions(src_w: u32, src_h: u32, max_w: u16, max_h: u16) -> (u
     (w.max(2) as u16, h.max(2) as u16)
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod platform {
     use std::fmt;
     use std::sync::mpsc::{self, Receiver, SyncSender, TryRecvError};
@@ -401,7 +401,7 @@ mod platform {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 mod platform {
     use std::time::{Duration, Instant};
 

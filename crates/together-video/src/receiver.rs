@@ -2,11 +2,11 @@
 
 //! 视频接收会话：分片重装、硬件 H.264 解码、原生窗口渲染与周期性反馈。
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 use std::time::Duration;
 
 use crate::wire::VideoFeedbackSpec;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 use crate::{congestion::recommend_bitrate_bps, wire::FrameReassembler};
 
 /// 接收端画面输出目标。
@@ -59,12 +59,12 @@ pub struct ReceiveOutcome {
     pub dimensions: Option<(u32, u32)>,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 const FEEDBACK_FRAME_INTERVAL: u64 = 15;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 const FEEDBACK_TIME_INTERVAL: Duration = Duration::from_millis(500);
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod platform {
     use std::fmt;
     use std::sync::{
@@ -293,7 +293,7 @@ mod platform {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 mod platform {
     use std::time::Instant;
 

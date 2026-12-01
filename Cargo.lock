@@ -5634,6 +5634,8 @@ dependencies = [
  "thiserror 2.0.21",
  "together-media",
  "tracing",
+ "windows",
+ "windows-core",
 ]
 
 [[package]]
@@ -5644,6 +5646,8 @@ dependencies = [
  "thiserror 2.0.21",
  "together-media",
  "tracing",
+ "windows",
+ "windows-core",
 ]
 
 [[package]]
@@ -5675,6 +5679,8 @@ dependencies = [
  "thiserror 2.0.21",
  "together-media",
  "tracing",
+ "windows",
+ "windows-core",
 ]
 
 [[package]]

@@ -327,7 +327,12 @@ mod macos {
 #[cfg(target_os = "macos")]
 pub use macos::{CapturedFrame, ScreenCapture, list_displays, preflight_permission, request_permission};
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+mod windows;
+#[cfg(windows)]
+pub use windows::{CapturedFrame, ScreenCapture, list_displays, preflight_permission, request_permission};
+
+#[cfg(not(any(target_os = "macos", windows)))]
 mod unsupported {
     use crate::{CaptureConfig, CaptureError, DisplayInfo};
 
@@ -375,7 +380,7 @@ mod unsupported {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 pub use unsupported::{CapturedFrame, ScreenCapture, list_displays, preflight_permission, request_permission};
 
 #[cfg(all(test, target_os = "macos"))]

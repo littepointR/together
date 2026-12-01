@@ -1,6 +1,6 @@
 [package]
 name = "together-codec"
-description = "低延迟 H.264 硬件编解码封装（macOS VideoToolbox）"
+description = "低延迟 H.264 硬件编解码封装（macOS VideoToolbox / Windows Media Foundation）"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,18 @@ repository.workspace = true
 together-media.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi_Common",
+] }
 
 [build-dependencies]
 cc = "1"

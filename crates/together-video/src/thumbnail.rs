@@ -122,7 +122,7 @@ pub fn capture_live_jpeg_thumbnail(
     if !together_capture::preflight_permission() {
         return Ok(None);
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     {
         use std::sync::{Arc, Condvar, Mutex};
         use std::time::{Duration, Instant};
@@ -199,7 +199,7 @@ pub fn capture_live_jpeg_thumbnail(
         };
         Ok(Some(encode_rgb24_jpeg(&rgb, tw, th)?))
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
         let _ = (display_id, max_width, max_height);
         Ok(None)

@@ -9,6 +9,9 @@ pub mod h264;
 #[cfg(target_os = "macos")]
 mod macos;
 
+#[cfg(windows)]
+mod windows;
+
 /// H.264 编码器配置。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EncoderConfig {
@@ -81,7 +84,7 @@ pub enum CodecError {
     Bitstream(String),
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 /// 解码输出的视频帧。
 #[derive(Debug, Clone)]
 pub struct DecodedFrame {
@@ -96,7 +99,10 @@ pub struct DecodedFrame {
 #[cfg(target_os = "macos")]
 pub use macos::{decoder::H264Decoder, encoder::H264Encoder};
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+pub use windows::{decoder::H264Decoder, encoder::H264Encoder};
+
+#[cfg(not(any(target_os = "macos", windows)))]
 mod unsupported {
     use super::{CodecError, EncoderConfig};
     use together_media::EncodedFrame;
@@ -158,7 +164,7 @@ mod unsupported {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 pub use unsupported::{DecodedFrame, H264Decoder, H264Encoder};
 
 #[cfg(test)]
