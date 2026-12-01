@@ -12,6 +12,7 @@ pub mod dnd;
 pub mod input;
 pub mod machine;
 pub mod projection;
+pub mod video;
 pub mod wallpaper;
 pub(crate) mod wire;
 
@@ -41,11 +42,16 @@ pub struct StreamRule {
     pub opens: OpenWhen,
 }
 
-pub const RULES: [StreamRule; 8] = [
+pub const RULES: [StreamRule; 9] = [
     StreamRule {
         kind: StreamKind::LayoutProfilesV3,
         obeys_pause: false,
         opens: OpenWhen::PerSend,
+    },
+    StreamRule {
+        kind: StreamKind::Video,
+        obeys_pause: true,
+        opens: OpenWhen::FirstUse,
     },
     StreamRule {
         kind: StreamKind::Projection,

@@ -916,6 +916,15 @@ impl AgentApi for RemoteApi {
     fn show_window(&self) -> ApiResult<()> {
         self.call(Request::ShowWindow)
     }
+    fn screen_views(&self) -> ApiResult<Vec<ScreenViewSession>> {
+        self.call(Request::ScreenViews)
+    }
+    fn open_screen_view(&self, params: OpenScreenViewParams) -> ApiResult<ScreenViewSession> {
+        self.call(Request::OpenScreenView(params))
+    }
+    fn close_screen_view(&self, session_id: u32) -> ApiResult<()> {
+        self.call(Request::CloseScreenView { session_id })
+    }
     fn subscribe(&self, sink: EventSink) -> SubscriptionId {
         let id = self.inner.next_sink.fetch_add(1, Ordering::Relaxed);
         lock(&self.inner.sinks).push((id, sink));

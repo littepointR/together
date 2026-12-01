@@ -199,9 +199,9 @@ pub const STREAMS: &[Stream] = &[
         "V0",
         1,
         &["together.video/1"],
+        true,
         false,
-        false,
-        true
+        false
     ),
 ];
 pub fn stream(kind: u16) -> Option<&'static Stream> {

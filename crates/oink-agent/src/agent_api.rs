@@ -1946,6 +1946,18 @@ impl AgentApi for Node {
         Ok(())
     }
 
+    fn screen_views(&self) -> ApiResult<Vec<ScreenViewSession>> {
+        Ok(crate::video::views(self))
+    }
+
+    fn open_screen_view(&self, params: OpenScreenViewParams) -> ApiResult<ScreenViewSession> {
+        crate::video::open_view(self, params)
+    }
+
+    fn close_screen_view(&self, session_id: u32) -> ApiResult<()> {
+        crate::video::close_view(self, session_id)
+    }
+
     fn subscribe(&self, sink: EventSink) -> SubscriptionId {
         Node::subscribe(self, sink)
     }

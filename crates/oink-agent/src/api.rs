@@ -23,6 +23,7 @@ pub use oink_update::{
 };
 
 pub use oink_autostart::{LaunchAtLoginState, LaunchAtLoginStatus};
+pub use crate::video::{OpenScreenViewParams, ScreenViewPhase, ScreenViewSession};
 
 use std::fmt;
 use std::sync::Arc;
@@ -1818,6 +1819,8 @@ pub enum ApiEvent {
     Wallpapers,
     /// Local input measurements, from the same ordinary statistics clock.
     InputStats(oink_input::timing::Sample),
+    /// Active remote screen viewing sessions changed.
+    ScreenViewsChanged(Vec<ScreenViewSession>),
 }
 
 /// 紧急暂停事件。
@@ -2161,6 +2164,24 @@ pub trait AgentApi: Send + Sync {
     /// 「重置回初始状态」：只在组状态读不出来（[`AlertKind::GroupStateUnreadable`]）时可用。旧文件改名保留，
     /// 写入一个新的单机组（新的组编号和组密钥、默认设置），然后启动共享。要重新配对。
     fn reset_group_state(&self) -> ApiResult<()>;
+
+    // Cross-device screen viewing (`together.video/1`).
+    fn screen_views(&self) -> ApiResult<Vec<ScreenViewSession>> {
+        Err(ApiError::Unsupported {
+            message: "screen views unavailable".into(),
+        })
+    }
+    fn open_screen_view(&self, _params: OpenScreenViewParams) -> ApiResult<ScreenViewSession> {
+        Err(ApiError::Unsupported {
+            message: "screen views unavailable".into(),
+        })
+    }
+    fn close_screen_view(&self, _session_id: u32) -> ApiResult<()> {
+        Err(ApiError::Unsupported {
+            message: "screen views unavailable".into(),
+        })
+    }
+
     // 事件
     fn subscribe(&self, sink: EventSink) -> SubscriptionId;
     fn unsubscribe(&self, id: SubscriptionId);
@@ -2489,6 +2510,11 @@ pub enum Request {
     SetFileProviderPlaceholderPool {
         enabled: bool,
     },
+    ScreenViews,
+    OpenScreenView(OpenScreenViewParams),
+    CloseScreenView {
+        session_id: u32,
+    },
 }
 
 /// 调用结果。序列化时只输出内容本身（无标签），`Unit` 为 `null`。
@@ -2546,6 +2572,8 @@ pub enum Reply {
     LaunchAtLoginStatus(LaunchAtLoginStatus),
     Wallpapers(Vec<ScreenWallpaper>),
     FileProviderPlaceholderPool(FileProviderPlaceholderStatus),
+    ScreenViews(Vec<ScreenViewSession>),
+    ScreenView(ScreenViewSession),
 }
 
 fn default_diagnostics_minutes() -> Option<u32> {
@@ -2778,6 +2806,9 @@ pub fn dispatch<A: AgentApi + ?Sized>(api: &A, req: Request) -> ApiResult<Reply>
         R::ShowWindow => unit(api.show_window()),
         R::ReopenOink => unit(api.reopen_oink()),
         R::ResetGroupState => unit(api.reset_group_state()),
+        R::ScreenViews => api.screen_views().map(Reply::ScreenViews),
+        R::OpenScreenView(params) => api.open_screen_view(params).map(Reply::ScreenView),
+        R::CloseScreenView { session_id } => unit(api.close_screen_view(session_id)),
     }
 }
 

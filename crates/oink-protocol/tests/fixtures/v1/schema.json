@@ -28437,10 +28437,10 @@
       ],
       "datagram": false,
       "kind": 16,
-      "low": true,
+      "low": false,
       "name": "V0",
       "priority": 1,
-      "reliable": false
+      "reliable": true
     }
   ],
   "tombstones": [

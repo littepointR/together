@@ -37,6 +37,7 @@ mod projection;
 pub mod remote;
 pub mod telemetry;
 mod usage_days;
+pub mod video;
 mod wallpaper;
 #[cfg(any(windows, test))]
 mod windows_permissions;
@@ -55,6 +56,9 @@ mod snapshot_tests;
 
 #[cfg(all(test, debug_assertions))]
 mod two_nodes_tests;
+
+#[cfg(all(test, debug_assertions))]
+mod video_nodes_tests;
 
 #[cfg(all(test, debug_assertions))]
 use snapshot_tests::common::watchdog as test_watchdog;

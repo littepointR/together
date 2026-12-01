@@ -215,6 +215,8 @@ pub(crate) struct Inner {
     platform_clock_held: AtomicBool,
     pub rt: tokio::runtime::Handle,
     pub(crate) projection: crate::projection::State,
+    /// 跨设备实时视频查看状态。
+    pub(crate) video: crate::video::State,
     /// 桌面壁纸缩略图。
     pub(crate) wallpaper: crate::wallpaper::State,
     tasks: Mutex<Vec<JoinHandle<()>>>,
@@ -466,6 +468,7 @@ impl Node {
                 platform_clock_held: AtomicBool::new(false),
                 rt: tokio::runtime::Handle::current(),
                 projection: crate::projection::State::default(),
+                video: crate::video::State::default(),
                 wallpaper: crate::wallpaper::State::new(opts.display_backend),
                 tasks: Mutex::new(Vec::new()),
                 log_listener: Mutex::new(None),
@@ -607,6 +610,7 @@ impl Node {
             let _ = tokio::task::spawn_blocking(move || input.stop()).await;
         }
         self.drain_input_trace();
+        self.inner.video.shutdown();
         if let Some(audio) = self.inner.audio.get() {
             audio.stop();
         }

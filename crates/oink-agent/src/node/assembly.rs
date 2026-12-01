@@ -89,6 +89,7 @@ impl Node {
                 links.register(crate::streams::projection::KINDS),
                 links.register(crate::streams::wallpaper::KINDS),
                 links.register(&[oink_protocol::frame::StreamKind::LayoutProfilesV3]),
+                links.register(crate::streams::video::KINDS),
             )
         });
         let diagnostics_port = links.register(crate::streams::diagnostics::KINDS);
@@ -273,7 +274,7 @@ impl Node {
         if let Some(cache_port) = cache_port {
             tasks.push(crate::cache::start(self.clone(), cache_port));
         }
-        if let Some((projection_port, wallpaper_port, profiles_port)) = companions {
+        if let Some((projection_port, wallpaper_port, profiles_port, video_port)) = companions {
             tasks.push(
                 crate::projection::start(self.clone(), projection_port, self.inner.native_surfaces)
                     .context("start projection owner")?,
@@ -282,6 +283,7 @@ impl Node {
                 crate::wallpaper::start_link_runtime(self.clone(), wallpaper_port).context("start wallpaper owner")?,
             );
             tasks.push(crate::layout_profiles::sync::start(self.clone(), profiles_port));
+            tasks.push(crate::video::start(self.clone(), video_port, self.inner.native_surfaces)?);
         }
         let (diagnostics, diagnostics_task) =
             crate::diagnostics::collection::start_link_runtime(self.clone(), diagnostics_port, recorder)?;
@@ -408,6 +410,7 @@ fn offer_profile(components: super::Components) -> oink_network::negotiation::Of
             "oink.power/1",
             // No visible windows on the logon desktop: no trail.
             "oink.input.trail/1",
+            "together.video/1",
         ]);
     }
     if !components.pairing {
@@ -458,6 +461,7 @@ fn application_profile() -> oink_network::negotiation::OfferProfile {
                 "oink.layout.preview/1",
                 "oink.diagnostics.collect/1",
                 "oink.diagnostics.layout/1",
+                "together.video/1",
             ])
             .map(str::to_owned),
     );
