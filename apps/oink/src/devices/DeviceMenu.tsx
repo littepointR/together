@@ -134,8 +134,12 @@ export interface SideContextMenuProps {
     onHideScreen: (id: string) => void;
     /** Open or focus the remote screen viewer window for an online peer. */
     onViewScreen?: (id: string) => void;
+    /** Toggle fullscreen mode for an active screen viewer window. */
+    onToggleScreenViewFullscreen?: (id: string) => void;
     /** Device ids currently open in a screen view window. */
     viewingDeviceIds?: ReadonlySet<string>;
+    /** Device ids currently open in a fullscreen screen view window. */
+    fullscreenViewingDeviceIds?: ReadonlySet<string>;
     /** Device menu: hide all of its screens, or show them all again when any is hidden. */
     onScreensHidden: (deviceId: string, hidden: boolean) => void;
     screenEditPending?: boolean;
@@ -162,7 +166,7 @@ export interface SideContextMenuProps {
     children: ReactNode;
     standalone?: boolean;
 }
-export function SideContextMenu({ devices, screens = [], onHideScreen, onViewScreen, viewingDeviceIds, onScreensHidden, screenEditPending = false, editableScreenDevices: _editableScreenDevices, requests, nearby, onShare, onMicrophone, onGrantPermission, onGameMode, onPause, onLeave, onEditAddress, onShowWindow, onAbout, onQuit, onAccept, onReject, onPair, onBlock, onOpenChange, children, standalone = false }: SideContextMenuProps) {
+export function SideContextMenu({ devices, screens = [], onHideScreen, onViewScreen, onToggleScreenViewFullscreen, viewingDeviceIds, fullscreenViewingDeviceIds, onScreensHidden, screenEditPending = false, editableScreenDevices: _editableScreenDevices, requests, nearby, onShare, onMicrophone, onGrantPermission, onGameMode, onPause, onLeave, onEditAddress, onShowWindow, onAbout, onQuit, onAccept, onReject, onPair, onBlock, onOpenChange, children, standalone = false }: SideContextMenuProps) {
     const [ctx, setCtx] = useState<Ctx | null>(null);
     const [open, setOpenState] = useState(false);
     const ctxRef = useRef<Ctx | null>(null);
@@ -219,6 +223,7 @@ export function SideContextMenu({ devices, screens = [], onHideScreen, onViewScr
             <MenuItem icon={locked ? UnlockIcon : 'lock'} disabled={unavailable('screen')} onSelect={() => onShare(d.id, 'screen', locked ? 'shared' : 'locked')}>{locked ? tr('解锁指针') : tr('锁定指针')}</MenuItem>
             <MenuItem icon={anyHidden ? 'eye' : EyeOffIcon} disabled={unavailable('screen') || screenEditPending} onSelect={() => onScreensHidden(d.id, !anyHidden)}>{anyHidden ? tr('显示全部屏幕') : tr('隐藏全部屏幕')}</MenuItem>
             {onViewScreen && !self && <MenuItem icon={ScreenViewIcon} onSelect={() => onViewScreen(d.id)}>{viewingDeviceIds?.has(d.id) ? tr('关闭屏幕查看') : tr('查看屏幕')}</MenuItem>}
+            {onToggleScreenViewFullscreen && !self && viewingDeviceIds?.has(d.id) && <MenuItem icon={ScreenViewIcon} onSelect={() => onToggleScreenViewFullscreen(d.id)}>{fullscreenViewingDeviceIds?.has(d.id) ? tr('退出全屏查看') : tr('全屏查看屏幕')}</MenuItem>}
             <MenuSub label={tr('输入设备')} icon={glyph('keyboard')}>
               <div className="devmenu__inputs" onKeyDownCapture={onKeyDownCapture} onKeyDown={e => {if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();}}>
               {ROWS.filter(r => r.kind === 'keyboard' || r.kind === 'mouse').sort((a) => a.kind === 'keyboard' ? -1 : 1).map(r => <div className="devmenu__row" data-stop="" key={r.kind}>

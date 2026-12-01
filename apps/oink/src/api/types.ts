@@ -664,6 +664,8 @@ export interface ScreenViewSession {
   phase: ScreenViewPhase;
   frames_decoded: number;
   error: string | null;
+  fullscreen?: boolean;
+  portal_active?: boolean;
 }
 
 export interface OpenScreenViewParams {

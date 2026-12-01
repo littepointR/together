@@ -119,6 +119,8 @@ export const api = {
   openScreenView: (params: T.OpenScreenViewParams) =>
     call<T.ScreenViewSession>("open_screen_view", params as unknown as Record<string, unknown>),
   closeScreenView: (session_id: number) => call<null>("close_screen_view", { session_id }),
+  setScreenViewFullscreen: (session_id: number, fullscreen: boolean) =>
+    call<T.ScreenViewSession>("set_screen_view_fullscreen", { session_id, fullscreen }),
 
 };
 

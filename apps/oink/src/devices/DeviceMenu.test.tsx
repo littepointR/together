@@ -181,14 +181,33 @@ it.each(['self', 'online'] as const)('disables unavailable resume for a paused %
 it('shows View screen / Close screen view when onViewScreen is provided for an online peer', async () => {
   setLanguage('en');
   const onViewScreen = vi.fn();
+  const onToggleScreenViewFullscreen = vi.fn();
   menu({ target: 'device:remote', onViewScreen });
   const item = await screen.findByRole('menuitem', { name: 'View screen' });
   fireEvent.click(item);
   expect(onViewScreen).toHaveBeenCalledExactlyOnceWith('remote');
 
   cleanup();
-  menu({ target: 'device:remote', onViewScreen, viewingDeviceIds: new Set(['remote']) });
+  menu({
+    target: 'device:remote',
+    onViewScreen,
+    onToggleScreenViewFullscreen,
+    viewingDeviceIds: new Set(['remote']),
+  });
+  const fsItem = await screen.findByRole('menuitem', { name: 'Full-screen view' });
+  fireEvent.click(fsItem);
+  expect(onToggleScreenViewFullscreen).toHaveBeenCalledExactlyOnceWith('remote');
   const closeItem = await screen.findByRole('menuitem', { name: 'Close screen view' });
   fireEvent.click(closeItem);
   expect(onViewScreen).toHaveBeenCalledTimes(2);
+
+  cleanup();
+  menu({
+    target: 'device:remote',
+    onViewScreen,
+    onToggleScreenViewFullscreen,
+    viewingDeviceIds: new Set(['remote']),
+    fullscreenViewingDeviceIds: new Set(['remote']),
+  });
+  await screen.findByRole('menuitem', { name: 'Exit full-screen view' });
 });

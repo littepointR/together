@@ -1060,5 +1060,7 @@ export const en = {
   "查看屏幕": "View screen",
   "正在查看屏幕": "Viewing screen",
   "关闭屏幕查看": "Close screen view",
+  "全屏查看屏幕": "Full-screen view",
+  "退出全屏查看": "Exit full-screen view",
   "无法查看屏幕：{0}": "Could not view screen: {0}",
 } as const satisfies Record<string, Message>;

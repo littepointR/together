@@ -612,6 +612,10 @@ export function App() {
         () => new Set(state.screenViews.filter(v => v.phase === 'connecting' || v.phase === 'streaming').map(v => v.peer)),
         [state.screenViews],
     );
+    const fullscreenViewingDeviceIds = useMemo(
+        () => new Set(state.screenViews.filter(v => (v.phase === 'connecting' || v.phase === 'streaming') && !!v.fullscreen).map(v => v.peer)),
+        [state.screenViews],
+    );
     const toggleScreenView = (id: string) => {
         const active = state.screenViews.find(v => v.peer === id && (v.phase === 'connecting' || v.phase === 'streaming'));
         if (active) {
@@ -624,12 +628,19 @@ export function App() {
             });
         }
     };
+    const toggleScreenViewFullscreen = (id: string) => {
+        const active = state.screenViews.find(v => v.peer === id && (v.phase === 'connecting' || v.phase === 'streaming'));
+        if (!active) return;
+        void api.setScreenViewFullscreen(active.session_id, !active.fullscreen).catch(e => {
+            toast.danger({ title: tr('无法查看屏幕：{0}', failureText(e)) });
+        });
+    };
     const hiddenScreens = new Map<string, number>();
     for (const s of menuScreens) if (s.hidden) hiddenScreens.set(s.device, (hiddenScreens.get(s.device) ?? 0) + 1);
     const menu: Omit<SideContextMenuProps, 'children'> = {
         devices, screens: menuScreens,
         screenEditPending: savingLayout, editableScreenDevices: editable,
-        onViewScreen: toggleScreenView, viewingDeviceIds,
+        onViewScreen: toggleScreenView, onToggleScreenViewFullscreen: toggleScreenViewFullscreen, viewingDeviceIds, fullscreenViewingDeviceIds,
         onHideScreen: id => {
             const present = history.value;
             const key = menuScreens.find(s => s.id === id)?.key;
