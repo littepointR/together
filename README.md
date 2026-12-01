@@ -7,16 +7,6 @@ Together 基于 [Oink](https://github.com/oinkvm/oink)（P2P 跨平台软件 KVM
 > [!IMPORTANT]
 > Together 是基于 Oink 修改的独立衍生开源项目，**并非 Oink 官方产品**，与 Oink 原作者及团队没有官方隶属关系。
 
-## 当前状态（M0–M6 已完成）
-
-目前仓库已完成 **M0–M6** 核心里程碑的本地研发与联调验证：
-
-- **M0（Fork 与运行期隔离）**：完整保留局域网键鼠、触摸板、剪贴板、文件拖拽与音频共享能力，完成运行期身份隔离（Bundle ID `io.github.littepointr.together`、mDNS 服务名 `_together._udp`、ALPN `together-wire/1` 与 `together-low/1`、默认端口 `47490`、独立数据/日志目录及 Windows 服务与注册表标识），并切断上游自动更新、赞助拉取与默认遥测上报通道。
-- **M1–M2（环回验证与流媒体传输）**：新增 `together-codec`、`together-video` 与 `together-capture`，实现基于 OpenH264 / VideoToolbox 的低延迟视频编解码、帧同步与双端投射链路。
-- **M3–M4（Portal 输入与跨设备任务切换器）**：实现 Portal 远程光标映射与任务切换式跨设备窗口切换器。
-- **M5（Windows 适配与封装）**：补全 Windows 屏幕采集、虚拟显示器适配与打包交付流程。
-- **M6（虚拟显示器与窗口级采集）**：新增 `together-virtual-display` 无头虚拟显示器与 macOS/Windows 窗口级采集及切换能力，并在应用内完成全套 `Together` 品牌图标、文案与系统权限引导修复。
-
 ## 文档导航
 
 - [英文说明 (README.en.md)](README.en.md)

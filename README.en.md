@@ -7,16 +7,6 @@ Together is an open-source derivative of [Oink](https://github.com/oinkvm/oink) 
 > [!IMPORTANT]
 > Together is an independent derivative project modified from Oink. It is **not** an official Oink product and is not affiliated with or endorsed by the original Oink author.
 
-## Current Status (M0–M6 Completed)
-
-The repository has completed local implementation and integration across milestones **M0–M6**:
-
-- **M0 (Fork & Runtime Isolation)**: Feature parity with Oink v0.3.7 for LAN keyboard/mouse/trackpad sharing, clipboard sync, drag-and-drop files, and audio routing, with isolated runtime identity (bundle ID `io.github.littepointr.together`, mDNS service `_together._udp`, ALPN `together-wire/1` and `together-low/1`, default port `47490`, separate data/cache/log directories, and Windows service/registry identifiers). Upstream auto-update checks, sponsor manifest fetching, and default telemetry reporting are disabled.
-- **M1–M2 (Loopback & Streaming)**: Added `together-codec`, `together-video`, and `together-capture` for OpenH264/VideoToolbox encoding, decoding, frame sync, and low-latency screen streaming.
-- **M3–M4 (Portal Input & Task Switcher)**: Added Portal remote cursor mapping and a cross-device task-switcher workflow.
-- **M5 (Windows Support & Packaging)**: Added Windows capture, virtual display integration, and packaging pipeline support.
-- **M6 (Virtual Display & Window Capture)**: Added `together-virtual-display` headless virtual displays, macOS/Windows window-level capture & switching, full `Together` brand assets/copy, and macOS permission prompt handling fixes.
-
 ## Documentation
 
 - [中文主页 (README.md)](README.md)
