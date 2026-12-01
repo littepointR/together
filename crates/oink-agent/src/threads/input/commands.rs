@@ -10,7 +10,7 @@ use std::sync::{
 };
 
 const ACTION_CAPACITY: usize = 1024;
-const LOCAL_STATE_CAPACITY: usize = 24;
+const LOCAL_STATE_CAPACITY: usize = 26;
 const STATE_CAPACITY: usize = LOCAL_STATE_CAPACITY + 2 * oink_protocol::v1::limits::MEMBERS;
 
 type StateKey = (u8, Option<oink_foundation::DeviceId>);
@@ -33,6 +33,7 @@ fn state_key(command: &InputCommand) -> Option<StateKey> {
         LocalFeel(_) => 6,
         LocalDisplays(_) | LocalDisplayFailure => 7,
         EdgeResistance(_) => 9,
+        ProjectedPortals(_) => 25,
         PointerSample { .. } => 10,
         VolumeExit(..) => 11,
         Hotkeys(_) => 12,
@@ -91,6 +92,7 @@ impl Clone for StateCommand {
             LocalDisplays(v) => LocalDisplays(v.clone()),
             LocalDisplayFailure => LocalDisplayFailure,
             EdgeResistance(v) => EdgeResistance(v.clone()),
+            ProjectedPortals(v) => ProjectedPortals(v.clone()),
             PointerSample {
                 scope,
                 application,

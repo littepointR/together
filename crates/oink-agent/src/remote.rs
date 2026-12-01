@@ -925,6 +925,9 @@ impl AgentApi for RemoteApi {
     fn close_screen_view(&self, session_id: u32) -> ApiResult<()> {
         self.call(Request::CloseScreenView { session_id })
     }
+    fn set_screen_view_fullscreen(&self, session_id: u32, fullscreen: bool) -> ApiResult<ScreenViewSession> {
+        self.call(Request::SetScreenViewFullscreen { session_id, fullscreen })
+    }
     fn subscribe(&self, sink: EventSink) -> SubscriptionId {
         let id = self.inner.next_sink.fetch_add(1, Ordering::Relaxed);
         lock(&self.inner.sinks).push((id, sink));

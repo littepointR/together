@@ -15,7 +15,7 @@ use oink_network::link::ModulePort;
 use oink_protocol::v1::dto::{VideoCodecKind, VideoStopReason};
 use serde::{Deserialize, Serialize};
 use together_video::{
-    CaptureSource, ReceiverConfig, RenderSink, SenderConfig, VideoError, VideoReceiver, VideoSender,
+    CaptureSource, ReceiverConfig, RenderSink, SenderConfig, VideoError, VideoReceiver, VideoSender, WindowGeometry,
     wire::{
         VideoChunkSpec, VideoCloseSpec, VideoFeedbackSpec, VideoOpenSpec, VideoReadySpec, VideoResizeSpec,
         VideoWireMessage,
@@ -51,6 +51,10 @@ pub struct ScreenViewSession {
     pub phase: ScreenViewPhase,
     pub frames_decoded: u64,
     pub error: Option<String>,
+    #[serde(default)]
+    pub fullscreen: bool,
+    #[serde(default)]
+    pub portal_active: bool,
 }
 
 fn default_max_width() -> u16 {
@@ -98,6 +102,14 @@ enum VideoCommand {
     Focus {
         session_id: u32,
     },
+    SetFullscreen {
+        session_id: u32,
+        fullscreen: bool,
+    },
+    WindowGeometryChanged {
+        session_id: u32,
+        geometry: WindowGeometry,
+    },
 }
 
 struct ViewerRecord {
@@ -111,10 +123,12 @@ struct ViewerRecord {
     phase: ScreenViewPhase,
     frames_decoded: Arc<AtomicU64>,
     error: Option<String>,
+    fullscreen: bool,
+    geometry: Option<WindowGeometry>,
 }
 
 impl ViewerRecord {
-    fn snapshot(&self) -> ScreenViewSession {
+    fn snapshot(&self, active_portal: Option<u32>) -> ScreenViewSession {
         ScreenViewSession {
             session_id: self.session_id,
             peer: self.peer.into(),
@@ -126,6 +140,8 @@ impl ViewerRecord {
             phase: self.phase,
             frames_decoded: self.frames_decoded.load(Ordering::Acquire),
             error: self.error.clone(),
+            fullscreen: self.fullscreen || self.geometry.is_some_and(|g| g.fullscreen),
+            portal_active: active_portal == Some(self.session_id),
         }
     }
 }
@@ -174,15 +190,61 @@ impl State {
     }
 }
 
+fn active_portal_id(node: &Node) -> Option<u32> {
+    node.inner
+        .input
+        .get()
+        .and_then(|input| input.status().active_projected_portal)
+}
+
 /// 查询当前活跃或失败的屏幕查看会话列表。
 pub(crate) fn views(node: &Node) -> Vec<ScreenViewSession> {
+    let active = active_portal_id(node);
     let t = lock(&node.inner.video.table);
-    t.viewers.iter().map(ViewerRecord::snapshot).collect()
+    t.viewers.iter().map(|v| v.snapshot(active)).collect()
 }
 
 fn emit_views(node: &Node) {
     let snapshot = views(node);
     node.emit(ApiEvent::ScreenViewsChanged(snapshot));
+}
+
+fn sync_projected_portals(node: &Node) {
+    let portals = {
+        let t = lock(&node.inner.video.table);
+        t.viewers
+            .iter()
+            .filter(|v| v.phase == ScreenViewPhase::Streaming)
+            .filter_map(|v| {
+                let g = v.geometry?;
+                if !g.width.is_finite() || !g.height.is_finite() || g.width <= 0.0 || g.height <= 0.0 {
+                    return None;
+                }
+                let container = oink_foundation::Rect::new(g.x, g.y, g.width, g.height);
+                let local_viewport = if v.width > 0 && v.height > 0 {
+                    oink_display::portal::aspect_fit_rect(
+                        container,
+                        f64::from(v.width),
+                        f64::from(v.height),
+                    )
+                } else {
+                    container
+                };
+                Some(oink_routing::ProjectedPortal {
+                    session_id: v.session_id,
+                    target_device: v.peer,
+                    target_display: None,
+                    target_display_id: v.display_id,
+                    local_viewport,
+                    active: g.active,
+                    fullscreen: v.fullscreen || g.fullscreen,
+                })
+            })
+            .collect::<Vec<_>>()
+    };
+    if let Some(input) = node.inner.input.get() {
+        input.set_projected_portals(portals);
+    }
 }
 
 /// 打开指定在线对端设备的屏幕查看窗口（若该设备与显示器已有活动会话，则直接前置该窗口）。
@@ -236,7 +298,7 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
                 && matches!(v.phase, ScreenViewPhase::Connecting | ScreenViewPhase::Streaming)
         }) {
             let sid = existing.session_id;
-            let snap = existing.snapshot();
+            let snap = existing.snapshot(active_portal_id(node));
             t.commands.push_back(VideoCommand::Focus { session_id: sid });
             drop(t);
             node.inner.video.wake.notify_one();
@@ -257,8 +319,10 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
             phase: ScreenViewPhase::Connecting,
             frames_decoded: Arc::new(AtomicU64::new(0)),
             error: None,
+            fullscreen: false,
+            geometry: None,
         };
-        let snap = record.snapshot();
+        let snap = record.snapshot(active_portal_id(node));
         t.viewers.push(record);
         t.commands.push_back(VideoCommand::Open {
             session_id,
@@ -289,7 +353,61 @@ pub(crate) fn close_view(node: &Node, session_id: u32) -> ApiResult<()> {
     t.viewers.remove(pos);
     t.commands.push_back(VideoCommand::Close { session_id });
     drop(t);
+    sync_projected_portals(node);
     node.inner.video.wake.notify_one();
+    emit_views(node);
+    Ok(())
+}
+
+/// 切换指定屏幕查看会话的全屏状态。
+pub(crate) fn set_view_fullscreen(node: &Node, session_id: u32, fullscreen: bool) -> ApiResult<ScreenViewSession> {
+    let active = active_portal_id(node);
+    let snap = {
+        let mut t = lock(&node.inner.video.table);
+        let rec = t
+            .viewers
+            .iter_mut()
+            .find(|v| v.session_id == session_id)
+            .ok_or_else(|| ApiError::NotFound {
+                message: format!("未找到屏幕查看会话 {session_id}"),
+            })?;
+        rec.fullscreen = fullscreen;
+        if let Some(geom) = rec.geometry.as_mut() {
+            geom.fullscreen = fullscreen;
+        }
+        let snap = rec.snapshot(active);
+        t.commands.push_back(VideoCommand::SetFullscreen {
+            session_id,
+            fullscreen,
+        });
+        snap
+    };
+    sync_projected_portals(node);
+    node.inner.video.wake.notify_one();
+    emit_views(node);
+    Ok(snap)
+}
+
+/// 测试辅助：为 headless 查看会话注入窗口几何坐标并立即同步投射传送门。
+#[cfg(test)]
+pub(crate) fn set_portal_geometry_for_test(
+    node: &Node,
+    session_id: u32,
+    geometry: Option<WindowGeometry>,
+) -> ApiResult<()> {
+    {
+        let mut t = lock(&node.inner.video.table);
+        let rec = t
+            .viewers
+            .iter_mut()
+            .find(|v| v.session_id == session_id)
+            .ok_or_else(|| ApiError::NotFound {
+                message: format!("未找到屏幕查看会话 {session_id}"),
+            })?;
+        rec.geometry = geometry;
+        rec.fullscreen = geometry.is_some_and(|g| g.fullscreen);
+    }
+    sync_projected_portals(node);
     emit_views(node);
     Ok(())
 }
@@ -518,6 +636,7 @@ fn stop_all_sessions(
         let mut t = lock(&node.inner.video.table);
         t.viewers.clear();
         drop(t);
+        sync_projected_portals(node);
         emit_views(node);
     }
 }
@@ -530,6 +649,7 @@ fn update_viewers_on_peer_lost(node: &Node, peer: DeviceId) {
         t.viewers.len() != before
     };
     if changed {
+        sync_projected_portals(node);
         emit_views(node);
     }
 }
@@ -606,6 +726,7 @@ fn handle_local_command(
                 t.viewers.len() != before
             };
             if changed {
+                sync_projected_portals(node);
                 emit_views(node);
             }
             if let Ok(msg) = (VideoCloseSpec {
@@ -622,6 +743,29 @@ fn handle_local_command(
                 && let Some(rx) = &session.receiver
             {
                 rx.focus();
+            }
+        }
+        VideoCommand::SetFullscreen { session_id, fullscreen } => {
+            if let Some(session) = incoming.values().find(|s| s.session_id == session_id)
+                && let Some(rx) = &session.receiver
+            {
+                rx.set_fullscreen(fullscreen);
+            }
+        }
+        VideoCommand::WindowGeometryChanged { session_id, geometry } => {
+            let changed = {
+                let mut t = lock(&node.inner.video.table);
+                if let Some(rec) = t.viewers.iter_mut().find(|v| v.session_id == session_id) {
+                    rec.geometry = Some(geometry);
+                    rec.fullscreen = geometry.fullscreen;
+                    true
+                } else {
+                    false
+                }
+            };
+            if changed {
+                sync_projected_portals(node);
+                emit_views(node);
             }
         }
     }
@@ -734,8 +878,9 @@ fn handle_inbound_message(
             };
             let (win_w, win_h) = clamp_window_pt(ready.width, ready.height);
             let close_node = node.clone();
+            let geom_node = node.clone();
             let sid = ready.session_id;
-            let receiver_res = VideoReceiver::new(
+            let receiver_res = VideoReceiver::new_with_callbacks(
                 ReceiverConfig {
                     session_id: sid,
                     title: format!("{} — Together", session.peer_name),
@@ -754,9 +899,19 @@ fn handle_inbound_message(
                     drop(t);
                     close_node.inner.video.wake.notify_one();
                 },
+                move |geometry| {
+                    let mut t = lock(&geom_node.inner.video.table);
+                    t.commands.push_back(VideoCommand::WindowGeometryChanged {
+                        session_id: sid,
+                        geometry,
+                    });
+                    drop(t);
+                    geom_node.inner.video.wake.notify_one();
+                },
             );
             match receiver_res {
                 Ok(rx) => {
+                    let initial_geom = rx.window_geometry();
                     session.width = ready.width;
                     session.height = ready.height;
                     session.receiver = Some(rx);
@@ -769,8 +924,13 @@ fn handle_inbound_message(
                             rec.fps = ready.fps;
                             rec.phase = ScreenViewPhase::Streaming;
                             rec.error = None;
+                            if let Some(g) = initial_geom {
+                                rec.geometry = Some(g);
+                                rec.fullscreen = g.fullscreen;
+                            }
                         }
                     }
+                    sync_projected_portals(node);
                     emit_views(node);
                 }
                 Err(err) => {
@@ -798,6 +958,7 @@ fn handle_inbound_message(
                     let mut t = lock(&node.inner.video.table);
                     t.viewers.retain(|v| v.session_id != close.session_id);
                     drop(t);
+                    sync_projected_portals(node);
                     emit_views(node);
                 } else {
                     mark_viewer_failed(node, close.session_id, format!("对端停止投屏（{:?}）", close.reason));
@@ -877,6 +1038,7 @@ fn mark_viewer_failed(node: &Node, session_id: u32, error: String) {
         rec.error = Some(error);
     }
     drop(t);
+    sync_projected_portals(node);
     emit_views(node);
 }
 

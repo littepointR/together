@@ -535,6 +535,7 @@ impl Driver {
             && status.emergency_sequence == self.emergency_sequence
             && status.injection_detached == self.inject.detached()
             && status.locked_device == router.locked_device()
+            && status.active_projected_portal == router.active_projected_portal()
             && status.screen_local_input == router.screen_local_input()
             && status.source_modes_revision == self.source_modes_revision
             && status.mouse_mode == router.config().settings.mouse_mode
@@ -597,6 +598,7 @@ impl Driver {
             emergency_sequence: self.emergency_sequence,
             local_emergency_sequence: self.local_emergency_sequence,
             locked_device: self.adapter.router().locked_device(),
+            active_projected_portal: self.adapter.router().active_projected_portal(),
             backlog_sequence: self.backlog_sequence,
             injection_detached: self.inject.detached(),
             helper_priority: self.inject.backend().helper_priority(),
@@ -1057,6 +1059,7 @@ impl Driver {
                 }
             }
             InputCommand::EdgeResistance(regions) => self.adapter.router_mut().set_edge_resistance_regions(regions),
+            InputCommand::ProjectedPortals(portals) => self.adapter.router_mut().set_projected_portals(portals),
             InputCommand::PointerSample {
                 scope,
                 application,

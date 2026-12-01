@@ -1958,6 +1958,10 @@ impl AgentApi for Node {
         crate::video::close_view(self, session_id)
     }
 
+    fn set_screen_view_fullscreen(&self, session_id: u32, fullscreen: bool) -> ApiResult<ScreenViewSession> {
+        crate::video::set_view_fullscreen(self, session_id, fullscreen)
+    }
+
     fn subscribe(&self, sink: EventSink) -> SubscriptionId {
         Node::subscribe(self, sink)
     }

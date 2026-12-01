@@ -116,6 +116,7 @@ pub enum InputCommand {
         transform: Option<oink_foundation::input_transform::InputTransform>,
     },
     EdgeResistance(Vec<oink_foundation::input::EdgeResistanceRegion>),
+    ProjectedPortals(Vec<oink_routing::ProjectedPortal>),
     PointerSample {
         /// Focus scope read before sampling; never relabel queued evidence at consumption.
         scope: Option<(u64, DeviceId)>,
@@ -330,6 +331,7 @@ pub struct InputStatus {
     pub backlog_sequence: u64,
     pub injection_detached: bool,
     pub locked_device: Option<DeviceId>,
+    pub active_projected_portal: Option<u32>,
     /// Cached effective priority from the last protected Windows helper reply.
     pub helper_priority: Option<i32>,
     pub peers: Vec<PeerInput>,
@@ -473,6 +475,9 @@ impl InputThread {
         }
         self.shared.commands.push(command);
         self.wake()();
+    }
+    pub fn set_projected_portals(&self, portals: Vec<oink_routing::ProjectedPortal>) {
+        self.send(InputCommand::ProjectedPortals(portals));
     }
     pub(crate) fn source_start(&self) -> oink_clipboard::dnd::SourceStart {
         self.source_start.clone()

@@ -2181,6 +2181,11 @@ pub trait AgentApi: Send + Sync {
             message: "screen views unavailable".into(),
         })
     }
+    fn set_screen_view_fullscreen(&self, _session_id: u32, _fullscreen: bool) -> ApiResult<ScreenViewSession> {
+        Err(ApiError::Unsupported {
+            message: "screen views unavailable".into(),
+        })
+    }
 
     // 事件
     fn subscribe(&self, sink: EventSink) -> SubscriptionId;
@@ -2515,6 +2520,10 @@ pub enum Request {
     CloseScreenView {
         session_id: u32,
     },
+    SetScreenViewFullscreen {
+        session_id: u32,
+        fullscreen: bool,
+    },
 }
 
 /// 调用结果。序列化时只输出内容本身（无标签），`Unit` 为 `null`。
@@ -2809,6 +2818,9 @@ pub fn dispatch<A: AgentApi + ?Sized>(api: &A, req: Request) -> ApiResult<Reply>
         R::ScreenViews => api.screen_views().map(Reply::ScreenViews),
         R::OpenScreenView(params) => api.open_screen_view(params).map(Reply::ScreenView),
         R::CloseScreenView { session_id } => unit(api.close_screen_view(session_id)),
+        R::SetScreenViewFullscreen { session_id, fullscreen } => {
+            api.set_screen_view_fullscreen(session_id, fullscreen).map(Reply::ScreenView)
+        }
     }
 }
 
