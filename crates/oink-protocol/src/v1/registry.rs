@@ -196,15 +196,7 @@ pub const STREAMS: &[Stream] = &[
         false,
         true
     ),
-    stream!(
-        16,
-        "V0",
-        1,
-        &["together.video/1"],
-        true,
-        false,
-        false
-    ),
+    stream!(16, "V0", 1, &["together.video/1"], true, false, false),
 ];
 pub fn stream(kind: u16) -> Option<&'static Stream> {
     STREAMS.iter().find(|s| s.kind == kind)

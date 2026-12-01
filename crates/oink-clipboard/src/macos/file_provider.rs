@@ -2729,7 +2729,10 @@ mod tests {
         }
         finish_launch_preparation(true);
         let clipboard = super::super::MacClipboard {
-            name: Some(format!("io.github.littepointr.together.test.source-failure.{}", std::process::id())),
+            name: Some(format!(
+                "io.github.littepointr.together.test.source-failure.{}",
+                std::process::id()
+            )),
             watcher: Mutex::new(None),
             registration: Arc::new(Mutex::new(None)),
             local: Arc::new(Mutex::new(None)),

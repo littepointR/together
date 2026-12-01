@@ -166,9 +166,7 @@ fn two_nodes_stream_synthetic_h264_over_quic_and_close_cleanly() {
                 let views = a.node.screen_views().unwrap();
                 last_views = views.clone();
                 if let Some(v) = views.into_iter().find(|v| {
-                    v.session_id == opened.session_id
-                        && v.phase == ScreenViewPhase::Streaming
-                        && v.frames_decoded >= 10
+                    v.session_id == opened.session_id && v.phase == ScreenViewPhase::Streaming && v.frames_decoded >= 10
                 }) {
                     streaming_snapshot = Some(v);
                     break;
@@ -214,10 +212,7 @@ fn two_nodes_stream_synthetic_h264_over_quic_and_close_cleanly() {
                 .await
                 .expect("close screen view");
             assert!(a.node.screen_views().unwrap().is_empty());
-            assert!(
-                !events.lock().unwrap().is_empty(),
-                "expected ScreenViewsChanged events"
-            );
+            assert!(!events.lock().unwrap().is_empty(), "expected ScreenViewsChanged events");
 
             a.node.unsubscribe(sub);
             a.node.shutdown().await;
@@ -255,16 +250,9 @@ fn projected_portal_routes_input_and_clipboard_over_quic_and_escapes_cleanly() {
             .expect("open screen view");
 
             wait_for("streaming video session", 5.0, || {
-                viewer
-                    .node
-                    .screen_views()
-                    .unwrap_or_default()
-                    .iter()
-                    .any(|v| {
-                        v.session_id == opened.session_id
-                            && v.phase == ScreenViewPhase::Streaming
-                            && v.frames_decoded >= 5
-                    })
+                viewer.node.screen_views().unwrap_or_default().iter().any(|v| {
+                    v.session_id == opened.session_id && v.phase == ScreenViewPhase::Streaming && v.frames_decoded >= 5
+                })
             })
             .await;
 
@@ -371,8 +359,10 @@ fn projected_portal_routes_input_and_clipboard_over_quic_and_escapes_cleanly() {
             .await;
 
             // Clipboard sync (B0) remains operational while portal controls host.
-            host.clipboard
-                .copy(vec![ClipData::Text("portal-clipboard-sync".into())], Sensitivity::Normal);
+            host.clipboard.copy(
+                vec![ClipData::Text("portal-clipboard-sync".into())],
+                Sensitivity::Normal,
+            );
             wait_for("clipboard B0 sync during projected portal", 3.0, || {
                 viewer.clipboard.items() == vec![ClipData::Text("portal-clipboard-sync".into())]
             })
@@ -537,19 +527,23 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
             assert_eq!(feed_key(&viewer.input, tab, true, 120), Disposition::Swallow);
             assert_eq!(feed_key(&viewer.input, tab, false, 130), Disposition::Swallow);
 
-            wait_for("task switcher open with physical peer and live JPEG thumbnail", 3.0, || {
-                viewer.node.task_switcher_state().is_ok_and(|s| {
-                    s.open
-                        && s.items.get(s.selected).is_some_and(|item| {
-                            item.device == host_key
-                                && item.mode == TaskSwitcherMode::Physical
-                                && item
-                                    .thumbnail
-                                    .as_deref()
-                                    .is_some_and(|t| t.starts_with("data:image/jpeg;base64,"))
-                        })
-                })
-            })
+            wait_for(
+                "task switcher open with physical peer and live JPEG thumbnail",
+                3.0,
+                || {
+                    viewer.node.task_switcher_state().is_ok_and(|s| {
+                        s.open
+                            && s.items.get(s.selected).is_some_and(|item| {
+                                item.device == host_key
+                                    && item.mode == TaskSwitcherMode::Physical
+                                    && item
+                                        .thumbnail
+                                        .as_deref()
+                                        .is_some_and(|t| t.starts_with("data:image/jpeg;base64,"))
+                            })
+                    })
+                },
+            )
             .await;
 
             host.input.take_injected();
@@ -603,7 +597,10 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
                     .iter()
                     .filter(|ev| matches!(ev, InjectEvent::Key { code, pressed: false } if *code == modifier))
                     .count();
-                assert_eq!(downs, ups, "stuck modifier {modifier:?} on host: {host_after_release:?}");
+                assert_eq!(
+                    downs, ups,
+                    "stuck modifier {modifier:?} on host: {host_after_release:?}"
+                );
             }
 
             // Phase C: Open ScreenView so host enters Projected mode in the switcher.
@@ -622,12 +619,9 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
             .expect("open screen view");
 
             wait_for("streaming video session for projected switcher", 5.0, || {
-                viewer
-                    .node
-                    .screen_views()
-                    .unwrap_or_default()
-                    .iter()
-                    .any(|v| v.session_id == opened.session_id && v.phase == ScreenViewPhase::Streaming && v.frames_decoded >= 3)
+                viewer.node.screen_views().unwrap_or_default().iter().any(|v| {
+                    v.session_id == opened.session_id && v.phase == ScreenViewPhase::Streaming && v.frames_decoded >= 3
+                })
             })
             .await;
 
@@ -687,22 +681,32 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
 
             feed_key(&viewer.input, alt, false, 400);
             feed_key(&viewer.input, ctrl, false, 410);
-            wait_for("committing projected item activates portal and focuses host", 3.0, || {
-                viewer.node.task_switcher_state().is_ok_and(|s| !s.open)
-                    && viewer
-                        .node
-                        .screen_views()
-                        .unwrap_or_default()
-                        .iter()
-                        .any(|v| v.session_id == opened.session_id && v.portal_active)
-                    && viewer.node.focus().is_some_and(|f| f.device == host_key)
-            })
+            wait_for(
+                "committing projected item activates portal and focuses host",
+                3.0,
+                || {
+                    viewer.node.task_switcher_state().is_ok_and(|s| !s.open)
+                        && viewer
+                            .node
+                            .screen_views()
+                            .unwrap_or_default()
+                            .iter()
+                            .any(|v| v.session_id == opened.session_id && v.portal_active)
+                        && viewer.node.focus().is_some_and(|f| f.device == host_key)
+                },
+            )
             .await;
 
             // Keypress inside projected portal forwards over I0.
             host.input.take_injected();
-            assert_eq!(feed_key(&viewer.input, KeyCode::keyboard(0x04), true, 420), Disposition::Swallow);
-            assert_eq!(feed_key(&viewer.input, KeyCode::keyboard(0x04), false, 430), Disposition::Swallow);
+            assert_eq!(
+                feed_key(&viewer.input, KeyCode::keyboard(0x04), true, 420),
+                Disposition::Swallow
+            );
+            assert_eq!(
+                feed_key(&viewer.input, KeyCode::keyboard(0x04), false, 430),
+                Disposition::Swallow
+            );
             wait_for("key arrives on host through activated portal", 3.0, || {
                 host.input
                     .take_injected()
@@ -720,8 +724,14 @@ fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_
                 viewer.node.task_switcher_state().is_ok_and(|s| s.open)
             })
             .await;
-            assert_eq!(feed_key(&viewer.input, KeyCode::ESCAPE, true, 480), Disposition::Swallow);
-            assert_eq!(feed_key(&viewer.input, KeyCode::ESCAPE, false, 490), Disposition::Swallow);
+            assert_eq!(
+                feed_key(&viewer.input, KeyCode::ESCAPE, true, 480),
+                Disposition::Swallow
+            );
+            assert_eq!(
+                feed_key(&viewer.input, KeyCode::ESCAPE, false, 490),
+                Disposition::Swallow
+            );
             feed_key(&viewer.input, alt, false, 500);
             feed_key(&viewer.input, ctrl, false, 510);
             wait_for("Escape cancels switcher and keeps projected portal active", 3.0, || {
@@ -849,15 +859,19 @@ fn remote_window_enumeration_single_window_stream_and_task_switcher_window_activ
                 .expect("commit window switcher item");
             assert!(!committed.open);
 
-            wait_for("host received VideoActivateWindow 101 and streams window frames", 8.0, || {
-                crate::video::last_activated_window_for_test(&host.node) == 101
-                    && viewer.node.screen_views().unwrap_or_default().iter().any(|v| {
-                        v.peer == host_key
-                            && v.window_id == Some(101)
-                            && v.phase == ScreenViewPhase::Streaming
-                            && v.frames_decoded >= 4
-                    })
-            })
+            wait_for(
+                "host received VideoActivateWindow 101 and streams window frames",
+                8.0,
+                || {
+                    crate::video::last_activated_window_for_test(&host.node) == 101
+                        && viewer.node.screen_views().unwrap_or_default().iter().any(|v| {
+                            v.peer == host_key
+                                && v.window_id == Some(101)
+                                && v.phase == ScreenViewPhase::Streaming
+                                && v.frames_decoded >= 4
+                        })
+                },
+            )
             .await;
 
             let sid = viewer

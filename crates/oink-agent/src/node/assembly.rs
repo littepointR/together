@@ -283,7 +283,11 @@ impl Node {
                 crate::wallpaper::start_link_runtime(self.clone(), wallpaper_port).context("start wallpaper owner")?,
             );
             tasks.push(crate::layout_profiles::sync::start(self.clone(), profiles_port));
-            tasks.push(crate::video::start(self.clone(), video_port, self.inner.native_surfaces)?);
+            tasks.push(crate::video::start(
+                self.clone(),
+                video_port,
+                self.inner.native_surfaces,
+            )?);
         }
         let (diagnostics, diagnostics_task) =
             crate::diagnostics::collection::start_link_runtime(self.clone(), diagnostics_port, recorder)?;

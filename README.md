@@ -7,19 +7,27 @@ Together 基于 [Oink](https://github.com/oinkvm/oink)（P2P 跨平台软件 KVM
 > [!IMPORTANT]
 > Together 是基于 Oink 修改的独立衍生开源项目，**并非 Oink 官方产品**，与 Oink 原作者及团队没有官方隶属关系。
 
-## 当前状态（M0）
+## 当前状态（M0–M6 已完成）
 
-目前仓库处于 **M0（Fork 与隔离基线）** 阶段：
+目前仓库已完成 **M0–M6** 核心里程碑的本地研发与联调验证：
 
-- 功能上等同于 Oink v0.3.7 的局域网键鼠、触摸板、剪贴板、文件拖拽与音频共享，已完成运行期身份隔离（Bundle ID、mDNS 服务名 `_together._udp`、ALPN `together-wire/1` 与 `together-low/1`、默认端口 `47490`、数据与日志目录、Windows 服务与注册表标识），可与本机或局域网中的原版 Oink 共存而不冲突。
-- 已切断上游在线自动更新、赞助拉取与默认遥测上报通道。
-- 视频屏幕投射与跨设备任务切换器将在 **M1–M6** 逐步实现，详见 [架构设计](docs/together/ARCHITECTURE.md) 与 [开发路线图](docs/together/ROADMAP.md)。
+- **M0（Fork 与运行期隔离）**：完整保留局域网键鼠、触摸板、剪贴板、文件拖拽与音频共享能力，完成运行期身份隔离（Bundle ID `io.github.littepointr.together`、mDNS 服务名 `_together._udp`、ALPN `together-wire/1` 与 `together-low/1`、默认端口 `47490`、独立数据/日志目录及 Windows 服务与注册表标识），并切断上游自动更新、赞助拉取与默认遥测上报通道。
+- **M1–M2（环回验证与流媒体传输）**：新增 `together-codec`、`together-video` 与 `together-capture`，实现基于 OpenH264 / VideoToolbox 的低延迟视频编解码、帧同步与双端投射链路。
+- **M3–M4（Portal 输入与跨设备任务切换器）**：实现 Portal 远程光标映射与任务切换式跨设备窗口切换器。
+- **M5（Windows 适配与封装）**：补全 Windows 屏幕采集、虚拟显示器适配与打包交付流程。
+- **M6（虚拟显示器与窗口级采集）**：新增 `together-virtual-display` 无头虚拟显示器与 macOS/Windows 窗口级采集及切换能力，并在应用内完成全套 `Together` 品牌图标、文案与系统权限引导修复。
 
 ## 文档导航
 
 - [英文说明 (README.en.md)](README.en.md)
 - [系统架构设计](docs/together/ARCHITECTURE.md)
 - [开发路线图](docs/together/ROADMAP.md)
+- [M1：环回编码验证](docs/together/M1-LOOPBACK.md)
+- [M2：低延迟屏幕流传输](docs/together/M2-STREAMING.md)
+- [M3：Portal 远程输入](docs/together/M3-PORTAL-INPUT.md)
+- [M4：跨设备任务切换器](docs/together/M4-TASK-SWITCHER.md)
+- [M5：Windows 端适配](docs/together/M5-WINDOWS.md)
+- [M6：虚拟显示器与窗口级采集](docs/together/M6-VIRTUAL-DISPLAY-AND-WINDOWS.md)
 - [许可证与移植规范](docs/together/LICENSING.md)
 - [品牌与标识隔离清单](docs/together/rebrand-inventory.md)
 - [上游版本与同步指南](UPSTREAM.md)

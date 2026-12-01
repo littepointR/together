@@ -22,10 +22,10 @@ pub use oink_update::{
     policy::{Command as UpdateCommand, UpdateStatus},
 };
 
-pub use oink_autostart::{LaunchAtLoginState, LaunchAtLoginStatus};
 pub use crate::switcher::{TaskSwitcherItem, TaskSwitcherMode, TaskSwitcherState};
 pub use crate::video::{OpenScreenViewParams, RemoteWindowEntry, ScreenViewPhase, ScreenViewSession};
 pub use crate::virtual_display::{CreateVirtualDisplayParams, VirtualDisplayStatus};
+pub use oink_autostart::{LaunchAtLoginState, LaunchAtLoginStatus};
 
 use std::fmt;
 use std::sync::Arc;
@@ -2915,9 +2915,9 @@ pub fn dispatch<A: AgentApi + ?Sized>(api: &A, req: Request) -> ApiResult<Reply>
         R::ScreenViews => api.screen_views().map(Reply::ScreenViews),
         R::OpenScreenView(params) => api.open_screen_view(params).map(Reply::ScreenView),
         R::CloseScreenView { session_id } => unit(api.close_screen_view(session_id)),
-        R::SetScreenViewFullscreen { session_id, fullscreen } => {
-            api.set_screen_view_fullscreen(session_id, fullscreen).map(Reply::ScreenView)
-        }
+        R::SetScreenViewFullscreen { session_id, fullscreen } => api
+            .set_screen_view_fullscreen(session_id, fullscreen)
+            .map(Reply::ScreenView),
         R::TaskSwitcherState => api.task_switcher_state().map(Reply::TaskSwitcher),
         R::TaskSwitcherStep { reverse } => api.task_switcher_step(reverse).map(Reply::TaskSwitcher),
         R::TaskSwitcherCommit { index } => api.task_switcher_commit(index).map(Reply::TaskSwitcher),

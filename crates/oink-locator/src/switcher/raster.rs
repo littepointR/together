@@ -194,14 +194,7 @@ fn draw_card(canvas: &mut Canvas, font: &dyn TextRaster, card: &SwitcherCard, st
         let bh = 18.0 * unit;
         let bx = thumb_x + thumb_w - bw - 6.0 * unit;
         let by = thumb_y + 6.0 * unit;
-        canvas.round_rect(
-            bx,
-            by,
-            bw,
-            bh,
-            bh * 0.5,
-            Color::rgb(14.0, 16.0, 22.0).alpha(0.84),
-        );
+        canvas.round_rect(bx, by, bw, bh, bh * 0.5, Color::rgb(14.0, 16.0, 22.0).alpha(0.84));
         let mut pen = Pen::new(canvas, font);
         pen.centered(
             bx + bw * 0.5,
@@ -215,12 +208,9 @@ fn draw_card(canvas: &mut Canvas, font: &dyn TextRaster, card: &SwitcherCard, st
 
     // 当前活跃焦点绿/主色指示点。
     if card.active {
-        canvas.disc(
-            thumb_x + 11.0 * unit,
-            thumb_y + 11.0 * unit,
-            4.5 * unit,
-            |_, _, _| accent,
-        );
+        canvas.disc(thumb_x + 11.0 * unit, thumb_y + 11.0 * unit, 4.5 * unit, |_, _, _| {
+            accent
+        });
     }
 
     let name_cap = 11.5 * unit;
@@ -232,14 +222,7 @@ fn draw_card(canvas: &mut Canvas, font: &dyn TextRaster, card: &SwitcherCard, st
     };
     let label_y = thumb_y + thumb_h + 12.0 * unit;
     let mut pen = Pen::new(canvas, font);
-    pen.centered(
-        x + card_w * 0.5,
-        label_y,
-        name_cap,
-        &label,
-        selected,
-        label_color,
-    );
+    pen.centered(x + card_w * 0.5, label_y, name_cap, &label, selected, label_color);
 }
 
 /// 将 [`SwitcherView`] 光栅化为单一居中的顶层透明帧；屏幕无效或无卡片时返回 `None`。

@@ -158,12 +158,7 @@ mod platform {
                             (target.id, target.pixel_width, target.pixel_height, None)
                         };
 
-                    let (width, height) = fit_even_dimensions(
-                        source_w,
-                        source_h,
-                        config.max_width,
-                        config.max_height,
-                    );
+                    let (width, height) = fit_even_dimensions(source_w, source_h, config.max_width, config.max_height);
                     let encoder = build_encoder(width, height, fps, bitrate.current_bps(), encoded_tx.clone())?;
                     let (frame_tx, frame_rx) = mpsc::sync_channel(2);
                     let capture = ScreenCapture::start(

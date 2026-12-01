@@ -285,9 +285,8 @@ pub(crate) fn request_remote_windows(node: &Node, peers: Vec<DeviceId>) {
 /// 通知对端激活指定窗口（`0x140c`）。
 pub(crate) fn activate_remote_window(node: &Node, peer: DeviceId, window_id: u32) -> ApiResult<()> {
     if peer == node.id() {
-        return together_video::activate_window(window_id).map_err(|e| ApiError::InvalidArgument {
-            message: e.to_string(),
-        });
+        return together_video::activate_window(window_id)
+            .map_err(|e| ApiError::InvalidArgument { message: e.to_string() });
     }
     let group = node.link_config()?;
     if !group.members().members.iter().any(|m| m.device == peer) {
@@ -386,11 +385,7 @@ fn sync_projected_portals(node: &Node) {
                 }
                 let container = oink_foundation::Rect::new(g.x, g.y, g.width, g.height);
                 let local_viewport = if v.width > 0 && v.height > 0 {
-                    oink_display::portal::aspect_fit_rect(
-                        container,
-                        f64::from(v.width),
-                        f64::from(v.height),
-                    )
+                    oink_display::portal::aspect_fit_rect(container, f64::from(v.width), f64::from(v.height))
                 } else {
                     container
                 };
@@ -438,9 +433,7 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
             message: "目标设备当前未连线".into(),
         });
     }
-    let video_supported = link_entry
-        .as_ref()
-        .is_some_and(|a| a.contains("together.video/1"))
+    let video_supported = link_entry.as_ref().is_some_and(|a| a.contains("together.video/1"))
         || config_agreement
             .as_ref()
             .is_some_and(|a| a.contains("together.video/1"));
@@ -452,9 +445,7 @@ pub(crate) fn open_view(node: &Node, params: OpenScreenViewParams) -> ApiResult<
 
     let target_window_id = params.window_id.filter(|&w| w != 0);
     if target_window_id.is_some() {
-        let windows_supported = link_entry
-            .as_ref()
-            .is_some_and(|a| a.contains("together.windows/1"))
+        let windows_supported = link_entry.as_ref().is_some_and(|a| a.contains("together.windows/1"))
             || config_agreement
                 .as_ref()
                 .is_some_and(|a| a.contains("together.windows/1"));
@@ -560,10 +551,8 @@ pub(crate) fn set_view_fullscreen(node: &Node, session_id: u32, fullscreen: bool
             geom.fullscreen = fullscreen;
         }
         let snap = rec.snapshot(active);
-        t.commands.push_back(VideoCommand::SetFullscreen {
-            session_id,
-            fullscreen,
-        });
+        t.commands
+            .push_back(VideoCommand::SetFullscreen { session_id, fullscreen });
         snap
     };
     sync_projected_portals(node);
@@ -1158,7 +1147,12 @@ fn handle_inbound_message(
 ) {
     match msg {
         VideoWireMessage::Open(req) => {
-            tracing::debug!(?peer, session_id = req.session_id, paused = streams.is_paused(), "received VideoOpen");
+            tracing::debug!(
+                ?peer,
+                session_id = req.session_id,
+                paused = streams.is_paused(),
+                "received VideoOpen"
+            );
             start_outgoing_sender(
                 streams,
                 outgoing,
@@ -1197,7 +1191,13 @@ fn handle_inbound_message(
             );
         }
         VideoWireMessage::Ready(ready) => {
-            tracing::debug!(?peer, session_id = ready.session_id, width = ready.width, height = ready.height, "received VideoReady");
+            tracing::debug!(
+                ?peer,
+                session_id = ready.session_id,
+                width = ready.width,
+                height = ready.height,
+                "received VideoReady"
+            );
             let Some(session) = incoming.get_mut(&(peer, ready.session_id)) else {
                 return;
             };
@@ -1224,7 +1224,8 @@ fn handle_inbound_message(
                 },
                 move || {
                     let mut t = lock(&close_node.inner.video.table);
-                    t.commands.push_back(VideoCommand::WindowClosed { peer, session_id: sid });
+                    t.commands
+                        .push_back(VideoCommand::WindowClosed { peer, session_id: sid });
                     drop(t);
                     close_node.inner.video.wake.notify_one();
                 },

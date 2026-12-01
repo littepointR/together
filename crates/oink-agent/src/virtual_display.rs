@@ -37,10 +37,7 @@ pub struct VirtualDisplayStatus {
 }
 
 enum ManagedEntry {
-    Native {
-        id: u32,
-        handle: VirtualDisplay,
-    },
+    Native { id: u32, handle: VirtualDisplay },
     Simulated(VirtualDisplayInfo),
 }
 
@@ -110,9 +107,8 @@ pub(crate) fn create(node: &Node, params: CreateVirtualDisplayParams) -> ApiResu
         refresh_hz: params.refresh_hz.unwrap_or(60),
         hidpi: params.hidpi.unwrap_or(true),
     };
-    spec.validate().map_err(|e| ApiError::InvalidArgument {
-        message: e.to_string(),
-    })?;
+    spec.validate()
+        .map_err(|e| ApiError::InvalidArgument { message: e.to_string() })?;
 
     if node.inner.native_surfaces {
         let handle = VirtualDisplay::create(spec).map_err(|e| match e {

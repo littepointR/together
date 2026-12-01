@@ -5,10 +5,10 @@ use std::fmt;
 
 use together_media::{PixelBuffer, now_ns};
 use windows::Win32::Media::MediaFoundation::{
-    CODECAPI_AVLowLatencyMode, ICodecAPI, IMFMediaType, IMFTransform, MFCreateMediaType, MFT_CATEGORY_VIDEO_DECODER,
-    MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, MFT_MESSAGE_NOTIFY_START_OF_STREAM, MFT_REGISTER_TYPE_INFO,
-    MFVideoFormat_H264, MFVideoFormat_NV12, MFVideoInterlace_Progressive, MF_LOW_LATENCY, MF_MT_DEFAULT_STRIDE,
-    MF_MT_FRAME_SIZE, MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE, MFMediaType_Video,
+    CODECAPI_AVLowLatencyMode, ICodecAPI, IMFMediaType, IMFTransform, MF_LOW_LATENCY, MF_MT_DEFAULT_STRIDE,
+    MF_MT_FRAME_SIZE, MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE, MFCreateMediaType, MFMediaType_Video,
+    MFT_CATEGORY_VIDEO_DECODER, MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, MFT_MESSAGE_NOTIFY_START_OF_STREAM,
+    MFT_REGISTER_TYPE_INFO, MFVideoFormat_H264, MFVideoFormat_NV12, MFVideoInterlace_Progressive,
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows_core::Interface;

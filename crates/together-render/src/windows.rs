@@ -10,7 +10,9 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use together_media::PixelBuffer;
-use windows::Win32::Foundation::{COLORREF, ERROR_CLASS_ALREADY_EXISTS, GetLastError, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{
+    COLORREF, ERROR_CLASS_ALREADY_EXISTS, GetLastError, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM,
+};
 use windows::Win32::Graphics::Direct3D::{
     D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1,
 };
@@ -20,9 +22,9 @@ use windows::Win32::Graphics::Direct3D11::{
     D3D11_USAGE_DEFAULT, D3D11_USAGE_DYNAMIC, D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE, D3D11_VIDEO_PROCESSOR_CONTENT_DESC,
     D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC, D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC_0,
     D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC, D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC_0, D3D11_VIDEO_PROCESSOR_STREAM,
-    D3D11_VIDEO_USAGE_PLAYBACK_NORMAL, D3D11_VPIV_DIMENSION_TEXTURE2D, D3D11_VPOV_DIMENSION_TEXTURE2D, D3D11CreateDevice,
-    ID3D11Device, ID3D11DeviceContext, ID3D11RenderTargetView, ID3D11Texture2D, ID3D11VideoContext, ID3D11VideoDevice,
-    ID3D11VideoProcessor, ID3D11VideoProcessorEnumerator, ID3D11VideoProcessorInputView,
+    D3D11_VIDEO_USAGE_PLAYBACK_NORMAL, D3D11_VPIV_DIMENSION_TEXTURE2D, D3D11_VPOV_DIMENSION_TEXTURE2D,
+    D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext, ID3D11RenderTargetView, ID3D11Texture2D, ID3D11VideoContext,
+    ID3D11VideoDevice, ID3D11VideoProcessor, ID3D11VideoProcessorEnumerator, ID3D11VideoProcessorInputView,
 };
 use windows::Win32::Graphics::Dxgi::Common::{
     DXGI_ALPHA_MODE_IGNORE, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_NV12, DXGI_RATIONAL, DXGI_SAMPLE_DESC,
@@ -32,20 +34,21 @@ use windows::Win32::Graphics::Dxgi::{
     DXGI_SWAP_EFFECT_FLIP_DISCARD, DXGI_USAGE_RENDER_TARGET_OUTPUT, IDXGIDevice, IDXGIFactory2, IDXGISwapChain1,
 };
 use windows::Win32::Graphics::Gdi::{
-    ClientToScreen, CreateSolidBrush, DeleteObject, HBRUSH, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
-    GetMonitorInfoW,
+    ClientToScreen, CreateSolidBrush, DeleteObject, GetMonitorInfoW, HBRUSH, MONITOR_DEFAULTTONEAREST, MONITORINFO,
+    MonitorFromWindow,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi::{
     AdjustWindowRectExForDpi, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForWindow, SetThreadDpiAwarenessContext,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetForegroundWindow,
-    GetWindowLongPtrW, GetWindowPlacement, HWND_TOP, IsIconic, MSG, PM_REMOVE, PeekMessageW, PostMessageW,
-    RegisterClassExW, SW_RESTORE, SW_SHOW, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSIZE,
-    SWP_NOZORDER, SetForegroundWindow, SetWindowLongPtrW, SetWindowPlacement, SetWindowPos, ShowWindow, TranslateMessage,
-    WINDOW_EX_STYLE, WINDOW_STYLE, WINDOWPLACEMENT, WM_ACTIVATE, WM_APP, WM_CLOSE, WM_DESTROY, WM_DPICHANGED, WM_MOVE,
-    WM_QUIT, WM_SIZE, WNDCLASSEXW, WS_EX_APPWINDOW, WS_OVERLAPPEDWINDOW, WS_POPUP, WS_VISIBLE,
+    CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect,
+    GetForegroundWindow, GetWindowLongPtrW, GetWindowPlacement, HWND_TOP, IsIconic, MSG, PM_REMOVE, PeekMessageW,
+    PostMessageW, RegisterClassExW, SW_RESTORE, SW_SHOW, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOOWNERZORDER, SWP_NOSIZE, SWP_NOZORDER, SetForegroundWindow, SetWindowLongPtrW, SetWindowPlacement,
+    SetWindowPos, ShowWindow, TranslateMessage, WINDOW_EX_STYLE, WINDOW_STYLE, WINDOWPLACEMENT, WM_ACTIVATE, WM_APP,
+    WM_CLOSE, WM_DESTROY, WM_DPICHANGED, WM_MOVE, WM_QUIT, WM_SIZE, WNDCLASSEXW, WS_EX_APPWINDOW, WS_OVERLAPPEDWINDOW,
+    WS_POPUP, WS_VISIBLE,
 };
 use windows::core::{BOOL, HSTRING, Interface, w};
 
@@ -61,7 +64,9 @@ pub mod app {
     use std::time::Duration;
 
     use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext};
-    use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, TranslateMessage, WM_QUIT};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, TranslateMessage, WM_QUIT,
+    };
 
     use super::APP_STOP;
 
@@ -342,7 +347,9 @@ impl D3dPresenter {
             };
             let mut iv = None;
             // SAFETY: 为刚创建的 NV12 纹理创建输入视图。
-            unsafe { vdev.CreateVideoProcessorInputView(&tex, &vp_enum, &mut iv_desc as *const _ as *const _, Some(&mut iv)) }?;
+            unsafe {
+                vdev.CreateVideoProcessorInputView(&tex, &vp_enum, &mut iv_desc as *const _ as *const _, Some(&mut iv))
+            }?;
             let iv = iv.ok_or_else(windows::core::Error::empty)?;
 
             self.vp_enum = Some(vp_enum);
@@ -394,7 +401,9 @@ impl D3dPresenter {
         };
         let mut ov = None;
         // SAFETY: 创建临时输出视图绑定到当前后台缓冲。
-        unsafe { vdev.CreateVideoProcessorOutputView(&backbuffer, vp_enum, &ov_desc as *const _ as *const _, Some(&mut ov)) }?;
+        unsafe {
+            vdev.CreateVideoProcessorOutputView(&backbuffer, vp_enum, &ov_desc as *const _ as *const _, Some(&mut ov))
+        }?;
         let ov = ov.ok_or_else(windows::core::Error::empty)?;
 
         let src_rect = RECT {
@@ -407,7 +416,10 @@ impl D3dPresenter {
         // SAFETY: 先清黑底（保证留白黑边纯净），再设置源/目标矩形并执行 NV12->BGRA GPU Blit。
         unsafe {
             let mut rtv: Option<ID3D11RenderTargetView> = None;
-            if self.device.CreateRenderTargetView(&backbuffer, None, Some(&mut rtv)).is_ok()
+            if self
+                .device
+                .CreateRenderTargetView(&backbuffer, None, Some(&mut rtv))
+                .is_ok()
                 && let Some(rtv) = rtv
             {
                 self.ctx.ClearRenderTargetView(&rtv, &[0.0, 0.0, 0.0, 1.0]);
@@ -482,7 +494,10 @@ impl D3dPresenter {
                 .UpdateSubresource(tex, 0, None, bgra.as_ptr().cast(), bw * 4, 0);
             if let Ok(backbuffer) = self.swap_chain.GetBuffer::<ID3D11Texture2D>(0) {
                 let mut rtv: Option<ID3D11RenderTargetView> = None;
-                if self.device.CreateRenderTargetView(&backbuffer, None, Some(&mut rtv)).is_ok()
+                if self
+                    .device
+                    .CreateRenderTargetView(&backbuffer, None, Some(&mut rtv))
+                    .is_ok()
                     && let Some(rtv) = rtv
                 {
                     self.ctx.ClearRenderTargetView(&rtv, &[0.0, 0.0, 0.0, 1.0]);
@@ -933,7 +948,9 @@ impl VideoWindow {
 
     /// 调整渲染窗口内容区逻辑点尺寸。
     pub fn set_content_size(&self, width_pt: u32, height_pt: u32) {
-        let _ = self.cmd_tx.try_send(RenderCommand::SetContentSize { width_pt, height_pt });
+        let _ = self
+            .cmd_tx
+            .try_send(RenderCommand::SetContentSize { width_pt, height_pt });
         self.wake_window();
     }
 

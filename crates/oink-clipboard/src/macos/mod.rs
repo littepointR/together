@@ -370,7 +370,10 @@ mod tests {
     #[test]
     fn virtual_files_fail_without_signed_manager() {
         let clip = MacClipboard {
-            name: Some(format!("io.github.littepointr.together.test.virtual.{}", std::process::id())),
+            name: Some(format!(
+                "io.github.littepointr.together.test.virtual.{}",
+                std::process::id()
+            )),
             watcher: Mutex::new(None),
             registration: Arc::new(Mutex::new(None)),
             local: Arc::new(Mutex::new(None)),

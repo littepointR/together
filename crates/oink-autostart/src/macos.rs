@@ -136,7 +136,10 @@ mod tests {
         for (path, id) in [
             ("/test/bin", None),
             ("/Applications/Together.app", Some("io.github.littepointr.together.ui")),
-            ("/private/AppTranslocation/random/Together.app", Some("io.github.littepointr.together")),
+            (
+                "/private/AppTranslocation/random/Together.app",
+                Some("io.github.littepointr.together"),
+            ),
         ] {
             assert!(bundle_problem_for(path, id).is_some());
         }

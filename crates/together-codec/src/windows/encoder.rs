@@ -8,16 +8,18 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use together_media::{EncodedFrame, PixelBuffer, now_ns};
 use windows::Win32::Media::MediaFoundation::{
     CODECAPI_AVEncCommonMeanBitRate, CODECAPI_AVEncMPVDefaultBPictureCount, CODECAPI_AVEncVideoForceKeyFrame,
-    CODECAPI_AVLowLatencyMode, ICodecAPI, IMFMediaType, IMFTransform, MFCreateMediaType, MFT_CATEGORY_VIDEO_ENCODER,
-    MFT_MESSAGE_COMMAND_DRAIN, MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, MFT_MESSAGE_NOTIFY_START_OF_STREAM,
-    MFT_REGISTER_TYPE_INFO, MFVideoFormat_H264, MFVideoFormat_NV12, MFVideoInterlace_Progressive, MF_MT_AVG_BITRATE,
-    MF_MT_FRAME_RATE, MF_MT_FRAME_SIZE, MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_MPEG2_PROFILE, MF_MT_SUBTYPE,
-    MFMediaType_Video,
+    CODECAPI_AVLowLatencyMode, ICodecAPI, IMFMediaType, IMFTransform, MF_MT_AVG_BITRATE, MF_MT_FRAME_RATE,
+    MF_MT_FRAME_SIZE, MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_MPEG2_PROFILE, MF_MT_SUBTYPE, MFCreateMediaType,
+    MFMediaType_Video, MFT_CATEGORY_VIDEO_ENCODER, MFT_MESSAGE_COMMAND_DRAIN, MFT_MESSAGE_NOTIFY_BEGIN_STREAMING,
+    MFT_MESSAGE_NOTIFY_START_OF_STREAM, MFT_REGISTER_TYPE_INFO, MFVideoFormat_H264, MFVideoFormat_NV12,
+    MFVideoInterlace_Progressive,
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows_core::Interface;
 
-use super::{MfSessionGuard, activate_mft, copy_bytes_to_mf_sample, drain_mft_output, pack_u32_pair, read_mf_sample_bytes};
+use super::{
+    MfSessionGuard, activate_mft, copy_bytes_to_mf_sample, drain_mft_output, pack_u32_pair, read_mf_sample_bytes,
+};
 use crate::h264::{find_parameter_sets, nal_type, split_annexb};
 use crate::{CodecError, EncoderConfig};
 
@@ -245,8 +247,6 @@ impl H264Encoder {
 
 impl fmt::Debug for H264Encoder {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("H264Encoder")
-            .field("hardware", &self.hardware)
-            .finish()
+        f.debug_struct("H264Encoder").field("hardware", &self.hardware).finish()
     }
 }

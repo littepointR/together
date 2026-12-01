@@ -203,8 +203,7 @@ mod macos {
     // Only installation migration recognizes this old identity; audio routing uses Oink UIDs only.
     const LEGACY_DESTINATION: &str = "/Library/Audio/Plug-Ins/HAL/AcrossMicrophone.driver";
     const LEGACY_PLUGIN_REQUIREMENT: &str = "=identifier \"com.across.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
-    const REQUIREMENT: &str =
-        "=identifier \"io.github.littepointr.together\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
+    const REQUIREMENT: &str = "=identifier \"io.github.littepointr.together\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
     const PLUGIN_REQUIREMENT: &str = "=identifier \"io.github.littepointr.together.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
     const BOOTSTRAP: &str = include_str!("../../../apps/audio-plugin/privileged-bootstrap.sh");
     const AUTHORIZATION_SCRIPT: &str = "on run argv\n do shell script (item 1 of argv) with administrator privileges with prompt \"Together needs administrator authorization to install or remove its virtual microphone. System audio and calls will briefly stop.\"\nend run";

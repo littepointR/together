@@ -25,7 +25,9 @@ impl Nv12Buffer {
         if width == 0 || height == 0 || !width.is_multiple_of(2) || !height.is_multiple_of(2) {
             return None;
         }
-        let y_len = usize::try_from(width).ok()?.checked_mul(usize::try_from(height).ok()?)?;
+        let y_len = usize::try_from(width)
+            .ok()?
+            .checked_mul(usize::try_from(height).ok()?)?;
         let total = y_len.checked_add(y_len / 2)?;
         Some(Self(Arc::new(BufferInner {
             width,
@@ -204,11 +206,7 @@ impl Nv12Buffer {
                 count += 1;
             }
         }
-        if count == 0 {
-            0.0
-        } else {
-            (sum as f64) / (count as f64)
-        }
+        if count == 0 { 0.0 } else { (sum as f64) / (count as f64) }
     }
 
     /// 只读借用连续 Y 平面与交错 UV 平面字节切片。

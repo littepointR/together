@@ -53,8 +53,12 @@ unsafe impl Send for PlatformHandle {}
 unsafe impl Sync for PlatformHandle {}
 
 impl PlatformHandle {
-    pub(crate) fn create(id: u32, spec: &VirtualDisplaySpec) -> Result<(Self, VirtualDisplayInfo), VirtualDisplayError> {
-        let cname = CString::new(spec.name.as_str()).map_err(|_| VirtualDisplayError::InvalidSpec("interior nul".into()))?;
+    pub(crate) fn create(
+        id: u32,
+        spec: &VirtualDisplaySpec,
+    ) -> Result<(Self, VirtualDisplayInfo), VirtualDisplayError> {
+        let cname =
+            CString::new(spec.name.as_str()).map_err(|_| VirtualDisplayError::InvalidSpec("interior nul".into()))?;
         let serial = NEXT_SERIAL.fetch_add(1, Ordering::Relaxed);
         let mut display_id = 0u32;
         let mut out_code = 0i32;
@@ -109,6 +113,7 @@ impl Drop for PlatformHandle {
 
 impl fmt::Debug for PlatformHandle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("CoreGraphicsVirtualDisplayHandle").finish_non_exhaustive()
+        f.debug_struct("CoreGraphicsVirtualDisplayHandle")
+            .finish_non_exhaustive()
     }
 }

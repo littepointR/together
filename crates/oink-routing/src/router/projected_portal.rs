@@ -197,8 +197,7 @@ impl Router {
         let remote_pos = map_viewport_to_remote(clamped_local, portal.local_viewport, remote_display.bounds);
         let target_screen = ScreenId::new(portal.target_device, remote_display.key.clone());
         let dst = ScreenPos::new(target_screen.clone(), remote_pos);
-        let use_shortcut =
-            self.pointer_move_hidden(portal.target_device) && self.pointer_move_hidden(self.holder);
+        let use_shortcut = self.pointer_move_hidden(portal.target_device) && self.pointer_move_hidden(self.holder);
 
         self.dnd_abort("pointer entered projected portal");
         self.hand_off_with_entry(dst, None, use_shortcut);
@@ -370,7 +369,12 @@ impl Router {
                 let gain = self
                     .layout
                     .gap_topology()
-                    .and_then(|t| t.pointer_gain(&oink_display::layout::ScreenId::new(target.device, target.display.clone()), self.me()))
+                    .and_then(|t| {
+                        t.pointer_gain(
+                            &oink_display::layout::ScreenId::new(target.device, target.display.clone()),
+                            self.me(),
+                        )
+                    })
                     .unwrap_or_else(|| self.layout.remote_pointer_gain(target, self.me()))
                     .max(1e-9);
                 ((q1.x - q0.x) / gain, (q1.y - q0.y) / gain)
@@ -459,10 +463,7 @@ mod tests {
                 ..Layout::default()
             };
             let owners = BTreeMap::<DeviceId, OwnerLayoutPreferences>::new();
-            Arc::new(crate::TopologyLayout::from_effective(
-                &l.effective(&owners),
-                |_| true,
-            ))
+            Arc::new(crate::TopologyLayout::from_effective(&l.effective(&owners), |_| true))
         } else {
             Arc::new(layout)
         };
@@ -588,7 +589,11 @@ mod tests {
         assert_eq!(a.focus().holder, B);
         assert_eq!(a.active_projected_portal(), Some(7));
         let outs_a = deliver(&mut a, &mut b);
-        assert!(outs_a.iter().any(|o| matches!(o, Output::SetMode(CaptureMode::Remote { .. }))));
+        assert!(
+            outs_a
+                .iter()
+                .any(|o| matches!(o, Output::SetMode(CaptureMode::Remote { .. })))
+        );
         deliver(&mut b, &mut a);
         assert_eq!(b.focus().holder, B);
         assert!((b.focus().pointer.as_ref().unwrap().local.x - 800.0).abs() < 1e-3);
@@ -633,7 +638,11 @@ mod tests {
         assert_eq!(a.focus().holder, A);
         assert_eq!(a.active_projected_portal(), None);
         let outs_exit = deliver(&mut a, &mut b);
-        assert!(outs_exit.iter().any(|o| matches!(o, Output::RestoreLocal { at } if (at.x - 100.0).abs() < 1e-6)));
+        assert!(
+            outs_exit
+                .iter()
+                .any(|o| matches!(o, Output::RestoreLocal { at } if (at.x - 100.0).abs() < 1e-6))
+        );
     }
 
     #[test]

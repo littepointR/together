@@ -657,7 +657,8 @@ mod tests {
     }
     #[test]
     fn replacement_reopen_keeps_private_state_and_clears_login_launch() {
-        let command = replacement_reopen_command(Path::new("/isolated/Together.app"), Path::new("/private/update-state"));
+        let command =
+            replacement_reopen_command(Path::new("/isolated/Together.app"), Path::new("/private/update-state"));
         let args: Vec<_> = command
             .get_args()
             .map(|arg| arg.to_string_lossy().into_owned())
@@ -751,7 +752,10 @@ mod tests {
         )
         .unwrap();
         let info = plist(&path).unwrap();
-        assert_eq!(field(&info, "CFBundleIdentifier"), Ok("io.github.littepointr.together".into()));
+        assert_eq!(
+            field(&info, "CFBundleIdentifier"),
+            Ok("io.github.littepointr.together".into())
+        );
         assert_eq!(field(&info, "CFBundleVersion"), Ok("306002".into()));
         assert_eq!(field(&info, "Filler"), Ok(filler));
         assert_eq!(field(&info, "LSUIElement"), Err(Error::CorruptPackage));

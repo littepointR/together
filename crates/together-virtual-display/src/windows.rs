@@ -81,7 +81,10 @@ unsafe impl Send for PlatformHandle {}
 unsafe impl Sync for PlatformHandle {}
 
 impl PlatformHandle {
-    pub(crate) fn create(id: u32, spec: &VirtualDisplaySpec) -> Result<(Self, VirtualDisplayInfo), VirtualDisplayError> {
+    pub(crate) fn create(
+        id: u32,
+        spec: &VirtualDisplaySpec,
+    ) -> Result<(Self, VirtualDisplayInfo), VirtualDisplayError> {
         let device = open_iddcx_device().map_err(|_| VirtualDisplayError::DriverNotInstalled)?;
         let payload = IddPlugPayload {
             monitor_id: id,
@@ -116,10 +119,7 @@ impl PlatformHandle {
         }
 
         Ok((
-            Self {
-                device,
-                monitor_id: id,
-            },
+            Self { device, monitor_id: id },
             VirtualDisplayInfo {
                 id,
                 display_id: reply.assigned_display_id.max(1),

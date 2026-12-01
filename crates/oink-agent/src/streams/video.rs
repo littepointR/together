@@ -8,8 +8,8 @@ use std::{collections::HashMap, sync::Arc, time::Instant};
 
 use oink_foundation::DeviceId;
 use oink_network::link::{
-    InboundLow, InboundStream, LinkId, LinkLayer, LinkLost, PostError, QueueSpec, RecvStream, SendStream,
-    StreamClosed, StreamDir, StreamId,
+    InboundLow, InboundStream, LinkId, LinkLayer, LinkLost, PostError, QueueSpec, RecvStream, SendStream, StreamClosed,
+    StreamDir, StreamId,
 };
 use oink_protocol::{
     frame::{StreamCode, StreamKind},

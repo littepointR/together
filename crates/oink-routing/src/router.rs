@@ -2245,7 +2245,11 @@ impl Router {
                 .hotkeys
                 .matching_binding(code, held)
                 .map(|b| (b, false))
-                .or_else(|| self.hotkeys.matching_task_switcher_reverse(code, held).map(|b| (b, true)))
+                .or_else(|| {
+                    self.hotkeys
+                        .matching_task_switcher_reverse(code, held)
+                        .map(|b| (b, true))
+                })
                 .filter(|(b, _)| b.action != "pause_all")
                 .filter(|(b, _)| {
                     b.action != "lock_remote_windows" || code != KeyCode::keyboard(0x0f) || held != Mods::META

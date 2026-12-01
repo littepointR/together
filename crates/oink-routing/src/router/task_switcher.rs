@@ -289,10 +289,11 @@ mod tests {
             Output::Send { to, msg: Message::Input(InputMsg::Key { code, .. }), .. }
             if *to == b_id && *code == tab
         )));
-        assert!(!outs.iter().any(|o| matches!(
-            o,
-            Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Commit))
-        )));
+        assert!(
+            !outs
+                .iter()
+                .any(|o| matches!(o, Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Commit))))
+        );
 
         // 按 Shift+Tab 反向步进（Shift 也被吞掉不外泄）。
         assert_eq!(a.on_local_event(&key_event(shift, true, 5), 5), Disposition::Swallow);
@@ -313,10 +314,11 @@ mod tests {
             Output::Send { to, msg: Message::Input(InputMsg::Key { code, pressed: false }), .. }
             if *to == b_id && *code == alt
         )));
-        assert!(!outs.iter().any(|o| matches!(
-            o,
-            Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Commit))
-        )));
+        assert!(
+            !outs
+                .iter()
+                .any(|o| matches!(o, Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Commit))))
+        );
 
         // 最后松开 Ctrl：Ctrl 正常抬起在 B 上，并发出 Commit。
         assert_eq!(a.on_local_event(&key_event(ctrl, false, 10), 10), Disposition::Swallow);
@@ -326,10 +328,10 @@ mod tests {
             Output::Send { to, msg: Message::Input(InputMsg::Key { code, pressed: false }), .. }
             if *to == b_id && *code == ctrl
         )));
-        assert!(outs.iter().any(|o| matches!(
-            o,
-            Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Commit))
-        )));
+        assert!(
+            outs.iter()
+                .any(|o| matches!(o, Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Commit))))
+        );
     }
 
     #[test]
@@ -352,10 +354,19 @@ mod tests {
         )));
 
         // Right Arrow 前进、Left Arrow 后退、Escape 取消（先松开 Shift 以避免命中全局紧急暂停 Ctrl+Alt+Shift+Esc）。
-        assert_eq!(a.on_local_event(&key_event(KEY_RIGHT, true, 7), 7), Disposition::Swallow);
-        assert_eq!(a.on_local_event(&key_event(KEY_RIGHT, false, 8), 8), Disposition::Swallow);
+        assert_eq!(
+            a.on_local_event(&key_event(KEY_RIGHT, true, 7), 7),
+            Disposition::Swallow
+        );
+        assert_eq!(
+            a.on_local_event(&key_event(KEY_RIGHT, false, 8), 8),
+            Disposition::Swallow
+        );
         assert_eq!(a.on_local_event(&key_event(KEY_LEFT, true, 9), 9), Disposition::Swallow);
-        assert_eq!(a.on_local_event(&key_event(KEY_LEFT, false, 10), 10), Disposition::Swallow);
+        assert_eq!(
+            a.on_local_event(&key_event(KEY_LEFT, false, 10), 10),
+            Disposition::Swallow
+        );
         assert_eq!(
             a.on_local_event(&key_event(KeyCode::ESCAPE, true, 11), 11),
             Disposition::Swallow
@@ -365,18 +376,19 @@ mod tests {
             Disposition::Swallow
         );
         let outs = a.drain_outputs();
-        assert!(outs.iter().any(|o| matches!(
-            o,
-            Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Cancel))
-        )));
+        assert!(
+            outs.iter()
+                .any(|o| matches!(o, Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Cancel))))
+        );
 
         // 取消之后再松开修饰键不能再发出 Commit。
         a.on_local_event(&key_event(alt, false, 13), 13);
         a.on_local_event(&key_event(ctrl, false, 14), 14);
-        assert!(!a.drain_outputs().iter().any(|o| matches!(
-            o,
-            Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Commit))
-        )));
+        assert!(
+            !a.drain_outputs()
+                .iter()
+                .any(|o| matches!(o, Output::Status(StatusEvent::TaskSwitcher(TaskSwitcherEvent::Commit))))
+        );
     }
 
     #[test]

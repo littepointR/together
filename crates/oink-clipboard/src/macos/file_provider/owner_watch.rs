@@ -57,7 +57,11 @@ mod tests {
     #[test]
     fn explicit_owner_post_reaches_dispatch_without_filesystem_activity() {
         let (send, receive) = std::sync::mpsc::channel();
-        let name = std::ffi::CString::new(format!("io.github.littepointr.together.cache-test.{}", std::process::id())).unwrap();
+        let name = std::ffi::CString::new(format!(
+            "io.github.littepointr.together.cache-test.{}",
+            std::process::id()
+        ))
+        .unwrap();
         let _watch = OwnerWatch::register(&name, move || {
             let _ = send.send(());
         })

@@ -54,16 +54,8 @@ pub fn aspect_fit_rect(container: Rect, content_width: f64, content_height: f64)
 /// so `rect.contains(result)` holds for any positive-sized finite rectangle.
 pub fn clamp_half_open(rect: Rect, pt: Point) -> Point {
     const EPS: f64 = 1e-3;
-    let max_x = if rect.w > EPS {
-        rect.right() - EPS
-    } else {
-        rect.x
-    };
-    let max_y = if rect.h > EPS {
-        rect.bottom() - EPS
-    } else {
-        rect.y
-    };
+    let max_x = if rect.w > EPS { rect.right() - EPS } else { rect.x };
+    let max_y = if rect.h > EPS { rect.bottom() - EPS } else { rect.y };
     let px = if pt.x.is_finite() { pt.x } else { rect.x };
     let py = if pt.y.is_finite() { pt.y } else { rect.y };
     Point::new(px.clamp(rect.x, max_x), py.clamp(rect.y, max_y))
@@ -94,10 +86,7 @@ pub fn map_viewport_to_remote(local_pt: Point, viewport: Rect, remote_bounds: Re
 
 /// Inverse mapping from `remote_bounds` back into `viewport` (half-open).
 pub fn map_remote_to_viewport(remote_pt: Point, remote_bounds: Rect, viewport: Rect) -> Point {
-    if !remote_bounds.w.is_finite()
-        || !remote_bounds.h.is_finite()
-        || remote_bounds.w <= 0.0
-        || remote_bounds.h <= 0.0
+    if !remote_bounds.w.is_finite() || !remote_bounds.h.is_finite() || remote_bounds.w <= 0.0 || remote_bounds.h <= 0.0
     {
         return clamp_half_open(viewport, viewport.center());
     }
@@ -227,24 +216,14 @@ mod tests {
         ];
 
         assert_eq!(
-            resolve_target_display(&displays, Some("secondary"), 0)
-                .unwrap()
-                .key,
+            resolve_target_display(&displays, Some("secondary"), 0).unwrap().key,
             "secondary"
         );
-        assert_eq!(
-            resolve_target_display(&displays, None, 0).unwrap().key,
-            "primary"
-        );
-        assert_eq!(
-            resolve_target_display(&displays, None, 2).unwrap().key,
-            "2"
-        );
+        assert_eq!(resolve_target_display(&displays, None, 0).unwrap().key, "primary");
+        assert_eq!(resolve_target_display(&displays, None, 2).unwrap().key, "2");
         // Unknown key / display_id falls back cleanly to primary.
         assert_eq!(
-            resolve_target_display(&displays, Some("missing"), 99)
-                .unwrap()
-                .key,
+            resolve_target_display(&displays, Some("missing"), 99).unwrap().key,
             "primary"
         );
         assert!(resolve_target_display(&[], None, 0).is_none());

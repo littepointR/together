@@ -176,7 +176,12 @@ fn build_roster_with_thumbs(
         .collect();
     // 始终将本机（Local）排在首位，其余在线设备按拓扑顺序紧随其后，应用窗口卡片追加在末尾，
     // 确保从物理/投射设备反向（Shift+Tab）可稳定直达本机，从本机正向（Tab）直达首台远端设备。
-    members.sort_by_key(|m| (!m.is_self, oink_network::device_order::sort_key(&applied.device_order, m.device)));
+    members.sort_by_key(|m| {
+        (
+            !m.is_self,
+            oink_network::device_order::sort_key(&applied.device_order, m.device),
+        )
+    });
 
     let views = crate::video::views(node);
     let (focused_dev, active_portal_sid) = focused_device_and_portal(node);
@@ -333,12 +338,7 @@ fn spawn_thumbnail_refresh_loop(node: &Node) -> JoinHandle<()> {
                 if !s.open {
                     return;
                 }
-                let mut list: Vec<DeviceId> = s
-                    .items
-                    .iter()
-                    .map(|i| i.device.0)
-                    .filter(|d| *d != node.id())
-                    .collect();
+                let mut list: Vec<DeviceId> = s.items.iter().map(|i| i.device.0).filter(|d| *d != node.id()).collect();
                 list.sort_unstable();
                 list.dedup();
                 list

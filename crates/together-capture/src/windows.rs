@@ -20,8 +20,9 @@ use windows::Win32::Graphics::Direct3D::{
     D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1,
 };
 use windows::Win32::Graphics::Direct3D11::{
-    D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE, D3D11_SDK_VERSION,
-    D3D11_TEXTURE2D_DESC, D3D11_USAGE_STAGING, D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext, ID3D11Texture2D,
+    D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE,
+    D3D11_SDK_VERSION, D3D11_TEXTURE2D_DESC, D3D11_USAGE_STAGING, D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext,
+    ID3D11Texture2D,
 };
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
@@ -35,12 +36,9 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
 use windows::Win32::System::Threading::{
-    GetCurrentProcessId, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
-    PROCESS_NAME_WIN32,
+    GetCurrentProcessId, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
-use windows::Win32::System::WinRT::Direct3D11::{
-    CreateDirect3D11DeviceFromDXGIDevice, IDirect3DDxgiInterfaceAccess,
-};
+use windows::Win32::System::WinRT::Direct3D11::{CreateDirect3D11DeviceFromDXGIDevice, IDirect3DDxgiInterfaceAccess};
 use windows::Win32::System::WinRT::Graphics::Capture::IGraphicsCaptureItemInterop;
 use windows::Win32::UI::HiDpi::{
     DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForMonitor, MDT_EFFECTIVE_DPI, SetThreadDpiAwarenessContext,
@@ -100,14 +98,8 @@ unsafe extern "system" fn enum_monitor_cb(hmonitor: HMONITOR, _hdc: HDC, _rect: 
     let mut dm = DEVMODEW::default();
     dm.dmSize = size_of::<DEVMODEW>() as u16;
     // SAFETY: 读取当前显示器物理分辨率设置；失败时回退到监视器逻辑矩形宽高。
-    let has_mode = unsafe {
-        EnumDisplaySettingsW(
-            PCWSTR(mi.szDevice.as_ptr()),
-            ENUM_CURRENT_SETTINGS,
-            &raw mut dm,
-        )
-    }
-    .as_bool();
+    let has_mode =
+        unsafe { EnumDisplaySettingsW(PCWSTR(mi.szDevice.as_ptr()), ENUM_CURRENT_SETTINGS, &raw mut dm) }.as_bool();
 
     let rc = mi.monitorInfo.rcMonitor;
     let phys_w = if has_mode && dm.dmPelsWidth > 0 {
@@ -189,7 +181,12 @@ fn process_image_basename(pid: u32) -> Option<String> {
     }
     let path = String::from_utf16_lossy(&buf[..len as usize]);
     let base = path.rsplit('\\').next().unwrap_or(&path);
-    Some(base.strip_suffix(".exe").or_else(|| base.strip_suffix(".EXE")).unwrap_or(base).to_owned())
+    Some(
+        base.strip_suffix(".exe")
+            .or_else(|| base.strip_suffix(".EXE"))
+            .unwrap_or(base)
+            .to_owned(),
+    )
 }
 
 unsafe extern "system" fn enum_window_cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
@@ -210,8 +207,7 @@ unsafe extern "system" fn enum_window_cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
     }
     let mut cloaked = 0u32;
     // SAFETY: 过滤虚拟桌面隐藏（cloaked）的 UWP/后台窗口。
-    if unsafe { DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, (&raw mut cloaked).cast(), size_of::<u32>() as u32) }
-        .is_ok()
+    if unsafe { DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, (&raw mut cloaked).cast(), size_of::<u32>() as u32) }.is_ok()
         && cloaked != 0
     {
         return BOOL(1);
@@ -342,7 +338,9 @@ fn create_d3d11_device() -> Result<(ID3D11Device, ID3D11DeviceContext), CaptureE
             return Ok((d, c));
         }
     }
-    Err(CaptureError::Os("failed to create D3D11 device for screen capture".into()))
+    Err(CaptureError::Os(
+        "failed to create D3D11 device for screen capture".into(),
+    ))
 }
 
 struct StagingSurface {
@@ -367,10 +365,7 @@ impl StagingSurface {
             MipLevels: 1,
             ArraySize: 1,
             Format: DXGI_FORMAT_B8G8R8A8_UNORM,
-            SampleDesc: windows::Win32::Graphics::Dxgi::Common::DXGI_SAMPLE_DESC {
-                Count: 1,
-                Quality: 0,
-            },
+            SampleDesc: windows::Win32::Graphics::Dxgi::Common::DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
             Usage: D3D11_USAGE_STAGING,
             BindFlags: 0,
             CPUAccessFlags: D3D11_CPU_ACCESS_READ.0 as u32,
@@ -489,12 +484,10 @@ impl WgcPipeline {
 
         let notify_flag = Arc::new(AtomicBool::new(false));
         let notify_cb = Arc::clone(&notify_flag);
-        let handler = TypedEventHandler::<Direct3D11CaptureFramePool, windows_core::IInspectable>::new(
-            move |_, _| {
-                notify_cb.store(true, Ordering::Release);
-                Ok(())
-            },
-        );
+        let handler = TypedEventHandler::<Direct3D11CaptureFramePool, windows_core::IInspectable>::new(move |_, _| {
+            notify_cb.store(true, Ordering::Release);
+            Ok(())
+        });
         let _ = pool.FrameArrived(&handler);
 
         session
@@ -571,8 +564,8 @@ struct DxgiPipeline {
 impl DxgiPipeline {
     fn create(device: &ID3D11Device, monitor: &WinMonitor) -> Result<Self, CaptureError> {
         // SAFETY: 标准 DXGI 1.1 工厂创建。
-        let factory: IDXGIFactory1 = unsafe { CreateDXGIFactory1() }
-            .map_err(|e| CaptureError::Os(format!("CreateDXGIFactory1 failed: {e}")))?;
+        let factory: IDXGIFactory1 =
+            unsafe { CreateDXGIFactory1() }.map_err(|e| CaptureError::Os(format!("CreateDXGIFactory1 failed: {e}")))?;
         let mut adapter_idx = 0u32;
         loop {
             // SAFETY: 按索引枚举适配器和输出直到返回错误。
@@ -752,8 +745,7 @@ impl ScreenCapture {
 
         let stop_flag = Arc::new(AtomicBool::new(false));
         let stop_worker = Arc::clone(&stop_flag);
-        let cb: Arc<Mutex<Box<dyn FnMut(CapturedFrame) + Send + 'static>>> =
-            Arc::new(Mutex::new(Box::new(on_frame)));
+        let cb: Arc<Mutex<Box<dyn FnMut(CapturedFrame) + Send + 'static>>> = Arc::new(Mutex::new(Box::new(on_frame)));
         let (ready_tx, ready_rx) = mpsc::sync_channel(1);
 
         let worker = thread::Builder::new()

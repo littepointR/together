@@ -7,11 +7,11 @@ use std::mem::ManuallyDrop;
 use std::ptr;
 
 use windows::Win32::Media::MediaFoundation::{
-    IMFActivate, IMFMediaBuffer, IMFSample, IMFTransform, MFCreateMemoryBuffer, MFCreateSample, MFSTARTUP_NOSOCKET,
-    MFShutdown, MFStartup, MFT_ENUM_FLAG_ASYNCMFT, MFT_ENUM_FLAG_HARDWARE, MFT_ENUM_FLAG_SORTANDFILTER,
-    MFT_ENUM_FLAG_SYNCMFT, MFT_OUTPUT_DATA_BUFFER, MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES,
-    MFT_OUTPUT_STREAM_PROVIDES_SAMPLES, MFT_REGISTER_TYPE_INFO, MFTEnumEx, MF_E_TRANSFORM_NEED_MORE_INPUT,
-    MF_TRANSFORM_ASYNC_UNLOCK, MF_VERSION,
+    IMFActivate, IMFMediaBuffer, IMFSample, IMFTransform, MF_E_TRANSFORM_NEED_MORE_INPUT, MF_TRANSFORM_ASYNC_UNLOCK,
+    MF_VERSION, MFCreateMemoryBuffer, MFCreateSample, MFSTARTUP_NOSOCKET, MFShutdown, MFStartup,
+    MFT_ENUM_FLAG_ASYNCMFT, MFT_ENUM_FLAG_HARDWARE, MFT_ENUM_FLAG_SORTANDFILTER, MFT_ENUM_FLAG_SYNCMFT,
+    MFT_OUTPUT_DATA_BUFFER, MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES, MFT_OUTPUT_STREAM_PROVIDES_SAMPLES,
+    MFT_REGISTER_TYPE_INFO, MFTEnumEx,
 };
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoTaskMemFree, CoUninitialize};
 use windows::core::GUID;
@@ -180,9 +180,9 @@ pub(crate) fn drain_mft_output(
 ) -> Result<bool, CodecError> {
     // SAFETY: 查询输出流是否由 MFT 自行分配样本，或需要调用方预分配样本。
     let stream_info = unsafe { mft.GetOutputStreamInfo(0) }.map_err(|e| CodecError::Os(e.code().0))?;
-    let mft_provides_samples =
-        (stream_info.dwFlags & (MFT_OUTPUT_STREAM_PROVIDES_SAMPLES.0 | MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES.0) as u32)
-            != 0;
+    let mft_provides_samples = (stream_info.dwFlags
+        & (MFT_OUTPUT_STREAM_PROVIDES_SAMPLES.0 | MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES.0) as u32)
+        != 0;
     let mut stream_changed = false;
 
     loop {
