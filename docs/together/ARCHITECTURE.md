@@ -1,0 +1,83 @@
+# Together 系统架构设计（Architecture）
+
+Together 的核心设计目标是：**将 Oink 的 P2P 控制/输入/剪贴板/音频底座与 CrossDesk/MiniRTC 风格的低延迟屏幕视频投射深度融合，使多台电脑在交互与显示上像一台电脑一样工作，并通过全局任务切换器实现一键切换。**
+
+## 1. 总体架构图
+
+```mermaid
+flowchart LR
+    subgraph Local["本机（Controller / Viewer）"]
+        UI["Tauri UI + 原生视频图层<br/>(AVSampleBufferDisplayLayer / D3D11)"]
+        Switch["任务切换器 Overlay<br/>(oink-routing::hotkey + oink-locator)"]
+        Router["oink-routing<br/>(统一输入路由与状态机)"]
+        Layout["oink-display<br/>(物理屏幕 + 投射窗口传送门)"]
+        Agent["oink-agent<br/>(协调控制面与媒体面)"]
+        VDec["together-codec (Decoder)<br/>VideoToolbox / WMF"]
+        VNetLocal["together-video (Receiver)"]
+    end
+
+    subgraph Transport["Oink P2P QUIC 传输层 (oink-network + oink-protocol v1)"]
+        Ctrl["控制流: Video* 控制消息<br/>(oink-protocol v1 registry)"]
+        Media["媒体流: 每帧单向 QUIC 流 + 超时 reset<br/>(后续可选 Datagram + FEC)"]
+        Input["I0 输入流 / B0 剪贴板 / M0 音频"]
+    end
+
+    subgraph Remote["远端节点（Physical 或 Projected）"]
+        VNetRem["together-video (Sender)"]
+        VEnc["together-codec (Encoder)<br/>VideoToolbox / WMF (无 B 帧)"]
+        VCap["together-capture<br/>ScreenCaptureKit / WGC+DXGI"]
+        VirtDisp["虚拟显示器 (无头设备)<br/>CGVirtualDisplay / IddCx"]
+        Inj["oink-input (远端事件注入)"]
+    end
+
+    VCap --> VEnc --> VNetRem --> Media --> VNetLocal --> VDec --> UI
+    VirtDisp -. 提供虚拟输出 .- VCap
+    Router --> Input --> Inj
+    Layout --> Router
+    Switch --> Layout
+    Switch --> UI
+    Agent <--> Ctrl
+```
+
+## 2. 两种设备工作模式与统一输入模型
+
+Together 在统一布局中支持两种设备模式，遵循一条铁律：**同一时刻只能有一个输入通道向目标设备注入键鼠事件，避免重复注入与焦点撕裂。**
+
+1. **物理模式（Physical Mode，继承 Oink 原有能力）**
+   - 远端设备拥有自己的物理显示器，通过 `oink-display` 的屏幕排列与边缘传送门（`crates/oink-display/src/projection.rs`）建立邻接关系。
+   - 鼠标越过物理屏幕边缘进入目标设备；键鼠、触摸板、剪贴板、文件拖拽、音频均由 Oink 原有通道承载。
+
+2. **投射模式（Projected Mode，Together 核心新增能力）**
+   - 远端设备（尤其是无物理显示器或合盖主机）的屏幕画面通过视频流投射到本机的原生窗口或独立全屏 Space 中。
+   - 该投射窗口在 `oink-display` 布局中注册为一个虚拟"传送门"目标：当本机光标进入投射窗口或由任务切换器聚焦到该设备时，`oink-routing` 将指针与键盘状态路由到该远端设备，**继续使用 Oink 已有的 `I0` 输入协议与 `oink-input` 远端注入**，并将窗口局部坐标线性映射为远端屏幕坐标。
+   - **不引入** CrossDesk 的控制输入通道，彻底消除双通道冲突；剪贴板、文件拖拽与音频同样完全复用 Oink 现有通道。
+
+## 3. 新增 Rust Crate 分层（`crates/together-*`）
+
+为清晰隔离新材料与上游 `oink-*` 代码，视频管线拆分为三个独立 crate：
+
+1. **`crates/together-capture`（跨平台屏幕采集）**
+   - **macOS**：基于 `objc2-screen-capture-kit`（`SCStream`）采集单显示器/区域帧（`CVPixelBuffer` NV12），参考 CrossDesk `apps/desktop/src/platform/macos/screen_capturer/screen_capturer_sck_impl.mm`。
+   - **Windows**：基于 `windows` crate 封装 Windows Graphics Capture（WGC）与 DXGI Desktop Duplication，参考 CrossDesk `apps/desktop/src/platform/windows/screen_capturer/screen_capturer_wgc.cpp` 与 `screen_capturer_dxgi.cpp`。
+
+2. **`crates/together-codec`（低延迟 H.264 硬件编解码）**
+   - **macOS**：封装 VideoToolbox（`VTCompressionSession` / `VTDecompressionSession`），参考 MiniRTC `minirtc/src/media/video/encode/video_toolbox/video_toolbox_encoder.mm` 与 `decode/video_toolbox/video_toolbox_decoder.mm`。
+   - **Windows**：封装 Media Foundation（WMF）硬件 MFT，参考 MiniRTC `minirtc/src/media/video/encode/wmf/wmf_video_encoder.cpp` 与 `decode/wmf/`。
+   - 强制低延迟参数：禁用 B 帧（zero-reorder）、支持实时动态码率调整与按需请求 IDR 关键帧（PLI/FIR）。
+
+3. **`crates/together-video`（会话、控制信令与实时传输）**
+   - 负责视频会话生命周期、能力/分辨率/编码协商、帧分片与发送 pacing、丢帧超时恢复与关键帧请求、以及基于带宽与 RTT 的码率自适应。
+   - **控制信令**：复用 `oink-network` 已建立的加密 QUIC 连接，在 `oink-protocol` v1 registry 中以向后兼容方式追加 `Video*` 控制消息与能力位。
+   - **媒体传输演进路线**：首期采用"每帧一个单向 QUIC 流 + 过期帧主动 `reset`（防队头阻塞）"快速打通端到端链路；后续结合 MiniRTC 的 `qos/`、`fec/`、`paced_sender/` 设计，评估引入 QUIC Datagram + FEC 以进一步压低高丢包场景尾延迟。
+
+## 4. 原生渲染、任务切换器与长期能力
+
+- **原生视频渲染（不走 WebView）**：
+  - macOS 使用 `AVSampleBufferDisplayLayer` 或 `CAMetalLayer`（参考 CrossDesk `metal_video_renderer.mm`）挂载在原生视图上，避免图像拷贝进 Tauri WebView。
+  - Windows 使用 D3D11 SwapChain 直接呈现硬解输出的纹理。
+- **跨设备任务切换器（Task Switcher）**：
+  - 复用 `oink-routing::hotkey` 的全局热键机制与 `oink-locator` 的屏幕覆盖层绘制能力，弹出类似系统 `Cmd+Tab` / `Alt+Tab` 的设备切换面板，展示每台在线设备的低帧率实时缩略图。
+  - 选中**物理模式设备**时：通过类似 `jump_controls`（参考 `apps/oink/src-tauri/src/jump_controls.rs` 与焦点跳转能力）直接把键鼠焦点切到目标设备并高亮提示光标位置。
+  - 选中**投射模式设备**时：立即将对应原生视频会话窗口前置或切入当前屏幕全屏 Space，同时切换 `oink-routing` 输入路由。
+- **无显示器设备支持**：macOS 侧利用 `CGVirtualDisplay`，Windows 侧配套 IddCx 虚拟显示器驱动，确保无物理屏幕主机也能以原生高分辨率和 Retina/DPI 比例稳定采屏。
+- **长期演进（跨设备窗口级切换）**：各端定期上报本地顶层窗口列表（macOS `CGWindowListCopyWindowInfo` / Windows `EnumWindows`），在任务切换器中聚合为统一的跨机器窗口列表；选中远端窗口时自动激活目标窗口或支持单窗口裁剪流式投射。

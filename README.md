@@ -1,54 +1,67 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
-    <img alt="Oink — Oink Is Not only a KVM. Your computers, working as one." src=".github/assets/banner-light.png" width="860">
-  </picture>
-</p>
+# Together
 
-# Oink — Oink Is Not only a KVM
+**多台电脑像一台：键鼠共享 + 屏幕投射 + 任务切换式切换显示。**
 
-**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+Together 基于 [Oink](https://github.com/oinkvm/oink)（P2P 跨平台软件 KVM）深度演化而来，并参考 [CrossDesk](https://github.com/kunkundi/crossdesk) 与 [MiniRTC](https://github.com/kunkundi/minirtc) 的屏幕采集、硬件编解码与低延迟实时传输设计，旨在将多台 macOS 与 Windows 设备融合成一套统一的工作空间。
 
-Oink, short for "Oink Is Not only a KVM", is modern software that builds a peer-to-peer sharing network across multiple Windows and Mac computers. Use the keyboard, mouse and trackpad of any device to control any nearby device, with the same native feel everywhere; play the audio of several devices through the speakers or headphones connected to one of them; share the clipboard and drag and drop between devices; discover devices on the local network automatically; all traffic is encrypted by default.
+> [!IMPORTANT]
+> Together 是基于 Oink 修改的独立衍生开源项目，**并非 Oink 官方产品**，与 Oink 原作者及团队没有官方隶属关系。
 
-## Install
+## 当前状态（M0）
 
-Get installers and matching source from [GitHub Releases](https://github.com/oinkvm/oink/releases).
+目前仓库处于 **M0（Fork 与隔离基线）** 阶段：
 
-Supported operating systems and versions:
+- 功能上等同于 Oink v0.3.7 的局域网键鼠、触摸板、剪贴板、文件拖拽与音频共享，已完成运行期身份隔离（Bundle ID、mDNS 服务名 `_together._udp`、ALPN `together-wire/1` 与 `together-low/1`、默认端口 `47490`、数据与日志目录、Windows 服务与注册表标识），可与本机或局域网中的原版 Oink 共存而不冲突。
+- 已切断上游在线自动更新、赞助拉取与默认遥测上报通道。
+- 视频屏幕投射与跨设备任务切换器将在 **M1–M6** 逐步实现，详见 [架构设计](docs/together/ARCHITECTURE.md) 与 [开发路线图](docs/together/ROADMAP.md)。
 
-- **Mac:** Apple silicon (arm64), macOS 14.2+; Intel (x64), macOS 14.2+ (untested)
-- **Windows:** x64, Windows 10 version 1809 (build 17763) or later, or Windows 11. Windows 10 versions before 22H2 are untested. Windows 10 LTSC (such as LTSC 2019 / LTSC 2021) does not include the WebView2 Runtime; install the Microsoft Edge WebView2 Runtime (Evergreen) first: https://developer.microsoft.com/microsoft-edge/webview2/
+## 文档导航
 
-If SmartScreen says "Windows protected your PC", use **More info → Run anyway** only if offered. UAC may show an unknown publisher.
+- [英文说明 (README.en.md)](README.en.md)
+- [系统架构设计](docs/together/ARCHITECTURE.md)
+- [开发路线图](docs/together/ROADMAP.md)
+- [许可证与移植规范](docs/together/LICENSING.md)
+- [品牌与标识隔离清单](docs/together/rebrand-inventory.md)
+- [上游版本与同步指南](UPSTREAM.md)
+- [修改记录](MODIFICATIONS.md)
+- [致谢](ACKNOWLEDGEMENTS.md)
+- [Oink 原版文档存档](docs/upstream/oink/README.zh-CN.md)
 
-### Sponsor
+## 从源码构建与测试
 
-If this project helps you, consider sponsoring some of my AI subscription costs. Those tokens help make Oink better.
+依赖环境：
 
-<a href="https://ko-fi.com/hachiwii"><img alt="Ko-fi" src="https://ko-fi.com/img/githubbutton_sm.svg" height="36"></a>
+- Rust 工具链：由 [rust-toolchain.toml](rust-toolchain.toml) 锁定（`1.99.0`，含 `rustfmt`、`clippy`）
+- Node.js 与 npm：参考 [package.json](package.json)（`engines` 为 Node `24.14.1` / npm `11.11.0`；若本机小版本不同可使用 `--engine-strict=false`）
+- macOS 14.2+ 或 Windows 10 (1809+) / Windows 11
 
-## Contributing
+常用检查命令：
 
-This project does not accept pull requests without context, because there is no one to review the code. Please use [Issues](https://github.com/oinkvm/oink/issues) for all bug reports and feature requests. When you report a problem, please include your device environment, diagnostic data, steps to reproduce and your AI-assisted investigation's conclusions. Using Oink in real environments and sending feedback is the biggest contribution to this project.
+```bash
+# Rust 工作区检查与核心单元测试
+cargo check --workspace --all-targets
+cargo test -p oink-protocol -p oink-network -p oink-foundation -p oink-update -p oink-routing -p oink-display -p oink-autostart
 
-## FAQ
+# 前端依赖、类型检查与单元测试
+npm ci --engine-strict=false
+npm run -w apps/oink typecheck
+npm run -w apps/oink test
 
-**Is Oink based on, or compatible with, Deskflow?**\
-No. Oink is a project started completely from scratch. It uses its own peer-to-peer (not client–server) protocol and is not compatible with other software KVMs.
+# 打包与身份校验测试（Python）
+python3 -m unittest discover -s packaging/tests -p 'test_macos_content.py' -v
+```
 
-**Do I have to designate one device as the controller?**\
-No. Oink uses a peer-to-peer design: the keyboard and mouse connected to any device can control the other devices.
+> 提示：在同一台 Mac 上测试运行 Together 前，请先退出可能正在运行的原版 `Oink.app`，避免系统级输入捕获（Event Tap）相互竞争。
 
-**Can I share trackpad gestures?**\
-Yes, but trackpads on Windows have not been tested.
+## 致谢
 
-**Does it support clipboard sharing and drag and drop across operating systems?**\
-Yes. The clipboard is synced across devices automatically, and you can drag text, images and files directly from one device to another — even straight into apps such as Chrome.
+- **[Oink](https://github.com/oinkvm/oink)**（by Hachiwii）：本项目的代码主干，提供了高质量的 P2P 组网、输入状态机、布局模型、跨设备剪贴板/文件拖拽与音频传输实现。
+- **[CrossDesk](https://github.com/kunkundi/crossdesk)**（by kunkundi）：为屏幕采集（ScreenCaptureKit / WGC / DXGI）与远程桌面窗口交互体验提供了重要参考。
+- **[MiniRTC](https://github.com/kunkundi/minirtc)**（by kunkundi）：为低延迟硬件编解码（VideoToolbox / Media Foundation）、拥塞控制与前向纠错提供了重要参考。
+- **[oink-ui](https://github.com/oinkvm/oink-ui)**：桌面端界面组件库。
 
-**Do I need to buy a license for personal or commercial use?**\
-No. Oink is free software released under GPL-3.0-only with additional terms, so you can use it for any personal or commercial purpose without asking for any further license. If you distribute Oink or a modified version of it, you must provide the complete source code under the same license, keep the original author attribution and license notices, and mark your changes; under the additional terms you also may not use the Oink name to promote derived products. Modifying Oink only for your own use, without distributing it, carries none of these obligations.
+完整版本记录与致谢细节见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。
 
-## License
+## 许可证
 
-This project is licensed under [GPL-3.0-only](LICENSE) with [additional terms](LICENSE-ADDITIONAL-TERMS.md).
+Together 新增与修改部分以 [GPL-3.0-only](LICENSE) 发布，并继续遵守上游 Oink 的 [附加条款](LICENSE-ADDITIONAL-TERMS.md)（保留署名、显著标明修改、不使用 Oink 名义推广衍生产品）。第三方依赖声明见 [NOTICE](NOTICE) 与 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。

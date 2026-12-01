@@ -1,3 +1,13 @@
+Together
+Project: https://github.com/littepointR/together
+
+Together is a derivative work modified from Oink (https://github.com/oinkvm/oink),
+with screen-capture, hardware codec, and real-time transport design references from
+CrossDesk (https://github.com/kunkundi/crossdesk) and MiniRTC (https://github.com/kunkundi/minirtc).
+Together is not an official Oink product. See ACKNOWLEDGEMENTS.md and MODIFICATIONS.md.
+
+--- Upstream Oink NOTICE (retained verbatim) ---
+
 Oink — Oink Is Not only a KVM
 Project: https://github.com/oinkvm/oink
 Contact: builder@hachiwii.com
