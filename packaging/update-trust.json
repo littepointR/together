@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "repository": "oinkvm/oink",
+  "repository": "littepointR/together",
   "sources": [
-    "https://updates.oink.hachiwii.com"
+    "https://littepointr.github.io"
   ],
   "windows": [
     {
@@ -13,7 +13,7 @@
         "stable",
         "beta"
       ],
-      "enabled": true
+      "enabled": false
     }
   ],
   "mac": {
@@ -21,6 +21,6 @@
     "public_key": "GXJBpXvKswn0U4qeJvB67mDku0zedc4BSW3HyClk9ZA=",
     "sparkle_version": "2.9.6",
     "sparkle_archive_sha256": "52bf9e88cdd972fc0c81501377a880e90d47031bd8ca5462488f843e2609e192",
-    "enabled": true
+    "enabled": false
   }
 }

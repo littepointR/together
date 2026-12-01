@@ -92,7 +92,7 @@ class PublishedReleaseGuard(unittest.TestCase):
         self.path = Path(temporary.name) / 'event.json'
         self.live = dict(id=7, tag_name='v0.1.1', draft=False, prerelease=False, published_at='2026-10-20T20:04:19Z')
         self.event = dict(repository=dict(default_branch='main'), inputs=dict(release_tag='v0.1.1'))
-        environment = patch.dict(os.environ, dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY='oinkvm/oink',
+        environment = patch.dict(os.environ, dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY='littepointR/together',
             GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/main', GITHUB_EVENT_PATH=str(self.path)))
         environment.start()
         self.addCleanup(environment.stop)

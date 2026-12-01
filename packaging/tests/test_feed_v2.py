@@ -642,7 +642,7 @@ class SourceTests(unittest.TestCase):
     def test_sources_are_ordered_https_origins_with_deploy_targets(self):
         import deploy
         config = feed.read(ROOT / 'packaging/update-trust.json')
-        self.assertEqual(feed.sources(config), ['https://updates.oink.hachiwii.com'])
+        self.assertEqual(feed.sources(config), ['https://littepointr.github.io'])
         self.assertTrue(all(origin in deploy.DEPLOY_TARGETS for origin in config['sources']))
         for sources in [[], ['http://updates.oink.hachiwii.com'], ['https://updates.oink.hachiwii.com/'],
                         ['https://a.example', 'https://a.example'], ['https://user@a.example'], 'https://a.example']:

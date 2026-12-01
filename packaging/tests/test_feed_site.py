@@ -465,7 +465,7 @@ class SiteTests(unittest.TestCase):
 
 class TrustTests(unittest.TestCase):
     def test_disabled_is_explicit_and_enabled_missing_roots_is_an_error(self):
-        config = {'schema': 1, 'repository': 'oinkvm/oink', 'sources': [feed.BASE[:-1]],
+        config = {'schema': 1, 'repository': 'littepointR/together', 'sources': [feed.BASE[:-1]],
                   'windows': [{**copy.deepcopy(EPOCH), 'enabled': False, 'public_key': PUB}],
                   'mac': {'epoch': 'mac-2026-01', 'enabled': False, 'public_key': PUB}}
         with tempfile.TemporaryDirectory() as directory:

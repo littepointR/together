@@ -18,7 +18,7 @@ from sparkle import prepare
 ROOT = Path(__file__).resolve().parents[2]
 ACCOUNT = 'Oink-mac-2026-01'
 SECRET = 'SPARKLE_ED25519_PRIVATE_KEY'
-REPOSITORY = 'oinkvm/oink'
+REPOSITORY = 'littepointR/together'
 
 
 def private_run(command, **kwargs):

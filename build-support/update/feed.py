@@ -176,7 +176,7 @@ class NoRedirects(urllib.request.HTTPRedirectHandler):
 
 def trust(platform='windows'):
     config = read(ROOT / 'packaging/update-trust.json')
-    require(config['schema'] == 1 and config['repository'] == 'oinkvm/oink', 'trust_schema')
+    require(config['schema'] == 1 and config['repository'] == 'littepointR/together', 'trust_schema')
     sources(config)
     if platform == 'windows':
         require(config['windows'], 'platform_state')

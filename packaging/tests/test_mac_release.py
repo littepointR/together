@@ -80,7 +80,7 @@ class MacReleaseTests(unittest.TestCase):
             event = dict(repository=dict(default_branch='main'), inputs=dict(release_tag='v0.1.1'))
             path.write_text(json.dumps(event))
             env = dict(GITHUB_ACTIONS='true',GITHUB_EVENT_PATH=str(path),GITHUB_EVENT_NAME='workflow_dispatch',
-                       GITHUB_REF='refs/heads/main',GITHUB_REPOSITORY='oinkvm/oink')
+                       GITHUB_REF='refs/heads/main',GITHUB_REPOSITORY='littepointR/together')
             with patch.dict(os.environ,env), patch.object(M,'command',return_value=json.dumps(release).encode()):
                 M.published('v0.1.1')
             for change in [dict(draft=True), dict(prerelease=None), dict(published_at=None)]:

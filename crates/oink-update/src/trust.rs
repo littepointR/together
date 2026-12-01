@@ -32,6 +32,10 @@ const CONFIG: &[u8] = include_bytes!("../../../packaging/update-trust.json");
 
 /// Release qualification is independent of whether Sparkle was linked or a key installed.
 pub fn mac_enabled() -> bool {
+    #[cfg(not(feature = "test-feed"))]
+    if !crate::ONLINE_UPDATES_ENABLED {
+        return false;
+    }
     mac_configured(CONFIG).is_ok()
 }
 fn mac_configured(raw: &[u8]) -> Result<(), Error> {
@@ -121,7 +125,12 @@ pub fn compiled() -> Result<Roots, Error> {
         })
     }
     #[cfg(not(feature = "test-feed"))]
-    windows_configured(CONFIG)
+    {
+        if !crate::ONLINE_UPDATES_ENABLED {
+            return Err(Error::NotConfigured);
+        }
+        windows_configured(CONFIG)
+    }
 }
 #[cfg_attr(all(feature = "test-feed", not(test)), allow(dead_code))]
 fn windows_configured(raw: &[u8]) -> Result<Roots, Error> {
@@ -202,15 +211,15 @@ mod tests {
     fn sources_are_ordered_https_origins() {
         assert_eq!(
             configured_sources(CONFIG).unwrap()[0],
-            "https://updates.oink.hachiwii.com"
+            "https://littepointr.github.io"
         );
         let mut config: serde_json::Value = serde_json::from_slice(CONFIG).unwrap();
         for bad in [
             serde_json::json!([]),
-            serde_json::json!(["http://updates.oink.hachiwii.com"]),
-            serde_json::json!(["https://user@updates.oink.hachiwii.com"]),
-            serde_json::json!(["https://updates.oink.hachiwii.com/"]),
-            serde_json::json!(["https://updates.oink.hachiwii.com?x=1"]),
+            serde_json::json!(["http://littepointr.github.io"]),
+            serde_json::json!(["https://user@littepointr.github.io"]),
+            serde_json::json!(["https://littepointr.github.io/"]),
+            serde_json::json!(["https://littepointr.github.io?x=1"]),
         ] {
             config["sources"] = bad;
             assert!(configured_sources(&serde_json::to_vec(&config).unwrap()).is_err());

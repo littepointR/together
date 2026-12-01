@@ -51,7 +51,7 @@ pub(crate) fn feed_origin() -> &'static str {
     }
     #[cfg(not(feature = "test-feed"))]
     {
-        "https://updates.oink.hachiwii.com"
+        "https://github.com/littepointR/together/releases"
     }
 }
 

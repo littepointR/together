@@ -218,7 +218,7 @@ class PublishedRelease(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.event_path = self.root / 'event.json'
         self.output_path = self.root / 'output'
-        self.env = {'GITHUB_ACTIONS': 'true', 'GITHUB_EVENT_NAME': 'workflow_dispatch', 'GITHUB_REPOSITORY': 'oinkvm/oink',
+        self.env = {'GITHUB_ACTIONS': 'true', 'GITHUB_EVENT_NAME': 'workflow_dispatch', 'GITHUB_REPOSITORY': 'littepointR/together',
                     'GITHUB_REF': 'refs/heads/main',
                     'OINK_RELEASE_TAG': 'v1.0.0', 'GITHUB_EVENT_PATH': str(self.event_path),
                     'GITHUB_OUTPUT': str(self.root / 'github-output')}
