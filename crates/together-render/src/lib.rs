@@ -15,6 +15,17 @@ pub enum RenderError {
     CreateFailed,
 }
 
+/// 原生渲染窗口内容区在桌面坐标系（左上角原点、y 向下）中的几何位置与焦点状态。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WindowGeometry {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    pub active: bool,
+    pub fullscreen: bool,
+}
+
 #[cfg(target_os = "macos")]
 mod macos {
     use std::ffi::{CString, c_char, c_void};
@@ -25,7 +36,31 @@ mod macos {
 
     use together_media::PixelBuffer;
 
-    use crate::RenderError;
+    use crate::{RenderError, WindowGeometry};
+
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct FfiWindowGeometry {
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+        active: bool,
+        fullscreen: bool,
+    }
+
+    impl From<FfiWindowGeometry> for WindowGeometry {
+        fn from(value: FfiWindowGeometry) -> Self {
+            Self {
+                x: value.x,
+                y: value.y,
+                width: value.width,
+                height: value.height,
+                active: value.active,
+                fullscreen: value.fullscreen,
+            }
+        }
+    }
 
     unsafe extern "C" {
         fn together_render_app_init();
@@ -36,26 +71,35 @@ mod macos {
             w_pt: u32,
             h_pt: u32,
             on_close: extern "C" fn(*mut c_void),
+            on_geom: extern "C" fn(*mut c_void, FfiWindowGeometry),
             ctx: *mut c_void,
         ) -> *mut c_void;
         fn together_render_enqueue(win: *mut c_void, pixel_buffer: *mut c_void, pts_ns: i64);
         fn together_render_frames_enqueued(win: *mut c_void) -> u64;
         fn together_render_window_focus(win: *mut c_void);
         fn together_render_window_set_content_size(win: *mut c_void, w_pt: u32, h_pt: u32);
+        fn together_render_window_set_fullscreen(win: *mut c_void, fullscreen: bool);
+        fn together_render_window_geometry(win: *mut c_void, out_geom: *mut FfiWindowGeometry) -> bool;
         fn together_render_window_destroy(win: *mut c_void);
     }
 
     type CloseCallback = Box<dyn FnMut() + Send + 'static>;
+    type GeometryCallback = Box<dyn FnMut(WindowGeometry) + Send + 'static>;
+
+    struct Callbacks {
+        on_close: CloseCallback,
+        on_geom: GeometryCallback,
+    }
 
     extern "C" fn close_trampoline(ctx: *mut c_void) {
         if ctx.is_null() {
             return;
         }
         let result = catch_unwind(AssertUnwindSafe(|| {
-            // SAFETY: `ctx` 指向在 `together_render_window_destroy` 返回后才释放的 `Mutex<CloseCallback>`。
-            let cb_mutex = unsafe { &*(ctx as *const Mutex<CloseCallback>) };
+            // SAFETY: `ctx` 指向在 `together_render_window_destroy` 返回后才释放的 `Mutex<Callbacks>`。
+            let cb_mutex = unsafe { &*(ctx as *const Mutex<Callbacks>) };
             if let Ok(mut cb) = cb_mutex.lock() {
-                cb();
+                (cb.on_close)();
             }
         }));
         if let Err(payload) = result {
@@ -63,10 +107,26 @@ mod macos {
         }
     }
 
+    extern "C" fn geom_trampoline(ctx: *mut c_void, geom: FfiWindowGeometry) {
+        if ctx.is_null() {
+            return;
+        }
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            // SAFETY: `ctx` 指向在 `together_render_window_destroy` 返回后才释放的 `Mutex<Callbacks>`。
+            let cb_mutex = unsafe { &*(ctx as *const Mutex<Callbacks>) };
+            if let Ok(mut cb) = cb_mutex.lock() {
+                (cb.on_geom)(geom.into());
+            }
+        }));
+        if let Err(payload) = result {
+            tracing::error!("VideoWindow geometry callback panicked: {:?}", payload);
+        }
+    }
+
     /// 独立原生工具进程的应用事件循环辅助函数。
     ///
     /// 注意：`init` 与 `run` 必须在主线程调用（用于独立 CLI/测试工具；
-    /// 后续 M2 集成进 Tauri 时将直接使用窗口而不接管主事件循环）。
+    /// 集成进 Tauri 时将直接使用窗口而不接管主事件循环）。
     pub mod app {
         use super::{together_render_app_init, together_render_app_run, together_render_app_stop};
 
@@ -92,7 +152,7 @@ mod macos {
     /// 挂载 `AVSampleBufferDisplayLayer` 的原生 macOS 视频窗口。
     pub struct VideoWindow {
         handle: NonNull<c_void>,
-        cb_ctx: NonNull<Mutex<CloseCallback>>,
+        cb_ctx: NonNull<Mutex<Callbacks>>,
     }
 
     // SAFETY: 原生创建/销毁自动派发至主队列，帧提交通过内部串行队列同步。
@@ -108,9 +168,23 @@ mod macos {
             height_pt: u32,
             on_close: impl FnMut() + Send + 'static,
         ) -> Result<Self, RenderError> {
+            Self::new_with_callbacks(title, width_pt, height_pt, on_close, |_| {})
+        }
+
+        /// 创建原生视频窗口并监听关闭与内容区几何/焦点/全屏变化。
+        pub fn new_with_callbacks(
+            title: &str,
+            width_pt: u32,
+            height_pt: u32,
+            on_close: impl FnMut() + Send + 'static,
+            on_geometry: impl FnMut(WindowGeometry) + Send + 'static,
+        ) -> Result<Self, RenderError> {
             let c_title = CString::new(title).unwrap_or_else(|_| CString::new("Together").unwrap());
-            let boxed: CloseCallback = Box::new(on_close);
-            let cb_ptr = Box::into_raw(Box::new(Mutex::new(boxed)));
+            let callbacks = Callbacks {
+                on_close: Box::new(on_close),
+                on_geom: Box::new(on_geometry),
+            };
+            let cb_ptr = Box::into_raw(Box::new(Mutex::new(callbacks)));
             // SAFETY: 标题指针与回调上下文有效，销毁后才释放 `cb_ptr`。
             let ptr = unsafe {
                 together_render_window_create(
@@ -118,6 +192,7 @@ mod macos {
                     width_pt,
                     height_pt,
                     close_trampoline,
+                    geom_trampoline,
                     cb_ptr as *mut c_void,
                 )
             };
@@ -156,6 +231,27 @@ mod macos {
             // SAFETY: `self.handle` 在生命周期内有效；原生层通过主队列安全调整尺寸。
             unsafe { together_render_window_set_content_size(self.handle.as_ptr(), width_pt, height_pt) }
         }
+
+        /// 进入或退出原生 macOS 全屏 Space。
+        pub fn set_fullscreen(&self, fullscreen: bool) {
+            // SAFETY: `self.handle` 在生命周期内有效；原生层通过主队列安全切换全屏状态。
+            unsafe { together_render_window_set_fullscreen(self.handle.as_ptr(), fullscreen) }
+        }
+
+        /// 读取缓存的窗口内容区 Quartz 几何信息与焦点/全屏状态。
+        pub fn geometry(&self) -> Option<WindowGeometry> {
+            let mut raw = FfiWindowGeometry {
+                x: 0.0,
+                y: 0.0,
+                width: 0.0,
+                height: 0.0,
+                active: false,
+                fullscreen: false,
+            };
+            // SAFETY: `self.handle` 在生命周期内有效；`out_geom` 指向有效栈变量。
+            let ok = unsafe { together_render_window_geometry(self.handle.as_ptr(), &mut raw) };
+            ok.then(|| raw.into())
+        }
     }
 
     impl Drop for VideoWindow {
@@ -172,6 +268,7 @@ mod macos {
         fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
             f.debug_struct("VideoWindow")
                 .field("frames_enqueued", &self.frames_enqueued())
+                .field("geometry", &self.geometry())
                 .finish()
         }
     }
@@ -182,7 +279,7 @@ pub use macos::{VideoWindow, app};
 
 #[cfg(not(target_os = "macos"))]
 mod unsupported {
-    use crate::RenderError;
+    use crate::{RenderError, WindowGeometry};
 
     /// 非 macOS 平台上的事件循环占位模块。
     pub mod app {
@@ -209,6 +306,17 @@ mod unsupported {
             Err(RenderError::Unsupported)
         }
 
+        /// 当前平台未实现，固定返回 `Unsupported`。
+        pub fn new_with_callbacks(
+            _title: &str,
+            _width_pt: u32,
+            _height_pt: u32,
+            _on_close: impl FnMut() + Send + 'static,
+            _on_geometry: impl FnMut(WindowGeometry) + Send + 'static,
+        ) -> Result<Self, RenderError> {
+            Err(RenderError::Unsupported)
+        }
+
         /// 已入队帧数占位实现。
         pub fn frames_enqueued(&self) -> u64 {
             0
@@ -219,6 +327,14 @@ mod unsupported {
 
         /// 调整窗口尺寸占位实现。
         pub fn set_content_size(&self, _width_pt: u32, _height_pt: u32) {}
+
+        /// 全屏切换占位实现。
+        pub fn set_fullscreen(&self, _fullscreen: bool) {}
+
+        /// 窗口几何查询占位实现。
+        pub fn geometry(&self) -> Option<WindowGeometry> {
+            None
+        }
     }
 }
 

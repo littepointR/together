@@ -16,6 +16,7 @@ pub mod arrangement;
 pub mod layout;
 #[cfg(target_os = "macos")]
 mod macos;
+pub mod portal;
 pub mod projection;
 pub mod wallpaper;
 #[cfg(windows)]

@@ -74,7 +74,7 @@ mod platform {
     use std::time::Instant;
 
     use together_codec::{CodecError, DecodedFrame, H264Decoder};
-    use together_render::VideoWindow;
+    use together_render::{VideoWindow, WindowGeometry};
 
     use super::{
         FEEDBACK_FRAME_INTERVAL, FEEDBACK_TIME_INTERVAL, FrameReassembler, ReceiveOutcome, ReceiverConfig, RenderSink,
@@ -121,12 +121,21 @@ mod platform {
 
     impl VideoReceiver {
         /// 初始化硬件解码器与可选原生渲染窗口。
-        pub fn new(config: ReceiverConfig, mut on_close: impl FnMut() + Send + 'static) -> Result<Self, VideoError> {
+        pub fn new(config: ReceiverConfig, on_close: impl FnMut() + Send + 'static) -> Result<Self, VideoError> {
+            Self::new_with_callbacks(config, on_close, |_| {})
+        }
+
+        /// 初始化硬件解码器与可选原生渲染窗口，同时接收窗口几何与焦点变化回调。
+        pub fn new_with_callbacks(
+            config: ReceiverConfig,
+            mut on_close: impl FnMut() + Send + 'static,
+            on_geometry: impl FnMut(WindowGeometry) + Send + 'static,
+        ) -> Result<Self, VideoError> {
             let window_closed = Arc::new(AtomicBool::new(false));
             let closed_cb = Arc::clone(&window_closed);
             let window = match config.render_sink {
                 RenderSink::Window => {
-                    let win = VideoWindow::new(
+                    let win = VideoWindow::new_with_callbacks(
                         &config.title,
                         config.width_pt.max(160),
                         config.height_pt.max(120),
@@ -134,6 +143,7 @@ mod platform {
                             closed_cb.store(true, Ordering::Release);
                             on_close();
                         },
+                        on_geometry,
                     )?;
                     Some(Arc::new(win))
                 }
@@ -268,6 +278,18 @@ mod platform {
                 win.set_content_size(width_pt, height_pt);
             }
         }
+
+        /// 切换原生窗口全屏 Space 状态（Headless 模式为空操作）。
+        pub fn set_fullscreen(&self, fullscreen: bool) {
+            if let Some(win) = &self.window {
+                win.set_fullscreen(fullscreen);
+            }
+        }
+
+        /// 读取原生窗口当前内容区几何信息（Headless 模式返回 `None`）。
+        pub fn window_geometry(&self) -> Option<WindowGeometry> {
+            self.window.as_ref().and_then(|win| win.geometry())
+        }
     }
 }
 
@@ -276,7 +298,7 @@ mod platform {
     use std::time::Instant;
 
     use super::{ReceiveOutcome, ReceiverConfig};
-    use crate::{VideoError, wire::VideoChunkSpec};
+    use crate::{VideoError, WindowGeometry, wire::VideoChunkSpec};
 
     /// 非 macOS 平台上的接收端占位实现（将在 M5 接入 Windows 解码与渲染）。
     #[derive(Debug)]
@@ -285,6 +307,13 @@ mod platform {
     impl VideoReceiver {
         /// 初始化接收端（当前平台尚未实现）。
         pub fn new(_config: ReceiverConfig, _on_close: impl FnMut() + Send + 'static) -> Result<Self, VideoError> {
+            Err(VideoError::Unsupported)
+        }
+        pub fn new_with_callbacks(
+            _config: ReceiverConfig,
+            _on_close: impl FnMut() + Send + 'static,
+            _on_geometry: impl FnMut(WindowGeometry) + Send + 'static,
+        ) -> Result<Self, VideoError> {
             Err(VideoError::Unsupported)
         }
         pub fn push_chunk(&mut self, _chunk: &VideoChunkSpec, _now: Instant) -> Result<ReceiveOutcome, VideoError> {
@@ -301,6 +330,10 @@ mod platform {
         }
         pub fn focus(&self) {}
         pub fn set_content_size(&self, _width_pt: u32, _height_pt: u32) {}
+        pub fn set_fullscreen(&self, _fullscreen: bool) {}
+        pub fn window_geometry(&self) -> Option<WindowGeometry> {
+            None
+        }
     }
 }
 
