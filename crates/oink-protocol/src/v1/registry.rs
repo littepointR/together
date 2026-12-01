@@ -130,6 +130,7 @@ pub const CAPABILITIES: &[&str] = &[
     "oink.cloud-file-links/1",
     "oink.input.lock-remote-windows/1",
     "oink.auto-unlock.sync/1",
+    "together.video/1",
 ];
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct Stream {
@@ -189,6 +190,15 @@ pub const STREAMS: &[Stream] = &[
         "LayoutProfilesV2",
         1,
         &["oink.group/1", "oink.layout.profiles/2"],
+        false,
+        false,
+        true
+    ),
+    stream!(
+        16,
+        "V0",
+        1,
+        &["together.video/1"],
         false,
         false,
         true

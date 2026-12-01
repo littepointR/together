@@ -196,6 +196,7 @@ impl QueueSpec {
             StreamKind::Config => (Self::new(16, 384), Self::new(16, 384)),
             StreamKind::Clipboard => (Self::new(16, 64), Self::new(16, 64)),
             StreamKind::Diagnostics => (Self::new(32, 64), Self::new(32, 64)),
+            StreamKind::Video => (Self::new(128, 128), Self::new(128, 128)),
             _ => (Self::new(8, 64), Self::new(8, 64)),
         }
     }

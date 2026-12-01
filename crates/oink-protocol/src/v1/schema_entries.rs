@@ -282,6 +282,13 @@ dto_schemas! {
     TargetTransform,
     WallpaperSet,
     SavedCustomKeymap,
+    VideoOpen,
+    VideoReady,
+    VideoClose,
+    VideoChunk,
+    VideoFeedback,
+    VideoRequestKeyframe,
+    VideoResize,
 }
 enum_schemas! {
     MouseButtonKind,GestureKind,GesturePhase,SwipeAxis,
@@ -337,6 +344,8 @@ enum_schemas! {
     SpeakerActivity,
     SpeedMode,
     VolumeKey,
+    VideoCodecKind,
+    VideoStopReason,
 }
 
 #[cfg(test)]

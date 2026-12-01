@@ -59,7 +59,8 @@
     "oink.power/1",
     "oink.cloud-file-links/1",
     "oink.input.lock-remote-windows/1",
-    "oink.auto-unlock.sync/1"
+    "oink.auto-unlock.sync/1",
+    "together.video/1"
   ],
   "diagnostic_events": [
     "protocol-violation/1",
@@ -3794,6 +3795,48 @@
         [
           2,
           "Mute"
+        ]
+      ]
+    ],
+    [
+      "VideoCodecKind",
+      [
+        [
+          1,
+          "H264"
+        ]
+      ]
+    ],
+    [
+      "VideoStopReason",
+      [
+        [
+          0,
+          "UserRequested"
+        ],
+        [
+          1,
+          "ViewerClosed"
+        ],
+        [
+          2,
+          "PermissionDenied"
+        ],
+        [
+          3,
+          "CaptureUnavailable"
+        ],
+        [
+          4,
+          "Unsupported"
+        ],
+        [
+          5,
+          "Busy"
+        ],
+        [
+          6,
+          "InternalError"
         ]
       ]
     ]
@@ -12800,6 +12843,326 @@
         ],
         "name": "ControlSyncUnlock"
       }
+    },
+    {
+      "capabilities": [
+        "together.video/1"
+      ],
+      "id": 5120,
+      "name": "VideoOpen",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "session_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "display_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 3,
+            "name": "max_width",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 4,
+            "name": "max_height",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 5,
+            "name": "fps",
+            "shape": "u8"
+          },
+          {
+            "absence": "required",
+            "key": 6,
+            "name": "codec",
+            "shape": "VideoCodecKind"
+          }
+        ],
+        "name": "VideoOpen"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1"
+      ],
+      "id": 5121,
+      "name": "VideoReady",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "session_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "display_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 3,
+            "name": "width",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 4,
+            "name": "height",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 5,
+            "name": "fps",
+            "shape": "u8"
+          },
+          {
+            "absence": "required",
+            "key": 6,
+            "name": "codec",
+            "shape": "VideoCodecKind"
+          }
+        ],
+        "name": "VideoReady"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1"
+      ],
+      "id": 5122,
+      "name": "VideoClose",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "session_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "reason",
+            "shape": "VideoStopReason"
+          }
+        ],
+        "name": "VideoClose"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1"
+      ],
+      "id": 5123,
+      "name": "VideoChunk",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "session_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "frame_id",
+            "shape": "u64"
+          },
+          {
+            "absence": "required",
+            "key": 3,
+            "name": "pts_ns",
+            "shape": "u64"
+          },
+          {
+            "absence": "required",
+            "key": 4,
+            "name": "keyframe",
+            "shape": "bool"
+          },
+          {
+            "absence": "required",
+            "key": 5,
+            "name": "chunk_index",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 6,
+            "name": "chunk_count",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 7,
+            "name": "payload",
+            "shape": "Bytes<12288>"
+          }
+        ],
+        "name": "VideoChunk"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1"
+      ],
+      "id": 5124,
+      "name": "VideoFeedback",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "session_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "acked_frame_id",
+            "shape": "u64"
+          },
+          {
+            "absence": "required",
+            "key": 3,
+            "name": "target_bitrate_bps",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 4,
+            "name": "queue_depth",
+            "shape": "u16"
+          }
+        ],
+        "name": "VideoFeedback"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1"
+      ],
+      "id": 5125,
+      "name": "VideoRequestKeyframe",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "session_id",
+            "shape": "u32"
+          }
+        ],
+        "name": "VideoRequestKeyframe"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1"
+      ],
+      "id": 5126,
+      "name": "VideoResize",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "session_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "width",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 3,
+            "name": "height",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 4,
+            "name": "fps",
+            "shape": "u8"
+          }
+        ],
+        "name": "VideoResize"
+      }
     }
   ],
   "open_enums": [
@@ -13728,51 +14091,51 @@
   "reserved_messages": [
     [
       269,
-      "ApplicationFocus: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "ApplicationFocus: 已退役，不得复用"
     ],
     [
       1792,
-      "AimOpen: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "AimOpen: 已退役，不得复用"
     ],
     [
       1793,
-      "AimJoined: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "AimJoined: 已退役，不得复用"
     ],
     [
       1794,
-      "AimDeclined: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "AimDeclined: 已退役，不得复用"
     ],
     [
       1795,
-      "AimState: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "AimState: 已退役，不得复用"
     ],
     [
       1796,
-      "AimClick: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "AimClick: 已退役，不得复用"
     ],
     [
       1797,
-      "AimClose: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "AimClose: 已退役，不得复用"
     ],
     [
       4353,
-      "ProjectionMode: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "ProjectionMode: 已退役，不得复用"
     ],
     [
       4354,
-      "ProjectionGesture: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "ProjectionGesture: 已退役，不得复用"
     ],
     [
       261,
-      "ControlIdentifyScreens: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "ControlIdentifyScreens: 已退役，不得复用"
     ],
     [
       3,
-      "StreamOpened: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "StreamOpened: 已退役，不得复用"
     ],
     [
       2561,
-      "DiagnosticsGoodbye: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "DiagnosticsGoodbye: 已退役，不得复用"
     ],
     [
       1024,
@@ -13807,7 +14170,7 @@
     ],
     [
       7,
-      "A0: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
+      "A0: 已退役，不得复用"
     ]
   ],
   "revision": "2026-10-15-ui-freeze",
@@ -27693,6 +28056,221 @@
         }
       ],
       "name": "SavedCustomKeymap"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "session_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "display_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "max_width",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 4,
+          "name": "max_height",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 5,
+          "name": "fps",
+          "shape": "u8"
+        },
+        {
+          "absence": "required",
+          "key": 6,
+          "name": "codec",
+          "shape": "VideoCodecKind"
+        }
+      ],
+      "name": "VideoOpen"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "session_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "display_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "width",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 4,
+          "name": "height",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 5,
+          "name": "fps",
+          "shape": "u8"
+        },
+        {
+          "absence": "required",
+          "key": 6,
+          "name": "codec",
+          "shape": "VideoCodecKind"
+        }
+      ],
+      "name": "VideoReady"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "session_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "reason",
+          "shape": "VideoStopReason"
+        }
+      ],
+      "name": "VideoClose"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "session_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "frame_id",
+          "shape": "u64"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "pts_ns",
+          "shape": "u64"
+        },
+        {
+          "absence": "required",
+          "key": 4,
+          "name": "keyframe",
+          "shape": "bool"
+        },
+        {
+          "absence": "required",
+          "key": 5,
+          "name": "chunk_index",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 6,
+          "name": "chunk_count",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 7,
+          "name": "payload",
+          "shape": "Bytes<12288>"
+        }
+      ],
+      "name": "VideoChunk"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "session_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "acked_frame_id",
+          "shape": "u64"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "target_bitrate_bps",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 4,
+          "name": "queue_depth",
+          "shape": "u16"
+        }
+      ],
+      "name": "VideoFeedback"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "session_id",
+          "shape": "u32"
+        }
+      ],
+      "name": "VideoRequestKeyframe"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "session_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "width",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "height",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 4,
+          "name": "fps",
+          "shape": "u8"
+        }
+      ],
+      "name": "VideoResize"
     }
   ],
   "streams": [
@@ -27850,6 +28428,17 @@
       "kind": 14,
       "low": true,
       "name": "LayoutProfilesV2",
+      "priority": 1,
+      "reliable": false
+    },
+    {
+      "capabilities": [
+        "together.video/1"
+      ],
+      "datagram": false,
+      "kind": 16,
+      "low": true,
+      "name": "V0",
       "priority": 1,
       "reliable": false
     }

@@ -7,7 +7,7 @@ use std::{
     collections::HashSet,
     sync::{
         OnceLock,
-        atomic::{AtomicBool, AtomicU16, Ordering},
+        atomic::{AtomicBool, AtomicU32, Ordering},
     },
 };
 use tokio::sync::{Notify, mpsc, oneshot};
@@ -76,7 +76,7 @@ pub(super) struct Shared {
     pub hub: Arc<super::tcp::Hub>,
     pub pool: OnceLock<Arc<super::tcp::LowPool>>,
     dialing: ArcSwap<HashSet<DeviceId>>,
-    registered: AtomicU16,
+    registered: AtomicU32,
 }
 impl std::fmt::Debug for Shared {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -153,7 +153,7 @@ impl LinkLayer {
             counters: ArcSwap::from_pointee(Vec::new()),
             activity: Arc::new(crate::activity::Activity::default()),
             dialing: ArcSwap::from_pointee(HashSet::new()),
-            registered: AtomicU16::new(0),
+            registered: AtomicU32::new(0),
         });
         let owner = shared.clone();
         std::thread::Builder::new()
@@ -213,10 +213,10 @@ impl LinkLayer {
         }
     }
     pub(super) fn register_port(&self, kinds: &[StreamKind]) -> ModulePort {
-        let mut bits = 0u16;
+        let mut bits = 0u32;
         for kind in kinds {
             assert!(kind.is_business(), "private stream kind");
-            let bit = 1u16 << (*kind as u8);
+            let bit = 1u32 << (*kind as u8);
             assert_eq!(bits & bit, 0, "duplicate stream kind");
             bits |= bit;
         }
@@ -317,7 +317,7 @@ mod config_order_tests {
             hub: Arc::new(super::super::tcp::Hub::new(wake)),
             pool: OnceLock::new(),
             dialing: ArcSwap::from_pointee(HashSet::new()),
-            registered: AtomicU16::new(0),
+            registered: AtomicU32::new(0),
         };
         (LinkLayer(Arc::new(shared)), receive)
     }

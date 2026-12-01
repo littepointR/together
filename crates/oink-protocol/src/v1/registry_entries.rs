@@ -188,4 +188,11 @@ message_registry! {
     0x1303 => ControlUnlockQuery(ControlUnlockQuery), [Route {kind:3, transport:Transport::Reliable, extra_capabilities:&[]}], ["oink.input/1", "oink.auto-unlock/1"], Suspend;
     0x1304 => ControlUnlockReply(ControlUnlockReply), [Route {kind:3, transport:Transport::Reliable, extra_capabilities:&[]}], ["oink.input/1", "oink.auto-unlock/1"], Suspend;
     0x1305 => ControlSyncUnlock(ControlSyncUnlock), [Route {kind:3, transport:Transport::Reliable, extra_capabilities:&[]}], ["oink.input/1", "oink.auto-unlock/1", "oink.auto-unlock.sync/1"], Suspend;
+    0x1400 => VideoOpen(VideoOpen), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
+    0x1401 => VideoReady(VideoReady), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
+    0x1402 => VideoClose(VideoClose), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
+    0x1403 => VideoChunk(VideoChunk), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
+    0x1404 => VideoFeedback(VideoFeedback), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
+    0x1405 => VideoRequestKeyframe(VideoRequestKeyframe), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
+    0x1406 => VideoResize(VideoResize), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
 }

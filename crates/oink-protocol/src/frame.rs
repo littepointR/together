@@ -55,6 +55,8 @@ pub enum StreamKind {
     LayoutProfiles = 13,
     LayoutProfilesV2 = 14,
     LayoutProfilesV3 = 15,
+    /// P1: Together real-time screen video stream (`together.video/1`).
+    Video = 16,
 }
 
 impl StreamKind {
@@ -74,6 +76,7 @@ impl StreamKind {
             13 => Self::LayoutProfiles,
             14 => Self::LayoutProfilesV2,
             15 => Self::LayoutProfilesV3,
+            16 => Self::Video,
             _ => return None,
         })
     }
