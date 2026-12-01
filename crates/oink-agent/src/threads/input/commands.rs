@@ -52,6 +52,7 @@ fn state_key(command: &InputCommand) -> Option<StateKey> {
         | AbortUpdate { .. }
         | LockFocusTo { .. }
         | MovePointerTo(_)
+        | FocusProjectedPortal { .. }
         | ReturnPointerHome
         | DiagnosticsSnapshot
         | Outbound { .. }

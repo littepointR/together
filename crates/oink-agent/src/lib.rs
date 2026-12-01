@@ -35,6 +35,7 @@ pub mod paste_file;
 pub mod prelogin;
 mod projection;
 pub mod remote;
+pub mod switcher;
 pub mod telemetry;
 mod usage_days;
 pub mod video;

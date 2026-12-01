@@ -41,6 +41,7 @@ import { UpgradeButton, UpgradeDialog } from './window/Upgrade';
 import { PackageDropArea, usePackageDrag } from './window/PackageDrop';
 import { PromoArea } from './window/PromoArea';
 import { StatusNotices } from './window/StatusNotices';
+import { TaskSwitcherOverlay } from './switcher/TaskSwitcherOverlay';
 import { observePanel } from './window/panel';
 import { revealWhenReady } from './window/ready';
 import { Onboarding, OnboardingLanguage } from './onboarding/Onboarding';
@@ -777,6 +778,7 @@ export function App() {
             void (d.group === 'self' ? api.leaveGroup() : api.removeMember(d.id)).then(() => setLeaveId(null)).catch(fail); }}/>
       </>}
       <AddressDialog device={address.device} addresses={address.addresses} container={winEl} pending={address.pending} problem={address.problem} onCancel={address.cancel} onConfirm={(d,ip,port)=>{void address.save(d,ip,port);}}/>
+      <TaskSwitcherOverlay state={state.taskSwitcher} onSelect={index => { void api.taskSwitcherCommit(index).catch(e => toast.danger({ title: tr('切换设备失败'), description: failureText(e) })); }} onCancel={() => { void api.taskSwitcherCancel().catch(e => toast.danger({ title: tr('取消切换失败'), description: failureText(e) })); }}/>
       <Confirmer />{winEl && <Toaster container={winEl} position="bottom-right" mobilePosition="bottom-right" max={3} />}
     </div>
   </OinkProvider>;

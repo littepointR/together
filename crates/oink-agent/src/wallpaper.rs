@@ -230,6 +230,17 @@ pub(crate) fn list(node: &Node) -> Vec<api::ScreenWallpaper> {
     lock(&node.inner.wallpaper.store).list(node.inner.me)
 }
 
+/// 获取指定设备（本机或在线对端）主屏幕/第一张已同步壁纸的内容哈希与 JPEG 字节。
+pub(crate) fn primary_jpeg(node: &Node, device: DeviceId) -> Option<(String, Vec<u8>)> {
+    let store = lock(&node.inner.wallpaper.store);
+    let entries = if device == node.inner.me {
+        store.local.as_deref()?
+    } else {
+        store.remote.get(&device).map(Vec::as_slice)?
+    };
+    entries.first().map(|e| (e.rev.clone(), e.jpeg.clone()))
+}
+
 pub(crate) fn start_link_runtime(node: Node, mut port: ModulePort) -> anyhow::Result<tokio::task::JoinHandle<()>> {
     let links = node.links()?;
     let group = node.link_config()?;

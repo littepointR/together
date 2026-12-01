@@ -928,6 +928,18 @@ impl AgentApi for RemoteApi {
     fn set_screen_view_fullscreen(&self, session_id: u32, fullscreen: bool) -> ApiResult<ScreenViewSession> {
         self.call(Request::SetScreenViewFullscreen { session_id, fullscreen })
     }
+    fn task_switcher_state(&self) -> ApiResult<TaskSwitcherState> {
+        self.call(Request::TaskSwitcherState)
+    }
+    fn task_switcher_step(&self, reverse: bool) -> ApiResult<TaskSwitcherState> {
+        self.call(Request::TaskSwitcherStep { reverse })
+    }
+    fn task_switcher_commit(&self, index: Option<usize>) -> ApiResult<TaskSwitcherState> {
+        self.call(Request::TaskSwitcherCommit { index })
+    }
+    fn task_switcher_cancel(&self) -> ApiResult<TaskSwitcherState> {
+        self.call(Request::TaskSwitcherCancel)
+    }
     fn subscribe(&self, sink: EventSink) -> SubscriptionId {
         let id = self.inner.next_sink.fetch_add(1, Ordering::Relaxed);
         lock(&self.inner.sinks).push((id, sink));

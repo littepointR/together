@@ -55,6 +55,7 @@ pub(crate) fn effective(saved: Option<Vec<Hotkey>>, slots: &BTreeMap<DeviceId, O
         HotkeyAction::ToggleMicrophoneMute,
         HotkeyAction::LockRemoteWindows,
         HotkeyAction::MovePointerNext,
+        HotkeyAction::TaskSwitcher,
     ] {
         if !saved.iter().any(|h| h.action == action) {
             saved.push(
@@ -409,6 +410,11 @@ impl Node {
                 }
                 Ok(())
             }
+            HotkeyAction::TaskSwitcher => {
+                tracing::info!("hotkey: step and commit task switcher");
+                crate::switcher::step_and_commit_once(self);
+                Ok(())
+            }
             HotkeyAction::LockFocus => {
                 // The router already requested the toggle at physical key-down,
                 // using that exact focus epoch. This event is notification only.
@@ -744,6 +750,12 @@ mod tests {
                 .all(|h| h.enabled)
         );
         assert_eq!(configured(None), crate::agent_api::default_hotkeys());
+        let switcher = configured(None)
+            .into_iter()
+            .find(|h| h.action == HotkeyAction::TaskSwitcher)
+            .unwrap();
+        assert!(switcher.enabled);
+        assert_eq!(switcher.keys, ["Ctrl", "Alt", "Tab"]);
         assert!(validate(&list).is_ok());
         let dup = [
             hk(HotkeyAction::LockFocus, &["Ctrl", "Alt", "L"], true),

@@ -121,6 +121,11 @@ export const api = {
   closeScreenView: (session_id: number) => call<null>("close_screen_view", { session_id }),
   setScreenViewFullscreen: (session_id: number, fullscreen: boolean) =>
     call<T.ScreenViewSession>("set_screen_view_fullscreen", { session_id, fullscreen }),
+  taskSwitcherState: () => call<T.TaskSwitcherState>("task_switcher_state"),
+  taskSwitcherStep: (reverse = false) => call<T.TaskSwitcherState>("task_switcher_step", { reverse }),
+  taskSwitcherCommit: (index?: number) =>
+    call<T.TaskSwitcherState>("task_switcher_commit", index === undefined ? {} : { index }),
+  taskSwitcherCancel: () => call<T.TaskSwitcherState>("task_switcher_cancel"),
 
 };
 

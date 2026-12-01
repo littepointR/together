@@ -79,6 +79,9 @@ pub enum InputCommand {
     },
     ReturnPointerHome,
     MovePointerTo(oink_foundation::DeviceId),
+    FocusProjectedPortal {
+        session_id: u32,
+    },
     GameMode(GameMode),
     KeyboardDisabled(bool),
     PeerAdmission(PeerAdmission),
@@ -478,6 +481,9 @@ impl InputThread {
     }
     pub fn set_projected_portals(&self, portals: Vec<oink_routing::ProjectedPortal>) {
         self.send(InputCommand::ProjectedPortals(portals));
+    }
+    pub fn focus_projected_portal(&self, session_id: u32) {
+        self.send(InputCommand::FocusProjectedPortal { session_id });
     }
     pub(crate) fn source_start(&self) -> oink_clipboard::dnd::SourceStart {
         self.source_start.clone()

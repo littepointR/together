@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, act } from '@testing-library/react';
-import { ShortcutRecorder, spokenKeys } from './Shortcuts';
+import { DEFAULT_SHORTCUTS, ShortcutRecorder, shortcutId, spokenKeys } from './Shortcuts';
 import { setLanguage } from '../i18n';
 import { readFileSync } from 'node:fs';
 const appCss = readFileSync('src/app.css', 'utf8');
@@ -54,5 +54,25 @@ describe('mouse shortcut recorder', () => {
     expect(spokenKeys('win','Control+Mouse4')).not.toContain('Mouse4');
     expect(spokenKeys('mac','Mouse3')).not.toContain('Mouse3');
     expect(spokenKeys('mac','Mouse5')).not.toContain('Mouse5');
+  });
+  it('registers Control+Alt+Tab default for taskSwitcher and records Tab only when modifiers are held', () => {
+    expect(DEFAULT_SHORTCUTS.taskSwitcher).toEqual({ on: true, keys: 'Control+Alt+Tab' });
+    expect(shortcutId({ action: 'task_switcher', enabled: true, keys: ['Ctrl', 'Alt', 'Tab'] })).toBe('taskSwitcher');
+
+    const change = vi.fn();
+    const reject = vi.fn();
+    render(<ShortcutRecorder platform="mac" value="" onChange={change} onReject={reject} label="switcher"/>);
+    const btn = screen.getByRole('button');
+
+    // Bare Tab exits recording without changing or rejecting.
+    fireEvent.click(btn);
+    fireEvent.keyDown(btn, { key: 'Tab', code: 'Tab' });
+    expect(change).not.toHaveBeenCalled();
+    expect(reject).not.toHaveBeenCalled();
+
+    // Holding Control+Alt with Tab records the chord cleanly.
+    fireEvent.click(btn);
+    fireEvent.keyDown(btn, { key: 'Tab', code: 'Tab', ctrlKey: true, altKey: true });
+    expect(change).toHaveBeenCalledWith('Control+Alt+Tab');
   });
 });

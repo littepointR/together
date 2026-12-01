@@ -49,9 +49,10 @@ export interface AgentState {
   wallpapers: Record<string, string>;
   layoutProfiles: LayoutProfilesState | null;
   screenViews: T.ScreenViewSession[];
+  taskSwitcher: T.TaskSwitcherState | null;
   /** @deprecated Legacy bottom-centred backend notice; new code must use the in-app oink-ui toast instead. */
 }
-const initial = (): AgentState => ({ launch: null, diagnostics: null, update: null, localPreferences: null, report:null, boot: null, cards: null, blocked: null, overview: null, layout: null, network: null, nearby: null, pairings: null, pairingEvents: [], input: null, clipboard: null, audio: null, microphonePlugin:null, permissions: [], fileProvider: null, receivedFiles:null, wallpapers: {}, layoutProfiles: null, screenViews: [] });
+const initial = (): AgentState => ({ launch: null, diagnostics: null, update: null, localPreferences: null, report:null, boot: null, cards: null, blocked: null, overview: null, layout: null, network: null, nearby: null, pairings: null, pairingEvents: [], input: null, clipboard: null, audio: null, microphonePlugin:null, permissions: [], fileProvider: null, receivedFiles:null, wallpapers: {}, layoutProfiles: null, screenViews: [], taskSwitcher: null });
 
 /** A stream belongs to one subscription; a late query cannot select another stream. */
 export function acceptSnapshot<T extends { stream: string; revision: string }>(current: T | null, incoming: T): T | null {
@@ -181,6 +182,7 @@ export function createAgentStore() {
       case 'layout_profiles': return adoptProfiles(event.data);
       case 'layout_profile_operation': return adoptProfiles(event.data.state);
       case 'screen_views_changed': return adopt('screenViews', event.data);
+      case 'task_switcher_changed': return adopt('taskSwitcher', event.data);
 
     }
   };
@@ -283,6 +285,7 @@ export function start(view = 'main'): Promise<void> {
         agent.refresh('network', api.networkInfo), agent.refresh('nearby', pairingApi.nearby), agent.refresh('pairings', pairingApi.pairings),
         agent.refresh('wallpapers', async () => Object.fromEntries((await api.wallpapers(true)).map(w => [`${w.key.device}:${w.key.display}`, w.image]))),
         agent.refresh('screenViews', () => api.screenViews().catch(() => [])),
+        agent.refresh('taskSwitcher', () => api.taskSwitcherState().catch(() => null)),
       ]);
       await settle([
         agent.refresh('launch', api.launchAtLoginStatus), agent.refresh('localPreferences', () => call<import('../settings/model').LocalPreferences>('ui_preferences')), agent.refresh('report',()=>call<import('../settings/model').ReportStatus>('report_status')), agent.refresh('cards', api.deviceCards),

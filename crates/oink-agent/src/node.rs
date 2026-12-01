@@ -149,16 +149,16 @@ pub(crate) struct Inner {
     network: NetworkConfig,
     startup: tokio::sync::Mutex<()>,
     pub(crate) group_unreadable: Mutex<Option<String>>,
-    clipboard_backend: Option<Arc<dyn ClipboardBackend>>,
+    pub(crate) clipboard_backend: Option<Arc<dyn ClipboardBackend>>,
     pub(crate) display_backend: Option<Arc<dyn DisplayBackend>>,
-    initial_displays: Vec<DisplayInfo>,
+    pub(crate) initial_displays: Vec<DisplayInfo>,
     pub(crate) input_settings: Arc<Snapshot<oink_routing::RoutingSettings>>,
     input_environment: Arc<Snapshot<Environment>>,
     cursor_trail: OnceLock<oink_locator::CursorTrail>,
     notifications: Mutex<notifications::Notifications>,
     power: Mutex<power::Power>,
-    native_surfaces: bool,
-    system_dark: AtomicBool,
+    pub(crate) native_surfaces: bool,
+    pub(crate) system_dark: AtomicBool,
     pub(crate) native_services: bool,
     pub(crate) profile: Profile,
     mode_switch_in_callback: bool,
@@ -215,6 +215,8 @@ pub(crate) struct Inner {
     platform_clock_held: AtomicBool,
     pub rt: tokio::runtime::Handle,
     pub(crate) projection: crate::projection::State,
+    /// 跨设备任务切换器运行时状态。
+    pub(crate) switcher: crate::switcher::State,
     /// 跨设备实时视频查看状态。
     pub(crate) video: crate::video::State,
     /// 桌面壁纸缩略图。
@@ -468,6 +470,7 @@ impl Node {
                 platform_clock_held: AtomicBool::new(false),
                 rt: tokio::runtime::Handle::current(),
                 projection: crate::projection::State::default(),
+                switcher: crate::switcher::State::default(),
                 video: crate::video::State::default(),
                 wallpaper: crate::wallpaper::State::new(opts.display_backend),
                 tasks: Mutex::new(Vec::new()),
@@ -610,6 +613,7 @@ impl Node {
             let _ = tokio::task::spawn_blocking(move || input.stop()).await;
         }
         self.drain_input_trace();
+        self.inner.switcher.shutdown();
         self.inner.video.shutdown();
         if let Some(audio) = self.inner.audio.get() {
             audio.stop();

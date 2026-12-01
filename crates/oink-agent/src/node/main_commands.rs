@@ -523,6 +523,7 @@ impl Node {
                 self.emit(ApiEvent::Focus(self.focus_view(&focus)));
             }
             StatusEvent::Hotkey { action } => self.on_hotkey(&action),
+            StatusEvent::TaskSwitcher(event) => crate::switcher::on_router_event(self, event),
             StatusEvent::MouseShortcutRecorded { token, keys } => {
                 self.emit(ApiEvent::MouseShortcutRecorded { token, keys })
             }

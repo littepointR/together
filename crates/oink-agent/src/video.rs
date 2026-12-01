@@ -18,7 +18,7 @@ use together_video::{
     CaptureSource, ReceiverConfig, RenderSink, SenderConfig, VideoError, VideoReceiver, VideoSender, WindowGeometry,
     wire::{
         VideoChunkSpec, VideoCloseSpec, VideoFeedbackSpec, VideoOpenSpec, VideoReadySpec, VideoResizeSpec,
-        VideoWireMessage,
+        VideoThumbnailRequestSpec, VideoThumbnailSpec, VideoWireMessage,
     },
 };
 use tokio::sync::mpsc;
@@ -110,6 +110,32 @@ enum VideoCommand {
         session_id: u32,
         geometry: WindowGeometry,
     },
+    RequestThumbnails {
+        peers: Vec<DeviceId>,
+        max_width: u16,
+        max_height: u16,
+    },
+}
+
+/// 已缓存的对端实况预览缩略图（JPEG + 预乘 BGRA）。
+#[derive(Clone)]
+pub(crate) struct CachedThumbnail {
+    pub width: u16,
+    pub height: u16,
+    pub captured_at_ms: u64,
+    pub jpeg: Vec<u8>,
+    pub bgra: Arc<[u32]>,
+}
+
+impl std::fmt::Debug for CachedThumbnail {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CachedThumbnail")
+            .field("width", &self.width)
+            .field("height", &self.height)
+            .field("captured_at_ms", &self.captured_at_ms)
+            .field("jpeg_bytes", &self.jpeg.len())
+            .finish()
+    }
 }
 
 struct ViewerRecord {
@@ -150,6 +176,7 @@ impl ViewerRecord {
 struct SharedTable {
     viewers: Vec<ViewerRecord>,
     commands: VecDeque<VideoCommand>,
+    thumbnails: HashMap<DeviceId, CachedThumbnail>,
 }
 
 /// 挂在 `node::Inner` 上的跨设备视频查看共享状态。
@@ -157,6 +184,7 @@ struct SharedTable {
 pub(crate) struct State {
     table: Mutex<SharedTable>,
     next_session_id: AtomicU32,
+    thumbnail_seq: AtomicU64,
     wake: Arc<tokio::sync::Notify>,
 }
 
@@ -165,6 +193,7 @@ impl std::fmt::Debug for SharedTable {
         f.debug_struct("SharedTable")
             .field("viewer_count", &self.viewers.len())
             .field("pending_commands", &self.commands.len())
+            .field("thumbnail_count", &self.thumbnails.len())
             .finish()
     }
 }
@@ -174,6 +203,7 @@ impl Default for State {
         Self {
             table: Mutex::default(),
             next_session_id: AtomicU32::new(1),
+            thumbnail_seq: AtomicU64::new(0),
             wake: Arc::new(tokio::sync::Notify::new()),
         }
     }
@@ -185,9 +215,60 @@ impl State {
         let mut t = lock(&self.table);
         t.commands.clear();
         t.viewers.clear();
+        t.thumbnails.clear();
         drop(t);
         self.wake.notify_one();
     }
+}
+
+/// 读取最近缓存的对端低帧率实况缩略图。
+pub(crate) fn thumbnail_for(node: &Node, peer: DeviceId) -> Option<CachedThumbnail> {
+    lock(&node.inner.video.table).thumbnails.get(&peer).cloned()
+}
+
+/// 向在线对端发送低帧率缩略图刷新请求（由任务切换器打开期间调用）。
+pub(crate) fn request_thumbnails(node: &Node, peers: Vec<DeviceId>) {
+    if peers.is_empty() {
+        return;
+    }
+    let mut t = lock(&node.inner.video.table);
+    t.commands.push_back(VideoCommand::RequestThumbnails {
+        peers,
+        max_width: 320,
+        max_height: 180,
+    });
+    drop(t);
+    node.inner.video.wake.notify_one();
+}
+
+/// 将指定屏幕查看会话窗口前置（必要时取消最小化并切换到其 Space）且将 `I0` 输入切入其投射传送门。
+pub(crate) fn focus_view_and_portal(node: &Node, session_id: u32) -> ApiResult<()> {
+    let found = {
+        let mut t = lock(&node.inner.video.table);
+        if let Some(rec) = t.viewers.iter_mut().find(|v| {
+            v.session_id == session_id && matches!(v.phase, ScreenViewPhase::Connecting | ScreenViewPhase::Streaming)
+        }) {
+            if let Some(geom) = rec.geometry.as_mut() {
+                geom.active = true;
+            }
+            t.commands.push_back(VideoCommand::Focus { session_id });
+            true
+        } else {
+            false
+        }
+    };
+    if !found {
+        return Err(ApiError::NotFound {
+            message: format!("未找到屏幕查看会话 {session_id}"),
+        });
+    }
+    sync_projected_portals(node);
+    if let Some(input) = node.inner.input.get() {
+        input.focus_projected_portal(session_id);
+    }
+    node.inner.video.wake.notify_one();
+    emit_views(node);
+    Ok(())
 }
 
 fn active_portal_id(node: &Node) -> Option<u32> {
@@ -430,6 +511,10 @@ enum SenderEvent {
         session_id: u32,
         reason: VideoStopReason,
     },
+    ThumbnailReady {
+        peer: DeviceId,
+        spec: VideoThumbnailSpec,
+    },
 }
 
 struct OutgoingSession {
@@ -483,6 +568,7 @@ pub(crate) fn start(node: Node, port: ModulePort, native_surfaces: bool) -> anyh
         let (tx_events, mut rx_events) = mpsc::channel::<SenderEvent>(64);
         let mut outgoing: HashMap<DeviceId, OutgoingSession> = HashMap::new();
         let mut incoming: HashMap<(DeviceId, u32), IncomingSession> = HashMap::new();
+        let mut thumb_last_reply: HashMap<DeviceId, Instant> = HashMap::new();
 
         loop {
             let deadline = streams.deadline();
@@ -551,6 +637,7 @@ pub(crate) fn start(node: Node, port: ModulePort, native_surfaces: bool) -> anyh
                     &mut streams,
                     &mut outgoing,
                     &mut incoming,
+                    &mut thumb_last_reply,
                     &tx_events,
                     native_surfaces,
                     peer,
@@ -612,6 +699,14 @@ fn handle_sender_event(
                 }
             }
         }
+        SenderEvent::ThumbnailReady { peer, spec } => {
+            if !streams.is_paused()
+                && streams.supports_thumbnails(peer)
+                && let Ok(msg) = spec.to_protocol_message()
+            {
+                let _ = streams.send(peer, &msg, now);
+            }
+        }
     }
 }
 
@@ -646,6 +741,7 @@ fn update_viewers_on_peer_lost(node: &Node, peer: DeviceId) {
         let mut t = lock(&node.inner.video.table);
         let before = t.viewers.len();
         t.viewers.retain(|v| v.peer != peer);
+        t.thumbnails.remove(&peer);
         t.viewers.len() != before
     };
     if changed {
@@ -768,6 +864,27 @@ fn handle_local_command(
                 emit_views(node);
             }
         }
+        VideoCommand::RequestThumbnails {
+            peers,
+            max_width,
+            max_height,
+        } => {
+            if streams.is_paused() {
+                return;
+            }
+            for peer in peers {
+                if streams.supports_thumbnails(peer)
+                    && let Ok(msg) = (VideoThumbnailRequestSpec {
+                        display_id: 0,
+                        max_width,
+                        max_height,
+                    })
+                    .to_protocol_message()
+                {
+                    let _ = streams.send(peer, &msg, now);
+                }
+            }
+        }
     }
 }
 
@@ -777,6 +894,7 @@ fn handle_inbound_message(
     streams: &mut VideoStreams,
     outgoing: &mut HashMap<DeviceId, OutgoingSession>,
     incoming: &mut HashMap<(DeviceId, u32), IncomingSession>,
+    thumb_last_reply: &mut HashMap<DeviceId, Instant>,
     tx_events: &mpsc::Sender<SenderEvent>,
     native_surfaces: bool,
     peer: DeviceId,
@@ -1016,17 +1134,77 @@ fn handle_inbound_message(
             }
         }
         VideoWireMessage::Resize(resize) => {
-                if let Some(out) = outgoing.get(&peer)
-                    && out.session_id == resize.session_id
-                {
-                    let _ = out.ctrl_tx.send(SenderControl::Resize(resize.clone()));
-                }
+            if let Some(out) = outgoing.get(&peer)
+                && out.session_id == resize.session_id
+            {
+                let _ = out.ctrl_tx.send(SenderControl::Resize(resize.clone()));
+            }
             if let Some(session) = incoming.get_mut(&(peer, resize.session_id))
                 && let Some(rx) = &session.receiver
             {
                 let (win_w, win_h) = clamp_window_pt(resize.width, resize.height);
                 rx.set_content_size(win_w, win_h);
             }
+        }
+        VideoWireMessage::ThumbnailRequest(req) => {
+            if streams.is_paused() || !streams.supports_thumbnails(peer) {
+                return;
+            }
+            if thumb_last_reply
+                .get(&peer)
+                .is_some_and(|t| now.saturating_duration_since(*t) < Duration::from_millis(200))
+            {
+                return;
+            }
+            thumb_last_reply.insert(peer, now);
+            let max_w = req.max_width.clamp(120, 480);
+            let max_h = req.max_height.clamp(68, 270);
+            let display_id = req.display_id;
+            let seq = node.inner.video.thumbnail_seq.fetch_add(1, Ordering::Relaxed);
+            let ev_tx = tx_events.clone();
+            let use_native = native_surfaces && node.native_services_enabled();
+            node.inner.rt.spawn_blocking(move || {
+                let encoded = if use_native {
+                    together_video::thumbnail::capture_live_jpeg_thumbnail(display_id, max_w, max_h)
+                } else {
+                    together_video::thumbnail::synthetic_jpeg_thumbnail(max_w, max_h, seq).map(Some)
+                };
+                if let Ok(Some((width, height, jpeg))) = encoded {
+                    let captured_at_ms = crate::layout_sync::now_ms();
+                    let _ = ev_tx.blocking_send(SenderEvent::ThumbnailReady {
+                        peer,
+                        spec: VideoThumbnailSpec {
+                            display_id,
+                            width,
+                            height,
+                            captured_at_ms,
+                            jpeg,
+                        },
+                    });
+                }
+            });
+        }
+        VideoWireMessage::Thumbnail(spec) => {
+            let node = node.clone();
+            node.inner.rt.clone().spawn_blocking(move || {
+                let Ok((w, h, bgra)) = together_video::thumbnail::decode_jpeg_premul_bgra(&spec.jpeg, 320, 200) else {
+                    return;
+                };
+                {
+                    let mut t = lock(&node.inner.video.table);
+                    t.thumbnails.insert(
+                        peer,
+                        CachedThumbnail {
+                            width: w,
+                            height: h,
+                            captured_at_ms: spec.captured_at_ms,
+                            jpeg: spec.jpeg,
+                            bgra: Arc::from(bgra),
+                        },
+                    );
+                }
+                crate::switcher::on_thumbnail_updated(&node, peer);
+            });
         }
     }
 }

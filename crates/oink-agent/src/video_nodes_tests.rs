@@ -5,7 +5,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::api::{AgentApi, ApiError, ApiEvent, DeviceKey, OpenScreenViewParams, ScreenViewPhase};
+use crate::api::{AgentApi, ApiError, ApiEvent, DeviceKey, OpenScreenViewParams, ScreenViewPhase, TaskSwitcherMode};
 use crate::node::{Node, NodeOptions};
 use crate::snapshot_tests::common;
 use oink_clipboard::{ClipData, Sensitivity};
@@ -471,6 +471,279 @@ fn projected_portal_routes_input_and_clipboard_over_quic_and_escapes_cleanly() {
                 viewer.node.focus().is_some_and(|f| f.device == viewer_key)
                     && viewer.input.mode() == Some(CaptureMode::Local)
                     && (viewer.input.cursor_position().unwrap().x - 150.0).abs() < 2.0
+            })
+            .await;
+
+            api(&viewer.node, move |n| n.close_screen_view(opened.session_id))
+                .await
+                .expect("close screen view");
+            viewer.node.shutdown().await;
+            host.node.shutdown().await;
+        },
+    );
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_clean_modifiers() {
+    crate::test_watchdog::run(
+        module_path!(),
+        "task_switcher_cycles_physical_and_projected_devices_with_live_thumbnails_and_clean_modifiers",
+        Some(12),
+        async {
+            let viewer = start("switcher-viewer").await;
+            let host = start("switcher-host").await;
+            common::pair(&viewer.node, &host.node).await;
+
+            let viewer_key: DeviceKey = viewer.node.id().into();
+            let host_key: DeviceKey = host.node.id().into();
+
+            wait_for("both devices online in switcher roster", 5.0, || {
+                viewer
+                    .node
+                    .task_switcher_state()
+                    .is_ok_and(|s| s.items.len() == 2 && viewer.node.focus().is_some())
+            })
+            .await;
+
+            let feed_key = |input: &FakeInput, code: KeyCode, pressed: bool, time_us: u64| {
+                input.feed(&CapturedEvent {
+                    event: InputEvent::Key { code, pressed },
+                    source: SourceKind::Keyboard,
+                    physical: true,
+                    time_us,
+                    cursor: None,
+                })
+            };
+
+            let ctrl = KeyCode::LEFT_CTRL;
+            let alt = KeyCode::LEFT_ALT;
+            let shift = KeyCode::LEFT_SHIFT;
+            let tab = KeyCode::keyboard(0x2B);
+
+            // Phase A: Physical mode cycling + live 0x1407/0x1408 JPEG thumbnail + clean modifier release.
+            feed_key(&viewer.input, ctrl, true, 100);
+            feed_key(&viewer.input, alt, true, 110);
+            assert_eq!(feed_key(&viewer.input, tab, true, 120), Disposition::Swallow);
+            assert_eq!(feed_key(&viewer.input, tab, false, 130), Disposition::Swallow);
+
+            wait_for("task switcher open with physical peer and live JPEG thumbnail", 3.0, || {
+                viewer.node.task_switcher_state().is_ok_and(|s| {
+                    s.open
+                        && s.items.get(s.selected).is_some_and(|item| {
+                            item.device == host_key
+                                && item.mode == TaskSwitcherMode::Physical
+                                && item
+                                    .thumbnail
+                                    .as_deref()
+                                    .is_some_and(|t| t.starts_with("data:image/jpeg;base64,"))
+                        })
+                })
+            })
+            .await;
+
+            host.input.take_injected();
+            feed_key(&viewer.input, alt, false, 140);
+            feed_key(&viewer.input, ctrl, false, 150);
+
+            wait_for("releasing modifiers commits jump to physical host", 3.0, || {
+                viewer.node.task_switcher_state().is_ok_and(|s| !s.open)
+                    && viewer.node.focus().is_some_and(|f| f.device == host_key)
+                    && host.node.focus().is_some_and(|f| f.device == host_key)
+            })
+            .await;
+
+            let host_injected = host.input.take_injected();
+            assert!(
+                !host_injected
+                    .iter()
+                    .any(|ev| matches!(ev, InjectEvent::Key { code, .. } if *code == tab)),
+                "trigger key Tab must never leak to host: {host_injected:?}"
+            );
+
+            // Phase B: Switcher wraps cleanly back to Local (self) while focus is on Physical host.
+            feed_key(&viewer.input, ctrl, true, 200);
+            feed_key(&viewer.input, alt, true, 210);
+            assert_eq!(feed_key(&viewer.input, tab, true, 220), Disposition::Swallow);
+            assert_eq!(feed_key(&viewer.input, tab, false, 230), Disposition::Swallow);
+            wait_for("switcher selects local device", 3.0, || {
+                viewer
+                    .node
+                    .task_switcher_state()
+                    .is_ok_and(|s| s.open && s.items.get(s.selected).is_some_and(|i| i.device == viewer_key))
+            })
+            .await;
+            feed_key(&viewer.input, alt, false, 240);
+            feed_key(&viewer.input, ctrl, false, 250);
+            wait_for("switcher returns focus to local device", 3.0, || {
+                viewer.node.task_switcher_state().is_ok_and(|s| !s.open)
+                    && viewer.node.focus().is_some_and(|f| f.device == viewer_key)
+                    && viewer.input.mode() == Some(CaptureMode::Local)
+            })
+            .await;
+            let host_after_release = host.input.take_injected();
+            for modifier in [ctrl, alt] {
+                let downs = host_after_release
+                    .iter()
+                    .filter(|ev| matches!(ev, InjectEvent::Key { code, pressed: true } if *code == modifier))
+                    .count();
+                let ups = host_after_release
+                    .iter()
+                    .filter(|ev| matches!(ev, InjectEvent::Key { code, pressed: false } if *code == modifier))
+                    .count();
+                assert_eq!(downs, ups, "stuck modifier {modifier:?} on host: {host_after_release:?}");
+            }
+
+            // Phase C: Open ScreenView so host enters Projected mode in the switcher.
+            let opened = api(&viewer.node, move |n| {
+                n.open_screen_view(OpenScreenViewParams {
+                    peer: host_key,
+                    display_id: 0,
+                    max_width: 640,
+                    max_height: 360,
+                    fps: 30,
+                })
+            })
+            .await
+            .expect("open screen view");
+
+            wait_for("streaming video session for projected switcher", 5.0, || {
+                viewer
+                    .node
+                    .screen_views()
+                    .unwrap_or_default()
+                    .iter()
+                    .any(|v| v.session_id == opened.session_id && v.phase == ScreenViewPhase::Streaming && v.frames_decoded >= 3)
+            })
+            .await;
+
+            crate::video::set_portal_geometry_for_test(
+                &viewer.node,
+                opened.session_id,
+                Some(together_video::WindowGeometry {
+                    x: 200.0,
+                    y: 150.0,
+                    width: 640.0,
+                    height: 360.0,
+                    active: false,
+                    fullscreen: false,
+                }),
+            )
+            .expect("set portal geometry");
+            tokio::time::sleep(Duration::from_millis(60)).await;
+
+            feed_key(&viewer.input, ctrl, true, 300);
+            feed_key(&viewer.input, alt, true, 310);
+            feed_key(&viewer.input, tab, true, 320);
+            feed_key(&viewer.input, tab, false, 330);
+            wait_for("switcher sees host in Projected mode", 3.0, || {
+                viewer.node.task_switcher_state().is_ok_and(|s| {
+                    s.open
+                        && s.items.get(s.selected).is_some_and(|item| {
+                            item.device == host_key
+                                && item.mode == TaskSwitcherMode::Projected
+                                && item.session_id == Some(opened.session_id)
+                        })
+                })
+            })
+            .await;
+
+            // Reverse step with Shift+Tab back to Local, then forward back to Projected host.
+            feed_key(&viewer.input, shift, true, 340);
+            feed_key(&viewer.input, tab, true, 350);
+            feed_key(&viewer.input, tab, false, 360);
+            feed_key(&viewer.input, shift, false, 370);
+            wait_for("Shift+Tab reverses switcher selection to viewer", 3.0, || {
+                viewer
+                    .node
+                    .task_switcher_state()
+                    .is_ok_and(|s| s.open && s.items.get(s.selected).is_some_and(|i| i.device == viewer_key))
+            })
+            .await;
+
+            feed_key(&viewer.input, tab, true, 380);
+            feed_key(&viewer.input, tab, false, 390);
+            wait_for("Tab steps forward again to projected host", 3.0, || {
+                viewer
+                    .node
+                    .task_switcher_state()
+                    .is_ok_and(|s| s.open && s.items.get(s.selected).is_some_and(|i| i.device == host_key))
+            })
+            .await;
+
+            feed_key(&viewer.input, alt, false, 400);
+            feed_key(&viewer.input, ctrl, false, 410);
+            wait_for("committing projected item activates portal and focuses host", 3.0, || {
+                viewer.node.task_switcher_state().is_ok_and(|s| !s.open)
+                    && viewer
+                        .node
+                        .screen_views()
+                        .unwrap_or_default()
+                        .iter()
+                        .any(|v| v.session_id == opened.session_id && v.portal_active)
+                    && viewer.node.focus().is_some_and(|f| f.device == host_key)
+            })
+            .await;
+
+            // Keypress inside projected portal forwards over I0.
+            host.input.take_injected();
+            assert_eq!(feed_key(&viewer.input, KeyCode::keyboard(0x04), true, 420), Disposition::Swallow);
+            assert_eq!(feed_key(&viewer.input, KeyCode::keyboard(0x04), false, 430), Disposition::Swallow);
+            wait_for("key arrives on host through activated portal", 3.0, || {
+                host.input
+                    .take_injected()
+                    .into_iter()
+                    .any(|ev| matches!(ev, InjectEvent::Key { code, pressed: true } if code == KeyCode::keyboard(0x04)))
+            })
+            .await;
+
+            // Escape cancels switcher without disrupting active projected portal.
+            feed_key(&viewer.input, ctrl, true, 440);
+            feed_key(&viewer.input, alt, true, 450);
+            feed_key(&viewer.input, tab, true, 460);
+            feed_key(&viewer.input, tab, false, 470);
+            wait_for("switcher reopens while projected portal active", 3.0, || {
+                viewer.node.task_switcher_state().is_ok_and(|s| s.open)
+            })
+            .await;
+            assert_eq!(feed_key(&viewer.input, KeyCode::ESCAPE, true, 480), Disposition::Swallow);
+            assert_eq!(feed_key(&viewer.input, KeyCode::ESCAPE, false, 490), Disposition::Swallow);
+            feed_key(&viewer.input, alt, false, 500);
+            feed_key(&viewer.input, ctrl, false, 510);
+            wait_for("Escape cancels switcher and keeps projected portal active", 3.0, || {
+                viewer.node.task_switcher_state().is_ok_and(|s| !s.open)
+                    && viewer
+                        .node
+                        .screen_views()
+                        .unwrap_or_default()
+                        .iter()
+                        .any(|v| v.session_id == opened.session_id && v.portal_active)
+            })
+            .await;
+
+            // Switching back to Local exits projected portal cleanly.
+            feed_key(&viewer.input, ctrl, true, 520);
+            feed_key(&viewer.input, alt, true, 530);
+            feed_key(&viewer.input, tab, true, 540);
+            feed_key(&viewer.input, tab, false, 550);
+            wait_for("switcher selects local to exit portal", 3.0, || {
+                viewer
+                    .node
+                    .task_switcher_state()
+                    .is_ok_and(|s| s.open && s.items.get(s.selected).is_some_and(|i| i.device == viewer_key))
+            })
+            .await;
+            feed_key(&viewer.input, alt, false, 560);
+            feed_key(&viewer.input, ctrl, false, 570);
+            wait_for("portal exited cleanly back to local device", 3.0, || {
+                viewer.node.focus().is_some_and(|f| f.device == viewer_key)
+                    && viewer.input.mode() == Some(CaptureMode::Local)
+                    && viewer
+                        .node
+                        .screen_views()
+                        .unwrap_or_default()
+                        .iter()
+                        .all(|v| !v.portal_active)
             })
             .await;
 

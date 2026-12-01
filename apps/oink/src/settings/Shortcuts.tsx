@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { VisuallyHidden, animate } from 'oink-ui';
 import type { Platform } from '../window/DesktopWindow';
-export type ShortcutId = 'openWindow' | 'keyboardRelease' | 'remoteWindowsLock' | 'microphoneMute' | 'recall' | 'pointerNext' | 'lock' | 'lockEscape' | 'pauseSelf' | 'pauseAll' | 'game' | `move:${string}`;
+export type ShortcutId = 'openWindow' | 'keyboardRelease' | 'remoteWindowsLock' | 'microphoneMute' | 'recall' | 'pointerNext' | 'taskSwitcher' | 'lock' | 'lockEscape' | 'pauseSelf' | 'pauseAll' | 'game' | `move:${string}`;
 export interface ShortcutPref {
     on: boolean;
     keys: string;
@@ -62,6 +62,9 @@ export const SHORTCUTS: Array<{
     { id: 'pointerNext', get label() { return tr('切换指针位置'); },
       get desc() { return tr('把指针移动到在线列表中的下一台设备'); },
       get keywords() { return tr('光标 鼠标 下一台 切换 循环'); } },
+    { id: 'taskSwitcher', get label() { return tr('打开设备切换器'); },
+      get desc() { return tr('按住修饰键点按此键在多台物理或投射设备间循环切换，松开修饰键立即跳转'); },
+      get keywords() { return tr('任务切换 切换器 设备 屏幕 窗口 tab 循环'); } },
 ];
 export const DEFAULT_SHORTCUTS: Record<ShortcutId, ShortcutPref> = {
     openWindow: { on: false, keys: 'Control+Alt+A' },
@@ -70,13 +73,14 @@ export const DEFAULT_SHORTCUTS: Record<ShortcutId, ShortcutPref> = {
     microphoneMute: { on: false, keys: 'Control+Alt+M' },
     recall: { on: true, keys: 'Control+Alt+H' },
     pointerNext: { on: false, keys: 'Control+Alt+N' },
+    taskSwitcher: { on: true, keys: 'Control+Alt+Tab' },
     lock: { on: true, keys: 'Control+Alt+L' },
     lockEscape: { on: true, keys: 'Alt' },
     pauseSelf: { on: true, keys: 'Control+Alt+P' },
     pauseAll: { on: true, keys: 'Control+Alt+Shift+P' },
     game: { on: true, keys: 'Control+Alt+G' },
 };
-const actions = {open_window:'openWindow',lock_remote_windows:'remoteWindowsLock',toggle_microphone_mute:'microphoneMute',return_pointer_home:'recall',move_pointer_next:'pointerNext',lock_focus:'lock',lock_escape:'lockEscape',toggle_sharing:'pauseSelf',pause_all:'pauseAll',toggle_game_mode:'game'} as const;
+const actions = {open_window:'openWindow',lock_remote_windows:'remoteWindowsLock',toggle_microphone_mute:'microphoneMute',return_pointer_home:'recall',move_pointer_next:'pointerNext',task_switcher:'taskSwitcher',lock_focus:'lock',lock_escape:'lockEscape',toggle_sharing:'pauseSelf',pause_all:'pauseAll',toggle_game_mode:'game'} as const;
 export function shortcutId(h: import('../api/types').Hotkey): ShortcutId | undefined {
     return h.action === 'move_pointer_to' && h.device ? `move:${h.device}` : actions[h.action as keyof typeof actions];
 }
@@ -109,8 +113,8 @@ export function mainKey(e: {
     return key;
 }
 const LABELS: Record<Platform, Record<string, string>> = {
-    mac: { Control: '⌃', Alt: '⌥', Shift: '⇧', Meta: '⌘', Space: 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: '↩', Backspace: '⌫', Escape: 'Esc' },
-    win: { Control: 'Ctrl', Alt: 'Alt', Shift: 'Shift', Meta: 'Win', Space: 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'Enter', Backspace: 'Backspace', Escape: 'Esc' },
+    mac: { Control: '⌃', Alt: '⌥', Shift: '⇧', Meta: '⌘', Tab: '⇥', Space: 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: '↩', Backspace: '⌫', Escape: 'Esc' },
+    win: { Control: 'Ctrl', Alt: 'Alt', Shift: 'Shift', Meta: 'Win', Tab: 'Tab', Space: 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'Enter', Backspace: 'Backspace', Escape: 'Esc' },
 };
 const SPOKEN: Record<Platform, Record<string, string>> = {
     mac: { Control: 'Control', Alt: 'Option', Shift: 'Shift', Meta: 'Command' },
@@ -212,7 +216,7 @@ export function ShortcutRecorder({ platform, value, onChange, onReject, disabled
             }
             return;
         }
-        if (!singleKey && e.key === 'Tab') {
+        if (!singleKey && e.key === 'Tab' && !heldMods(e).length) {
             stop();
             return;
         }

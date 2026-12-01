@@ -23,6 +23,7 @@ pub use oink_update::{
 };
 
 pub use oink_autostart::{LaunchAtLoginState, LaunchAtLoginStatus};
+pub use crate::switcher::{TaskSwitcherItem, TaskSwitcherMode, TaskSwitcherState};
 pub use crate::video::{OpenScreenViewParams, ScreenViewPhase, ScreenViewSession};
 
 use std::fmt;
@@ -941,6 +942,8 @@ pub enum HotkeyAction {
     LockRemoteWindows,
     /// Move the pointer to the online device after the focus device, in group order.
     MovePointerNext,
+    /// Open or cycle through the cross-device Task Switcher across physical and projected devices.
+    TaskSwitcher,
 }
 
 impl HotkeyAction {
@@ -958,6 +961,7 @@ impl HotkeyAction {
         HotkeyAction::LockEscape,
         HotkeyAction::LockRemoteWindows,
         HotkeyAction::MovePointerNext,
+        HotkeyAction::TaskSwitcher,
     ];
 
     /// 序列化时的名字（`"lock_focus"` 等），也是路由 `StatusEvent::Hotkey::action` 的写法。
@@ -975,6 +979,7 @@ impl HotkeyAction {
             HotkeyAction::LockEscape => "lock_escape",
             HotkeyAction::LockRemoteWindows => "lock_remote_windows",
             HotkeyAction::MovePointerNext => "move_pointer_next",
+            HotkeyAction::TaskSwitcher => "task_switcher",
         }
     }
 
@@ -1821,6 +1826,8 @@ pub enum ApiEvent {
     InputStats(oink_input::timing::Sample),
     /// Active remote screen viewing sessions changed.
     ScreenViewsChanged(Vec<ScreenViewSession>),
+    /// Cross-device Task Switcher overlay state or selection changed.
+    TaskSwitcherChanged(TaskSwitcherState),
 }
 
 /// 紧急暂停事件。
@@ -2187,6 +2194,28 @@ pub trait AgentApi: Send + Sync {
         })
     }
 
+    // Cross-device Task Switcher (M4).
+    fn task_switcher_state(&self) -> ApiResult<TaskSwitcherState> {
+        Err(ApiError::Unsupported {
+            message: "task switcher unavailable".into(),
+        })
+    }
+    fn task_switcher_step(&self, _reverse: bool) -> ApiResult<TaskSwitcherState> {
+        Err(ApiError::Unsupported {
+            message: "task switcher unavailable".into(),
+        })
+    }
+    fn task_switcher_commit(&self, _index: Option<usize>) -> ApiResult<TaskSwitcherState> {
+        Err(ApiError::Unsupported {
+            message: "task switcher unavailable".into(),
+        })
+    }
+    fn task_switcher_cancel(&self) -> ApiResult<TaskSwitcherState> {
+        Err(ApiError::Unsupported {
+            message: "task switcher unavailable".into(),
+        })
+    }
+
     // 事件
     fn subscribe(&self, sink: EventSink) -> SubscriptionId;
     fn unsubscribe(&self, id: SubscriptionId);
@@ -2524,6 +2553,16 @@ pub enum Request {
         session_id: u32,
         fullscreen: bool,
     },
+    TaskSwitcherState,
+    TaskSwitcherStep {
+        #[serde(default)]
+        reverse: bool,
+    },
+    TaskSwitcherCommit {
+        #[serde(default)]
+        index: Option<usize>,
+    },
+    TaskSwitcherCancel,
 }
 
 /// 调用结果。序列化时只输出内容本身（无标签），`Unit` 为 `null`。
@@ -2583,6 +2622,7 @@ pub enum Reply {
     FileProviderPlaceholderPool(FileProviderPlaceholderStatus),
     ScreenViews(Vec<ScreenViewSession>),
     ScreenView(ScreenViewSession),
+    TaskSwitcher(TaskSwitcherState),
 }
 
 fn default_diagnostics_minutes() -> Option<u32> {
@@ -2821,6 +2861,10 @@ pub fn dispatch<A: AgentApi + ?Sized>(api: &A, req: Request) -> ApiResult<Reply>
         R::SetScreenViewFullscreen { session_id, fullscreen } => {
             api.set_screen_view_fullscreen(session_id, fullscreen).map(Reply::ScreenView)
         }
+        R::TaskSwitcherState => api.task_switcher_state().map(Reply::TaskSwitcher),
+        R::TaskSwitcherStep { reverse } => api.task_switcher_step(reverse).map(Reply::TaskSwitcher),
+        R::TaskSwitcherCommit { index } => api.task_switcher_commit(index).map(Reply::TaskSwitcher),
+        R::TaskSwitcherCancel => api.task_switcher_cancel().map(Reply::TaskSwitcher),
     }
 }
 

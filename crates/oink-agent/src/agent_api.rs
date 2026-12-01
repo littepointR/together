@@ -752,6 +752,7 @@ pub(crate) fn default_hotkeys() -> Vec<Hotkey> {
         k(HotkeyAction::ToggleGameMode, &["Ctrl", "Alt", "G"]),
         k(HotkeyAction::ToggleMicrophoneMute, &["Ctrl", "Alt", "M"]),
         k(HotkeyAction::MovePointerNext, &["Ctrl", "Alt", "N"]),
+        k(HotkeyAction::TaskSwitcher, &["Ctrl", "Alt", "Tab"]),
     ]
 }
 
@@ -1960,6 +1961,22 @@ impl AgentApi for Node {
 
     fn set_screen_view_fullscreen(&self, session_id: u32, fullscreen: bool) -> ApiResult<ScreenViewSession> {
         crate::video::set_view_fullscreen(self, session_id, fullscreen)
+    }
+
+    fn task_switcher_state(&self) -> ApiResult<crate::switcher::TaskSwitcherState> {
+        Ok(crate::switcher::state(self))
+    }
+
+    fn task_switcher_step(&self, reverse: bool) -> ApiResult<crate::switcher::TaskSwitcherState> {
+        Ok(crate::switcher::step(self, reverse))
+    }
+
+    fn task_switcher_commit(&self, index: Option<usize>) -> ApiResult<crate::switcher::TaskSwitcherState> {
+        Ok(crate::switcher::commit(self, index))
+    }
+
+    fn task_switcher_cancel(&self) -> ApiResult<crate::switcher::TaskSwitcherState> {
+        Ok(crate::switcher::cancel(self))
     }
 
     fn subscribe(&self, sink: EventSink) -> SubscriptionId {

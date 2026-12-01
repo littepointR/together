@@ -942,6 +942,9 @@ impl Driver {
             InputCommand::MovePointerTo(target) => {
                 let _ = self.adapter.router_mut().move_pointer_to(target);
             }
+            InputCommand::FocusProjectedPortal { session_id } => {
+                let _ = self.adapter.router_mut().activate_projected_portal(session_id);
+            }
             InputCommand::ReturnPointerHome => self.adapter.router_mut().return_pointer_home(),
             InputCommand::PeerAdmission(admission) => {
                 let peer = admission.boot.device_id;

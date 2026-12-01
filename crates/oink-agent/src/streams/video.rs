@@ -83,6 +83,20 @@ impl VideoStreams {
                 .is_some_and(|agreement| agreement.contains("together.video/1"))
     }
 
+    /// 检查对端是否协商支持低帧率任务切换缩略图扩展（`together.video.thumbnails/1`）。
+    pub fn supports_thumbnails(&self, peer: DeviceId) -> bool {
+        self.supported(peer)
+            && (self
+                .links
+                .links()
+                .by_peer(peer)
+                .is_some_and(|entry| entry.agreement.contains("together.video.thumbnails/1"))
+                || self
+                    .config
+                    .peer_agreement(peer)
+                    .is_some_and(|agreement| agreement.contains("together.video.thumbnails/1")))
+    }
+
     /// 获取并清空最近断链的对端设备列表。
     pub fn take_lost_peers(&mut self) -> Vec<DeviceId> {
         std::mem::take(&mut self.lost_peers)

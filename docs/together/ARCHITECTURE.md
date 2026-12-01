@@ -82,9 +82,8 @@ Together 在统一布局中支持两种设备模式，遵循一条铁律：**同
 - **原生视频渲染（不走 WebView）**：
   - macOS 使用 `AVSampleBufferDisplayLayer` 或 `CAMetalLayer`（参考 CrossDesk `metal_video_renderer.mm`）挂载在原生视图上，避免图像拷贝进 Tauri WebView。
   - Windows 使用 D3D11 SwapChain 直接呈现硬解输出的纹理。
-- **跨设备任务切换器（Task Switcher）**：
-  - 复用 `oink-routing::hotkey` 的全局热键机制与 `oink-locator` 的屏幕覆盖层绘制能力，弹出类似系统 `Cmd+Tab` / `Alt+Tab` 的设备切换面板，展示每台在线设备的低帧率实时缩略图。
-  - 选中**物理模式设备**时：通过类似 `jump_controls`（参考 `apps/oink/src-tauri/src/jump_controls.rs` 与焦点跳转能力）直接把键鼠焦点切到目标设备并高亮提示光标位置。
-  - 选中**投射模式设备**时：立即将对应原生视频会话窗口前置或切入当前屏幕全屏 Space，同时切换 `oink-routing` 输入路由。
+- **跨设备任务切换器（Task Switcher，已在 M4 完成）**：
+  - 复用 `oink-routing::hotkey` 的按住修饰键循环/松键提交/防卡键状态机（默认 `Ctrl+Alt+Tab`）、`together.video.thumbnails/1`（`0x1407`/`0x1408`）按需 `1 Hz` 实况缩略图（回退同步壁纸）与 `oink-locator::switcher` 顶层透明 HUD（以及 `apps/oink` `TaskSwitcherOverlay`），在全屏 Space 之上弹出系统级切换面板。
+  - 选中**本机**：`ReturnPointerHome` 清洁撤回至本机桌面；选中**物理模式设备**：通过 `MovePointerTo` 直接将键鼠焦点切换过去；选中**投射模式设备**：同时前置/还原对应原生 `VideoWindow` 并触发 `Router::activate_projected_portal`，使输入立刻进入投射传送门。
 - **无显示器设备支持**：macOS 侧利用 `CGVirtualDisplay`，Windows 侧配套 IddCx 虚拟显示器驱动，确保无物理屏幕主机也能以原生高分辨率和 Retina/DPI 比例稳定采屏。
 - **长期演进（跨设备窗口级切换）**：各端定期上报本地顶层窗口列表（macOS `CGWindowListCopyWindowInfo` / Windows `EnumWindows`），在任务切换器中聚合为统一的跨机器窗口列表；选中远端窗口时自动激活目标窗口或支持单窗口裁剪流式投射。
