@@ -6,7 +6,7 @@ use std::path::Path;
 
 /// 另一个服务进程已经在同一个数据目录上运行。
 #[derive(Debug, thiserror::Error)]
-#[error("另一个 Oink 服务进程已在运行（数据目录 {0}）")]
+#[error("另一个 Together 服务进程已在运行（数据目录 {0}）")]
 pub struct AlreadyRunning(pub String);
 
 /// 服务进程持有的单实例锁；随进程退出释放。

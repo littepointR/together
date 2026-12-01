@@ -63,7 +63,7 @@ impl NetworkConfig {
 pub fn default_device_name() -> String {
     let h = gethostname::gethostname().to_string_lossy().into_owned();
     let h = h.strip_suffix(".local").unwrap_or(&h).to_string();
-    if h.is_empty() { "Oink device".into() } else { h }
+    if h.is_empty() { "Together device".into() } else { h }
 }
 
 #[cfg(test)]

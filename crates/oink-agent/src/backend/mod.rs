@@ -360,7 +360,7 @@ pub fn reopen() -> ApiResult<()> {
     {
         let _ = node;
         Err(ApiError::Unsupported {
-            message: "这个平台不支持重新打开 Oink".into(),
+            message: "这个平台不支持重新打开 Together".into(),
         })
     }
 }

@@ -478,7 +478,7 @@ pub fn stop_service(data_dir: &std::path::Path, timeout: Duration) -> anyhow::Re
                 std::thread::sleep(Duration::from_millis(20));
             }
             Some(true) => {
-                tracing::error!("backend exited but UI still owns the home; Oink has not quit");
+                tracing::error!("backend exited but UI still owns the home; Together has not quit");
                 return Ok(false);
             }
             None => anyhow::bail!("UI process ownership unavailable"),

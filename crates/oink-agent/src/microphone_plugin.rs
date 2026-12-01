@@ -207,7 +207,7 @@ mod macos {
         "=identifier \"io.github.littepointr.together\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
     const PLUGIN_REQUIREMENT: &str = "=identifier \"io.github.littepointr.together.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
     const BOOTSTRAP: &str = include_str!("../../../apps/audio-plugin/privileged-bootstrap.sh");
-    const AUTHORIZATION_SCRIPT: &str = "on run argv\n do shell script (item 1 of argv) with administrator privileges with prompt \"Oink needs administrator authorization to install or remove its virtual microphone. System audio and calls will briefly stop.\"\nend run";
+    const AUTHORIZATION_SCRIPT: &str = "on run argv\n do shell script (item 1 of argv) with administrator privileges with prompt \"Together needs administrator authorization to install or remove its virtual microphone. System audio and calls will briefly stop.\"\nend run";
     static OPERATION: AtomicU8 = AtomicU8::new(0);
     #[derive(Default)]
     struct Outcome {
@@ -286,7 +286,7 @@ mod macos {
         }
         let app_sha = plist(&app.join("Contents/Resources/oink-build.json"), "source_tree_sha256")?;
         if app_sha != plist(&plugin.join("Contents/Info.plist"), "OinkGitSHA")? {
-            return Err("Bundled microphone revision differs from Oink".into());
+            return Err("Bundled microphone revision differs from Together".into());
         }
         Ok(app_sha)
     }

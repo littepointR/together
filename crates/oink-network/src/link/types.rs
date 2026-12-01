@@ -87,7 +87,7 @@ pub enum AddressProbeError {
     Socket,
     #[error("connection refused")]
     Refused,
-    #[error("TLS identity is not an Oink identity")]
+    #[error("TLS identity is not a Together identity")]
     Authentication,
     #[error("address is this device")]
     SelfDevice,

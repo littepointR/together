@@ -79,7 +79,7 @@ impl Https {
             .connect_timeout(Duration::from_secs(5))
             .timeout(Duration::from_secs(10))
             .referer(false)
-            .user_agent("Oink-Reports/3")
+            .user_agent("Together-Reports/3")
             .build()
             .map_err(|_| Error::Invalid)?;
         Ok(Self { client, endpoint })

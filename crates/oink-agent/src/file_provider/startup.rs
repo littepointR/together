@@ -221,7 +221,7 @@ pub(crate) fn prepare(data: &Path) -> anyhow::Result<Option<Worker>> {
                 let result = prepare_native(&data, state, &|| !stopping.load(std::sync::atomic::Ordering::Acquire));
                 let failure = result.err().map(|error| {
                     tracing::error!(%error, "File Provider launch preparation failed; retry on next launch");
-                    format!("File Provider launch recovery failed: {error}. Quit and reopen Oink to retry.")
+                    format!("File Provider launch recovery failed: {error}. Quit and reopen Together to retry.")
                 });
                 let success = failure.is_none();
                 set_failure(failure);
@@ -412,7 +412,7 @@ fn registration_paths(output: &str) -> std::collections::BTreeSet<std::path::Pat
 #[cfg(target_os = "macos")]
 fn register_provider(app: &Path, deadline: std::time::Instant, current: &dyn Fn() -> bool) -> anyhow::Result<()> {
     let own = app.join("Contents/PlugIns/OinkFileProvider.appex");
-    anyhow::ensure!(own.is_dir(), "Oink File Provider extension is missing");
+    anyhow::ensure!(own.is_dir(), "Together File Provider extension is missing");
     let checked = |program: &Path, args: &[&std::ffi::OsStr]| -> anyhow::Result<String> {
         let (status, output) = run(program, args, deadline, current)?;
         // A query may find no provider yet while automatic registration settles.

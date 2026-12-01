@@ -327,7 +327,7 @@ pub fn wait_previous_pair(data_dir: &Path) -> Result<(), String> {
             return Ok(());
         }
         if Instant::now() >= deadline {
-            return Err("原有 Oink 进程未退出".into());
+            return Err("原有 Together 进程未退出".into());
         }
         std::thread::sleep(Duration::from_millis(50));
     }

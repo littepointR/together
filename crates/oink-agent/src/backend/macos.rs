@@ -27,7 +27,7 @@ fn status_icon(look: crate::tray::TrayLook) -> Retained<NSImage> {
         image.addRepresentation(&rep);
     }
     image.setTemplate(true);
-    image.setAccessibilityDescription(Some(&NSString::from_str("Oink")));
+    image.setAccessibilityDescription(Some(&NSString::from_str("Together")));
     image
 }
 
@@ -472,7 +472,7 @@ mod tests {
                             .all(|rep| rep.pixelsWide() > 0 && rep.pixelsHigh() > 0)
                     );
                     assert_eq!(image.size(), objc2_foundation::NSSize::new(16.0, 16.0));
-                    assert_eq!(image.accessibilityDescription().unwrap().to_string(), "Oink");
+                    assert_eq!(image.accessibilityDescription().unwrap().to_string(), "Together");
                 }
             }
         });

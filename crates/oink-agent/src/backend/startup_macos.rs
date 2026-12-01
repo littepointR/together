@@ -222,8 +222,8 @@ fn confirm_other(dir: &Path, client: Client, build: BuildIdentity) -> anyhow::Re
     loop {
         match (crate::instance::is_running(dir), crate::instance::is_ui_running(dir)) {
             (Some(false), Some(false)) => return Ok(Owner::Restart),
-            (None, _) | (_, None) => anyhow::bail!("previous Oink ownership unavailable"),
-            _ if Instant::now() >= deadline => anyhow::bail!("previous Oink has not finished quitting"),
+            (None, _) | (_, None) => anyhow::bail!("previous Together ownership unavailable"),
+            _ if Instant::now() >= deadline => anyhow::bail!("previous Together has not finished quitting"),
             _ => std::thread::sleep(Duration::from_millis(50)),
         }
     }

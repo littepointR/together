@@ -108,7 +108,7 @@ impl FileProviderReason {
             | Self::ItemMetadataMismatch
             | Self::ItemAccessDenied
             | Self::ItemMetadataUnreadable => format!("文件项准备被拒绝，本次拖放已取消 [{self}]"),
-            reason => format!("文件提供服务不可用；请在设置中检查或启用 Oink 文件扩展 [{reason}]"),
+            reason => format!("文件提供服务不可用；请在设置中检查或启用 Together 文件扩展 [{reason}]"),
         }
     }
 }

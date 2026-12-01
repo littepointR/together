@@ -117,10 +117,10 @@ impl RemoteApi {
     }
 
     fn reject_build(&self) -> ApiError {
-        tracing::error!(client = ?BuildIdentity::current(), "local IPC build mismatch; exiting UI; reopen Oink from the current bundle");
+        tracing::error!(client = ?BuildIdentity::current(), "local IPC build mismatch; exiting UI; reopen Together from the current bundle");
         self.inner.build_mismatch.store(true, Ordering::Release);
         self.stop_following();
-        unavailable("local IPC build mismatch; reopen Oink from the current bundle")
+        unavailable("local IPC build mismatch; reopen Together from the current bundle")
     }
 
     fn service_info(&self, value: serde_json::Value) -> ApiResult<ServiceInfo> {
@@ -211,7 +211,7 @@ impl RemoteApi {
     ) -> Result<serde_json::Value, ApiError> {
         if self.build_mismatch() {
             return Err(unavailable(
-                "local IPC build mismatch; reopen Oink from the current bundle",
+                "local IPC build mismatch; reopen Together from the current bundle",
             ));
         }
         let pooled = lock(&self.inner.pool).pop();

@@ -253,7 +253,7 @@ pub fn run() -> u8 {
         Ok(()) => 0,
         Err(error) => {
             tracing::error!("pre-login backend failed: {error:#}");
-            eprintln!("Oink pre-login backend: {error:#}");
+            eprintln!("Together pre-login backend: {error:#}");
             1
         }
     }

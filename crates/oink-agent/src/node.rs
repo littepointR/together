@@ -109,7 +109,7 @@ impl NodeOptions {
         #[cfg(windows)]
         anyhow::ensure!(
             oink_winsvc::backend::uiaccess()?,
-            "Windows 后台需要 TogetherInput 系统服务提供 UIAccess；请通过已安装的 Oink 打开"
+            "Windows 后台需要 TogetherInput 系统服务提供 UIAccess；请通过已安装的 Together 打开"
         );
         let input = oink_input::platform_backend().map_err(|e| anyhow::anyhow!("输入 backend：{e}"))?;
         let display = oink_display::platform_backend().map_err(|e| anyhow::anyhow!("显示器 backend：{e}"))?;
@@ -598,7 +598,7 @@ impl Node {
             let node = self.clone();
             let _ = tokio::task::spawn_blocking(move || {
                 if let Err(error) = node.release_windows_displays() {
-                    tracing::warn!(%error,"failed to re-enable Oink-disabled displays on exit");
+                    tracing::warn!(%error,"failed to re-enable Together-disabled displays on exit");
                 }
             })
             .await;

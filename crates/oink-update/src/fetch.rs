@@ -62,7 +62,7 @@ pub fn get_until(
         .redirect(policy)
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(60))
-        .user_agent("Oink-updater/2")
+        .user_agent("Together-updater/2")
         .build()
         .map_err(|_| Error::Network)?;
     let response = client.get(url).send().map_err(|_| Error::Network)?;

@@ -437,7 +437,7 @@ pub fn system_device_name() -> String {
     if let Some(n) = command_output("scutil", &["--get", "ComputerName"]) {
         return n;
     }
-    command_output("hostname", &[]).unwrap_or_else(|| "Oink device".to_string())
+    command_output("hostname", &[]).unwrap_or_else(|| "Together device".to_string())
 }
 
 fn command_output(cmd: &str, args: &[&str]) -> Option<String> {

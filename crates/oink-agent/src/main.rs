@@ -23,7 +23,7 @@ use oink_display::layout::Layout;
 use oink_foundation::{DeviceId, Point, Rect};
 
 #[derive(Parser, Debug)]
-#[command(name = "oink-agent", version = env!("OINK_RELEASE_VERSION"), about = "Oink 服务进程（无界面）")]
+#[command(name = "oink-agent", version = env!("OINK_RELEASE_VERSION"), about = "Together 服务进程（无界面）")]
 struct Cli {
     /// 数据目录（默认按系统；也可用环境变量 OINK_HOME）。
     #[arg(long, global = true)]
@@ -329,7 +329,7 @@ fn main_inner() -> ExitCode {
 }
 
 fn execute() -> anyhow::Result<ExitCode> {
-    oink_foundation::process::initialize_priority().context("Oink process priority initialization failed")?;
+    oink_foundation::process::initialize_priority().context("Together process priority initialization failed")?;
     #[cfg(windows)]
     if let Some(code) = oink_input::dispatch_raw_clip_guard() {
         return Ok(code);
@@ -713,7 +713,7 @@ fn run(cli: Cli) -> anyhow::Result<ExitCode> {
         Cmd::Stop => {
             anyhow::ensure!(
                 oink_agent::host::stop_service(&oink_foundation::paths::data_dir(), Duration::from_secs(10))?,
-                "Oink processes did not exit within 10 seconds"
+                "Together processes did not exit within 10 seconds"
             );
             print(&serde_json::Value::Null)?;
         }
@@ -792,7 +792,7 @@ fn run_service() -> anyhow::Result<()> {
     let dir = oink_foundation::paths::data_dir();
     anyhow::ensure!(
         oink_agent::instance::is_running(&dir) != Some(true),
-        "Oink 后台已在运行"
+        "Together 后台已在运行"
     );
     let pid = oink_winsvc::backend::start_in(&dir, &std::env::current_dir()?)?;
     let deadline = std::time::Instant::now() + Duration::from_secs(30);
@@ -806,7 +806,7 @@ fn run_service() -> anyhow::Result<()> {
         );
         std::thread::sleep(Duration::from_millis(100));
     }
-    cli_output::stderr(format_args!("Oink UIAccess 后台运行中（PID {pid}）。Ctrl-C 退出"))?;
+    cli_output::stderr(format_args!("Together UIAccess 后台运行中（PID {pid}）。Ctrl-C 退出"))?;
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?

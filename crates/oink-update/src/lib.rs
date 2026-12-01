@@ -37,7 +37,7 @@ pub enum Error {
     NotNotarized,
     #[error("the app location cannot be replaced without local authorization")]
     NotWritable,
-    #[error("Windows elevation was canceled or failed; Oink is still running")]
+    #[error("Windows elevation was canceled or failed; Together is still running")]
     Elevation,
     #[error("invalid update metadata")]
     Metadata,
@@ -69,7 +69,7 @@ pub enum Error {
     NotConfigured,
     #[error("network request failed")]
     Network,
-    #[error("package verification timed out; Oink is still running")]
+    #[error("package verification timed out; Together is still running")]
     VerificationTimeout,
     #[error("the package could not be read or downloaded from its file provider")]
     PackageUnavailable,

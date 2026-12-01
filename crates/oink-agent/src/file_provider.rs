@@ -385,13 +385,13 @@ mod tests {
     #[test]
     fn launch_failure_remains_visible_despite_enabled_domain_notifications() {
         let mut state = State::fresh();
-        state.startup_error = Some("Launch recovery failed; reopen Oink".into());
+        state.startup_error = Some("Launch recovery failed; reopen Together".into());
         assert!(!state.observe(Phase::Available, None, true));
         assert_eq!(state.snapshot().state, Phase::Error);
         assert_eq!(state.snapshot().reason, Some(Reason::RegistrationFailed));
         assert_eq!(
             state.snapshot().detail.as_deref(),
-            Some("Launch recovery failed; reopen Oink")
+            Some("Launch recovery failed; reopen Together")
         );
         state.request_open();
         assert!(!state.take_open(true));

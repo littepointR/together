@@ -44,10 +44,10 @@ pub(crate) fn verify_no_listener(data_dir: &Path, file: &str) -> anyhow::Result<
     let text = match std::fs::read(data_dir.join(file)) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(error) => anyhow::bail!("cannot verify Oink has stopped: cannot read {file}: {error}"),
+        Err(error) => anyhow::bail!("cannot verify Together has stopped: cannot read {file}: {error}"),
     };
     let endpoint: Endpoint = serde_json::from_slice(&text)
-        .map_err(|error| anyhow::anyhow!("cannot verify Oink has stopped: invalid {file}: {error}"))?;
+        .map_err(|error| anyhow::anyhow!("cannot verify Together has stopped: invalid {file}: {error}"))?;
     match endpoint.address.probe() {
         Err(error)
             if matches!(
@@ -57,9 +57,9 @@ pub(crate) fn verify_no_listener(data_dir: &Path, file: &str) -> anyhow::Result<
         {
             Ok(())
         }
-        Err(error) => anyhow::bail!("cannot verify Oink has stopped: cannot query {file}: {error}"),
+        Err(error) => anyhow::bail!("cannot verify Together has stopped: cannot query {file}: {error}"),
         Ok(_) => anyhow::bail!(
-            "Oink process ownership unavailable: {file} is still reachable; cannot verify Oink has stopped"
+            "Together process ownership unavailable: {file} is still reachable; cannot verify Together has stopped"
         ),
     }
 }
@@ -333,7 +333,7 @@ async fn serve(
             }
             Ok(env) if env.build.as_ref() != Some(&BuildIdentity::current()) => {
                 let backend = BuildIdentity::current();
-                tracing::warn!(client = ?env.build, ?backend, "local IPC build mismatch; refusing client; exit and reopen Oink from the current bundle");
+                tracing::warn!(client = ?env.build, ?backend, "local IPC build mismatch; refusing client; exit and reopen Together from the current bundle");
                 write_line(
                     &mut w,
                     &serde_json::json!({
