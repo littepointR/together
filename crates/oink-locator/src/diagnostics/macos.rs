@@ -153,6 +153,7 @@ pub(super) fn sample(h: Arc<Health>) {
             match h.kind {
                 Kind::Trail => crate::macos::diagnose(&h, mtm),
                 Kind::Projection => crate::projection::diagnose(&h, mtm),
+                Kind::Switcher => crate::switcher::diagnose(&h, mtm),
             }
         }
     }));

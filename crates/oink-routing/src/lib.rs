@@ -32,6 +32,7 @@ pub use router::keyboard::{KEYBOARD_RELEASE_HOLD_US, KEYBOARD_RELEASE_KEYS};
 pub use router::{
     Delivery, DndCmd, DndEvent, DndIntegrity, DndPreparation, DndSourceEffect, DndTarget, FocusInfo, FocusLockError,
     GameMode, GameModeStatus, GroupFocusStatus, Micros, Output, PointerCaptureObservation, Router, StatusEvent,
+    TaskSwitcherEvent,
 };
 pub use simple_layout::{SimpleLayout, SimpleScreen};
 

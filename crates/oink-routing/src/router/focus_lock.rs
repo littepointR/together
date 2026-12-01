@@ -68,6 +68,7 @@ impl Router {
             if !self.group_focus_status().participating {
                 return Err(FocusLockError::Unavailable);
             }
+            self.portal_cursor = None;
             self.send(
                 self.holder,
                 Message::Control(ControlMsg::MovePointer {
@@ -78,6 +79,7 @@ impl Router {
             return Ok(());
         }
         let destination = destination.ok_or(FocusLockError::Unavailable)?;
+        self.portal_cursor = None;
         self.dnd_abort("pointer moved by shortcut");
         self.hand_off_with_entry(destination, None, hidden);
         Ok(())

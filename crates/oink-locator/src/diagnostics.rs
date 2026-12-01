@@ -14,6 +14,7 @@ pub(crate) mod macos;
 pub(crate) enum Kind {
     Trail = 1,
     Projection = 2,
+    Switcher = 3,
 }
 
 #[derive(Clone, Copy, Debug)]

@@ -73,12 +73,19 @@ impl Router {
             .bindings()
             .iter()
             .any(|b| b.action == "lock_escape" && b.chord.key == code);
-        let action = if escape {
-            "lock_escape"
+        let (binding, reverse) = if escape {
+            (None, false)
+        } else if let Some(b) = self.hotkeys.matching_binding(code, held) {
+            (Some(b.clone()), false)
         } else {
-            self.hotkeys.matching(code, held)?
-        }
-        .to_owned();
+            let b = self.hotkeys.matching_task_switcher_reverse(code, held)?;
+            (Some(b.clone()), true)
+        };
+        let action = if escape {
+            "lock_escape".to_owned()
+        } else {
+            binding.as_ref().unwrap().action.clone()
+        };
         if action == "lock_remote_windows" && self.windows_lock_target().is_none() {
             return None;
         }
@@ -87,6 +94,8 @@ impl Router {
         if escape {
             self.lock_escape_keys.insert(code);
             self.publish_lock_escape();
+        } else if action == "task_switcher" {
+            self.start_task_switcher(binding.as_ref().unwrap(), reverse);
         } else if action == "pause_all" || action == "toggle_sharing" {
             // Pause withdraws every native tap/hook. Dispatch only after consuming
             // this UP, otherwise native browser navigation can see an orphan UP.

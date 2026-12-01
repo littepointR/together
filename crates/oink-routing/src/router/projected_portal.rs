@@ -115,6 +115,53 @@ impl Router {
             .map(|pc| pc.session_id)
     }
 
+    /// Directly focuses and routes input into a projected session (used by the Task Switcher).
+    pub fn activate_projected_portal(&mut self, session_id: u32) -> Result<(), FocusLockError> {
+        if self.paused || self.fully_paused {
+            return Err(FocusLockError::Paused);
+        }
+        if !self.capture_available || self.mouse_local() {
+            return Err(FocusLockError::Unavailable);
+        }
+        let Some(index) = self.projected_portals.iter().position(|p| {
+            p.session_id == session_id
+                && p.target_device != self.me()
+                && p.local_viewport.w > 0.0
+                && p.local_viewport.h > 0.0
+                && self.input_ready(p.target_device)
+        }) else {
+            return Err(FocusLockError::Unavailable);
+        };
+        // Native focus events may arrive slightly after the switcher commits; mark
+        // the target portal optimistically active so input does not bounce away.
+        self.projected_portals[index].active = true;
+        let portal = self.projected_portals[index].clone();
+        self.portal_escaped_session = None;
+        if self.active_projected_portal() == Some(session_id) {
+            return Ok(());
+        }
+        let entry_pt = if self.holder == self.me() {
+            self.pointer
+                .as_ref()
+                .filter(|p| portal.local_viewport.contains(p.local))
+                .map(|p| p.local)
+                .unwrap_or_else(|| portal.local_viewport.center())
+        } else {
+            let center = portal.local_viewport.center();
+            let local_pos = self
+                .locate(center)
+                .map(|(k, b)| ScreenPos::new(ScreenId::new(self.me(), k), b.clamp(center)))
+                .or_else(|| self.primary_display_center());
+            self.reclaim_focus(local_pos);
+            center
+        };
+        if self.enter_projected_portal(&portal, entry_pt) {
+            Ok(())
+        } else {
+            Err(FocusLockError::Unavailable)
+        }
+    }
+
     fn can_enter_projected_portal(&self) -> bool {
         !self.paused
             && !self.fully_paused

@@ -16,6 +16,7 @@ pub mod effect;
 pub mod notification;
 pub mod projection;
 pub mod raster;
+pub mod switcher;
 pub mod text;
 
 #[cfg(target_os = "macos")]

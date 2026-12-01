@@ -58,6 +58,8 @@ pub use windows_lock::WindowsLockPermit;
 mod projected_portal;
 mod screen;
 mod source_foreground;
+pub mod task_switcher;
+pub use task_switcher::TaskSwitcherEvent;
 #[cfg(test)]
 mod windows_lock_tests;
 use game::GameState;
@@ -318,6 +320,7 @@ pub enum StatusEvent {
     Hotkey {
         action: String,
     },
+    TaskSwitcher(TaskSwitcherEvent),
     MouseShortcutRecorded {
         token: String,
         keys: Vec<String>,
@@ -564,6 +567,7 @@ pub struct Router {
     trail_probe: Option<Arc<dyn Fn(Point) -> Option<crate::control::TrailContinuation> + Send + Sync>>,
     /// 全局快捷键：在本机键盘上识别，不论焦点在哪台设备。
     hotkeys: Hotkeys,
+    switcher_hold: Option<task_switcher::SwitcherHold>,
     // A consumed DOWN owes an UP even when pause clears ordinary routing holds.
     consumed_mouse_shortcuts: HashSet<MouseButton>,
     mouse_release_actions: HashMap<MouseButton, String>,
@@ -713,6 +717,7 @@ impl Router {
             volume_targets: HashMap::new(),
             trail_probe: None,
             hotkeys: Hotkeys::default(),
+            switcher_hold: None,
             consumed_mouse_shortcuts: HashSet::new(),
             mouse_release_actions: HashMap::new(),
             mouse_shortcut_recording: None,
@@ -1129,6 +1134,7 @@ impl Router {
         }
         if paused {
             self.portal_cursor = None;
+            self.cancel_task_switcher();
             self.cancel_source_contacts();
             self.retire_received_multifinger();
             self.fresh_join = false;
@@ -1261,6 +1267,7 @@ impl Router {
         if !available {
             self.set_owner_pointer_locked(false);
             self.cancel_caps();
+            self.cancel_task_switcher();
         }
         self.capture_available = available;
         self.refresh_windows_locks();
@@ -2230,20 +2237,28 @@ impl Router {
                 self.keys.insert(code, vec![Target::Dropped]);
                 return Disposition::Swallow;
             }
-            if let Some(action) = self
+            let held = Mods::held(self.keys.keys().copied());
+            if let Some(disposition) = self.task_switcher_active_key(code, held) {
+                return disposition;
+            }
+            if let Some((binding, reverse)) = self
                 .hotkeys
-                .matching(code, Mods::held(self.keys.keys().copied()))
-                .filter(|action| *action != "pause_all")
-                .filter(|action| {
-                    *action != "lock_remote_windows"
-                        || code != KeyCode::keyboard(0x0f)
-                        || Mods::held(self.keys.keys().copied()) != Mods::META
+                .matching_binding(code, held)
+                .map(|b| (b, false))
+                .or_else(|| self.hotkeys.matching_task_switcher_reverse(code, held).map(|b| (b, true)))
+                .filter(|(b, _)| b.action != "pause_all")
+                .filter(|(b, _)| {
+                    b.action != "lock_remote_windows" || code != KeyCode::keyboard(0x0f) || held != Mods::META
                 })
-                .filter(|action| *action != "lock_remote_windows" || self.windows_lock_target().is_some())
+                .filter(|(b, _)| b.action != "lock_remote_windows" || self.windows_lock_target().is_some())
             {
+                let binding = binding.clone();
+                if self.try_handle_task_switcher_hotkey(&binding, reverse) {
+                    return Disposition::Swallow;
+                }
+                let action = binding.action;
                 // 全局快捷键：这个键不交给任何设备，它的重复与抬起也吞掉（`Dropped`）；已经交出去的
                 // 修饰键照常在原目标抬起，不会卡键。
-                let action = action.to_string();
                 tracing::info!(%action, "hotkey pressed");
                 self.keys.insert(code, vec![Target::Dropped]);
                 self.key_repeats.remove(&code);
@@ -2318,7 +2333,9 @@ impl Router {
             let Some(ts) = self.keys.remove(&code) else {
                 return Disposition::Pass;
             };
-            disposition_for(self.release_local_key(code, ts))
+            let pass = self.release_local_key(code, ts);
+            self.task_switcher_key_released();
+            disposition_for(pass)
         }
     }
 

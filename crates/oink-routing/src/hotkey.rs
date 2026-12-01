@@ -54,6 +54,13 @@ impl std::ops::BitOr for Mods {
     }
 }
 
+impl std::ops::BitAnd for Mods {
+    type Output = Self;
+    fn bitand(self, rhs: Self) -> Self {
+        Self(self.0 & rhs.0)
+    }
+}
+
 /// 一个组合键：修饰键 + 一个普通键。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Chord {
@@ -189,13 +196,30 @@ impl Hotkeys {
 
     /// 普通键 `key` 按下、本机键盘按着的修饰键为 `held` 时触发的动作。修饰键本身按下不触发。
     pub fn matching(&self, key: KeyCode, held: Mods) -> Option<&str> {
+        self.matching_binding(key, held).map(|b| b.action.as_str())
+    }
+
+    /// 普通键 `key` 按下、本机键盘按着的修饰键为 `held` 时触发的完整快捷键绑定。
+    pub fn matching_binding(&self, key: KeyCode, held: Mods) -> Option<&HotkeyBinding> {
         if Mods::of(key).is_some() {
             return None;
         }
         self.bindings
             .iter()
             .find(|b| b.action != "lock_escape" && b.chord.key == key && b.chord.mods == held)
-            .map(|b| b.action.as_str())
+    }
+
+    /// 若 `task_switcher` 本身不含 `Shift`，允许在额外按住 `Shift` 时直接向后打开任务切换器。
+    pub fn matching_task_switcher_reverse(&self, key: KeyCode, held: Mods) -> Option<&HotkeyBinding> {
+        if Mods::of(key).is_some() || !held.contains(Mods::SHIFT) {
+            return None;
+        }
+        self.bindings.iter().find(|b| {
+            b.action == "task_switcher"
+                && !b.chord.mods.contains(Mods::SHIFT)
+                && b.chord.key == key
+                && (b.chord.mods | Mods::SHIFT) == held
+        })
     }
 }
 
