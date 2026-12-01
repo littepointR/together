@@ -35,43 +35,23 @@ function Wordmark() {
 }
 function Doodle() {
     return (<svg className="about__doodle" viewBox="0 0 360 160" aria-hidden>
-      
       <path d="M24 151.5H336" strokeDasharray="1 7"/>
-      
+      {/* Left desktop display */}
       <g>
-        <circle className="about__fill" cx="61" cy="126" r="8"/>
-        <path className="about__fill" d="M118 104C96 98 66 106 64 129C63 144 74 151 90 151H127C132 151 134 146 130 140C126 132 124 121 127 110Z"/>
-        <path d="M80 151C80 137 93 129 106 137"/>
-        <ellipse className="about__fill" cx="93" cy="150" rx="15" ry="4.5"/>
-        <ellipse className="about__fill" cx="126" cy="150" rx="8" ry="3.8"/>
-        
-        <path className="about__fill" d="M120 76C108 80 102 94 104 106C105 113 110 115 114 111C118 106 118 92 124 80Z"/>
-        <circle className="about__fill" cx="134" cy="90" r="22"/>
-        
-        <path className="about__fill" d="M122 72C115 77 112 88 113 100C114 110 118 116 123 115C129 114 130 104 131 94C132 85 133.5 78 134.5 73C135.5 68.5 131 66.5 126.5 67.5C124.5 68 123 69.8 122 72Z"/>
-        <path d="M121 82C118 92 118 102 120 108" strokeWidth="1.6"/>
-        <circle className="about__dot" cx="141" cy="86" r="2.4"/>
-        <ellipse className="about__dot" cx="154.5" cy="94" rx="2" ry="1.5"/>
-        <path d="M158 97l12-2.5M158 100.5l11 4"/>
-        <path d="M142 100c2 3 6 3 8 0"/>
+        <rect className="about__fill" x="48" y="84" width="84" height="54" rx="7"/>
+        <path d="M90 138v13M74 151.5h32"/>
+        <rect x="57" y="93" width="38" height="24" rx="3.5"/>
+        <circle className="about__dot" cx="114" cy="105" r="3"/>
       </g>
-      
-      <path d="M180 62c-3-5-11-3-9 3 1 3 5 6 9 9 4-3 8-6 9-9 2-6-6-8-9-3z"/>
-      
+      {/* Cross-device portal link */}
+      <path d="M138 106C162 84 198 84 222 106" strokeDasharray="4 4"/>
+      <polygon className="about__dot" points="175,78 188,88 179,92"/>
+      {/* Right laptop display */}
       <g>
-        <path d="M321 113c8-2 11 5 6 8-5 2-7-5 0-9 4-2 8 0 9 3"/>
-        <path d="M249 143v8M263 145v6M291 145v6M306 140v11"/>
-        <path className="about__fill" d="M234 112C238 96 255 88 277 88C305 88 323 102 323 120C323 138 305 147 279 147C259 147 241 141 235 129Z"/>
-        
-        <path className="about__fill" d="M209 90C204 84 203 77 205.5 73C207.5 71 210.5 71.5 213 73C217.5 76 221 80 223 84Z"/>
-        <path className="about__fill" d="M232 84C235.5 78 240 73.5 245 72C247.8 71.3 249.8 73 250 75.6C250.3 80 249 85.5 246 90Z"/>
-        <path d="M209.5 77.5c1.6 1.4 3.2 3.4 4.4 5.6M245.6 77c-.7 2.2-1.6 4.4-2.8 6.4" strokeWidth="1.6"/>
-        <circle className="about__fill" cx="226" cy="106" r="25"/>
-        <ellipse className="about__fill" cx="205" cy="113" rx="11" ry="8.5"/>
-        <circle className="about__dot" cx="201.5" cy="113" r="1.8"/>
-        <circle className="about__dot" cx="208.5" cy="113" r="1.8"/>
-        <circle className="about__dot" cx="219" cy="99" r="2.4"/>
-        <path d="M232 117c3 2 7 2 9-1"/>
+        <rect className="about__fill" x="234" y="92" width="76" height="48" rx="6"/>
+        <path d="M222 146h100" strokeWidth="2.6"/>
+        <rect x="244" y="102" width="30" height="20" rx="3"/>
+        <rect x="280" y="106" width="20" height="16" rx="2.5"/>
       </g>
     </svg>);
 }

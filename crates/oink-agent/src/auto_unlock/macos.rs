@@ -180,11 +180,11 @@ fn require_backend() -> Result<()> {
     let me = Owned(me);
     let req = Owned(req);
     if self_status != 0 || req_status != 0 || me.0.is_null() || req.0.is_null() {
-        return Err("仅受信任签名的Oink后台可访问自动解锁凭据");
+        return Err("仅受信任签名的 Together 后台可访问自动解锁凭据");
     }
     // SAFETY: validated owned code and requirement references.
     if unsafe { SecCodeCheckValidity(me.0, 0, req.0) } != 0 {
-        return Err("仅受信任签名的Oink后台可访问自动解锁凭据");
+        return Err("仅受信任签名的 Together 后台可访问自动解锁凭据");
     }
     Ok(())
 }
@@ -225,7 +225,7 @@ fn backend_access() -> Result<Owned> {
         return Err(KEYCHAIN);
     }
     let trusted = array(&[app.0])?;
-    let label = string("Oink local auto-unlock")?;
+    let label = string("Together local auto-unlock")?;
     let mut raw = ptr::null();
     // SAFETY: exactly one trusted application; no empty/NULL trusted list.
     let status = unsafe { SecAccessCreate(label.0, trusted.0, &mut raw) };

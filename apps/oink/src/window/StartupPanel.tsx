@@ -18,7 +18,7 @@ export function StartupPanel({ raw }: { raw: string }) {
   const [details, setDetails] = useState<string | null>(null);
   const diagnostic = async () => {
     const latest = await transport.shell<string>('startup_details');
-    return [`Oink ${version}`, kind, raw, latest].join('\n');
+    return [`Together ${version}`, kind, raw, latest].join('\n');
   };
   const run = (action: () => Promise<unknown>) => void action().catch(() => toast.danger({title: zh ? '操作失败' : 'Action failed'}));
   const retry = ['stopped','disabled','session','update','exited'].includes(kind);

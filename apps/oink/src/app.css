@@ -160,12 +160,13 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .win[data-platform="win"] .win__titlebar .win__nav-toggle { align-self: flex-start; margin-top: 14px; }
 
 
-.win__lockup { flex: none; align-self: flex-start; display: block; height: 28px; width: auto; aspect-ratio: 226 / 80; margin: 16px 0 0 -6px; }   
+.win__lockup { flex: none; align-self: flex-start; display: block; height: 28px; width: auto; aspect-ratio: 280 / 80; margin: 16px 0 0 -6px; color: #1B1E28; }
 .win__lockup-ink { fill: #1B1E28; stroke: #1B1E28; }
-.win__lockup-word { stroke: #1B1E28; }
+.win__lockup-word { fill: #1B1E28; stroke: none; }
 .win__lockup-word .win__lockup-dot { fill: #1B1E28; stroke: none; }
+:root[data-theme="dark"] .win__lockup { color: #F2F3F5; }
 :root[data-theme="dark"] .win__lockup-ink { fill: #F2F3F5; stroke: #F2F3F5; }
-:root[data-theme="dark"] .win__lockup-word { stroke: #F2F3F5; }
+:root[data-theme="dark"] .win__lockup-word { fill: #F2F3F5; stroke: none; }
 :root[data-theme="dark"] .win__lockup-word .win__lockup-dot { fill: #F2F3F5; }
 .win:not([data-active]) .win__lockup { opacity: .55; }
 .win__nav-back { display: flex; align-items: center; gap: 6px; align-self: flex-start; animation: nav-in var(--ok-spring-soft-dur) var(--ok-spring-soft) backwards; --from: 12px; }

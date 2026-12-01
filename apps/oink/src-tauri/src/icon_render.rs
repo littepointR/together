@@ -127,9 +127,9 @@ mod tests {
                 for accent in [[0xE7, 0x36, 0x81], [0x12, 0xAB, 0xCD]] {
                     let image = render(artwork, Appearance { dark, accent }, 1024).unwrap();
                     let (tail, cursor) = match artwork {
-                        // Interior points in the tail's horizontal curl and cursor.
-                        Artwork::Mac => ((632, 734), (330, 430)),
-                        Artwork::Windows => ((684, 829), (250, 390)),
+                        // Interior points in the portal frame's bottom bar and cursor triangle.
+                        Artwork::Mac => ((494, 716), (364, 447)),
+                        Artwork::Windows => ((486, 802), (301, 420)),
                     };
                     let pixel = |(x, y)| {
                         let p = image.pixel(x, y).unwrap().demultiply();
@@ -184,8 +184,8 @@ mod tests {
             for artwork in [Artwork::Mac, Artwork::Windows] {
                 let image = render(artwork, appearance, 1024).unwrap();
                 let (x, y) = match artwork {
-                    Artwork::Mac => (632, 734),
-                    Artwork::Windows => (684, 829),
+                    Artwork::Mac => (494, 716),
+                    Artwork::Windows => (486, 802),
                 };
                 let tail = image.pixel(x, y).unwrap().demultiply();
                 assert_eq!(

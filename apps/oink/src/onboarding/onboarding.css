@@ -42,7 +42,7 @@
 .ob-logo { --ink: #1B1E28; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 :root[data-theme="dark"] .ob-logo { --ink: #F2F3F5; }
 .ob-logo__mark { width: 84px; height: auto; overflow: visible; }
-.ob-logo__word { width: 112px; height: auto; overflow: visible; }
+.ob-logo__word { width: 184px; height: auto; overflow: visible; }
 .ob-logo path { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
 .ob-logo__ptr-path {
   fill: var(--ink); fill-opacity: 0; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round;
@@ -50,7 +50,7 @@
     ob-draw calc(.62s * var(--ok-ms)) var(--ok-ease-in-out) calc(.2s * var(--ok-ms)) forwards,
     ob-fill calc(.28s * var(--ok-ms)) var(--ok-ease-out) calc(.74s * var(--ok-ms)) forwards;
 }
-.ob-logo__tail { fill: none; stroke-width: 5.5; stroke-linecap: round; animation: ob-draw calc(.6s * var(--ok-ms)) var(--ok-ease-out) calc(.86s * var(--ok-ms)) forwards; }
+.ob-logo__tail { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; animation: ob-draw calc(.6s * var(--ok-ms)) var(--ok-ease-out) calc(.86s * var(--ok-ms)) forwards; }
 .ob-logo__stroke {
   fill: none; stroke: var(--ink); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round;
   animation: ob-draw calc(.26s * var(--ok-ms)) var(--ok-ease-in-out) calc((1.2s + var(--i) * .08s) * var(--ok-ms)) forwards;
@@ -159,7 +159,7 @@
   .ob-welcome__hero { gap: 12px; padding-top: 4px; }
   .ob-logo { gap: 10px; }
   .ob-logo__mark { width: 60px; }
-  .ob-logo__word { width: 84px; }
+  .ob-logo__word { width: 144px; }
   .ob-welcome__prefs { gap: 12px; padding-top: 14px; }
   .ob-field { gap: 8px; }
   .ob-theme__card { width: 112px; }

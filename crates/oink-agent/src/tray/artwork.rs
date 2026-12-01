@@ -27,7 +27,7 @@ pub fn svg(look: TrayLook, paint: TrayPaint) -> String {
         (
             r#"<path d="M1 1L1 10.4L8.4 7.6Z"/>"#.to_owned(),
             format!(
-                r#"<path d="M4.5 9C4.5 12.3 7.8 14 12 14A2 2 0 1 0 10 12" fill="none" stroke="{tail}" stroke-width="2" stroke-linecap="round"/>"#
+                r#"<path d="M6.5 3.2H13.2A1.5 1.5 0 0 1 14.7 4.7V11.8A1.5 1.5 0 0 1 13.2 13.3H5.2A1.5 1.5 0 0 1 3.7 11.8V9.8" fill="none" stroke="{tail}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>"#
             ),
             format!(
                 r#"<path d="M1 1L1 10.4L8.4 7.6Z" fill="{}" stroke="{pointer}" stroke-width="{}" stroke-linejoin="round"/>"#,
@@ -36,14 +36,14 @@ pub fn svg(look: TrayLook, paint: TrayPaint) -> String {
             ),
         )
     } else {
-        let path = "M9 6V39L33.5 29.5Q23.5 15.5 9 6Z";
+        let path = "M10 8V38L33 28.5Z";
         (
-            format!(r#"<path transform="scale(.25) translate(0 1.5)" d="{path}"/>"#),
+            format!(r#"<path transform="scale(.25)" d="{path}"/>"#),
             format!(
-                r#"<path transform="scale(.25) translate(0 1.5)" d="M20.5 32C20.5 46 31 54.5 45 54.5A9.5 9.5 0 1 0 36.3 41.2" fill="none" stroke="{tail}" stroke-width="5.5" stroke-linecap="round"/>"#
+                r#"<path transform="scale(.25)" d="M24 14H51A5 5 0 0 1 56 19V39A5 5 0 0 1 51 44H35M17 34V49A5 5 0 0 0 22 54H45A5 5 0 0 0 50 49V44" fill="none" stroke="{tail}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>"#
             ),
             format!(
-                r#"<path transform="scale(.25) translate(0 1.5)" d="{path}" fill="{}" stroke="{pointer}" stroke-width="5" stroke-linejoin="round"/>"#,
+                r#"<path transform="scale(.25)" d="{path}" fill="{}" stroke="{pointer}" stroke-width="5" stroke-linejoin="round"/>"#,
                 if look.solid { &pointer } else { "none" }
             ),
         )
