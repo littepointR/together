@@ -82706,6 +82706,276 @@
       "file": "enum-VideoStopReason-6.hex",
       "kind": "enum",
       "schema": "VideoStopReason"
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.video.thumbnails/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          }
+        }
+      },
+      "file": "1407.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoThumbnailRequest",
+      "type_id": 5127
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.video.thumbnails/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "1407-future.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoThumbnailRequest",
+      "type_id": 5127
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.video.thumbnails/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          },
+          "4": {
+            "uint": "1"
+          },
+          "5": {
+            "bytes": ""
+          }
+        }
+      },
+      "file": "1408.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoThumbnail",
+      "type_id": 5128
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.video.thumbnails/1"
+      ],
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          },
+          "4": {
+            "uint": "1"
+          },
+          "5": {
+            "bytes": ""
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "1408-future.hex",
+      "kind": "frame",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": "VideoThumbnail",
+      "type_id": 5128
+    },
+    {
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "dto-VideoThumbnailRequest.hex",
+      "kind": "dto",
+      "schema": "VideoThumbnailRequest"
+    },
+    {
+      "expected": {
+        "map": {
+          "1": {
+            "uint": "1"
+          },
+          "2": {
+            "uint": "1"
+          },
+          "3": {
+            "uint": "1"
+          },
+          "4": {
+            "uint": "1"
+          },
+          "5": {
+            "bytes": ""
+          },
+          "900": {
+            "map": {
+              "1": {
+                "uint": "18446744073709551615"
+              },
+              "2": {
+                "f32_bits": "3fa00000"
+              },
+              "3": {
+                "f64_bits": "c004000000000000"
+              },
+              "4": {
+                "list": [
+                  null,
+                  {
+                    "bytes": "00ff"
+                  },
+                  {
+                    "negative_argument": "18446744073709551615"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "file": "dto-VideoThumbnail.hex",
+      "kind": "dto",
+      "schema": "VideoThumbnail"
     }
   ],
   "frozen": false,
@@ -82718,5 +82988,5 @@
     "reliable_frame": 16384
   },
   "revision": "2026-10-15-ui-freeze",
-  "schema_sha256": "0b05b088f1fe05c5789410075ea9f518946d04c3e0ef407fd17a90a8262e3c65"
+  "schema_sha256": "1a2547ad8b4fa11eef8dd750fa8ef8ad824fe4abdcea40008afd22714a637996"
 }

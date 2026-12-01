@@ -289,6 +289,8 @@ dto_schemas! {
     VideoFeedback,
     VideoRequestKeyframe,
     VideoResize,
+    VideoThumbnailRequest,
+    VideoThumbnail,
 }
 enum_schemas! {
     MouseButtonKind,GestureKind,GesturePhase,SwipeAxis,

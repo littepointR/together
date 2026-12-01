@@ -69,3 +69,17 @@ wire_map!(VideoResize, no_validation, {
     3 => height: u16 = required;
     4 => fps: u8 = required;
 });
+
+wire_map!(VideoThumbnailRequest, no_validation, {
+    1 => display_id: u32 = required;
+    2 => max_width: u16 = required;
+    3 => max_height: u16 = required;
+});
+
+wire_map!(VideoThumbnail, no_validation, {
+    1 => display_id: u32 = required;
+    2 => width: u16 = required;
+    3 => height: u16 = required;
+    4 => captured_at_ms: u64 = required;
+    5 => jpeg: Bytes<12288> = required;
+});

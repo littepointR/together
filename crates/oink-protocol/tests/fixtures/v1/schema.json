@@ -60,7 +60,8 @@
     "oink.cloud-file-links/1",
     "oink.input.lock-remote-windows/1",
     "oink.auto-unlock.sync/1",
-    "together.video/1"
+    "together.video/1",
+    "together.video.thumbnails/1"
   ],
   "diagnostic_events": [
     "protocol-violation/1",
@@ -13162,6 +13163,96 @@
           }
         ],
         "name": "VideoResize"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.video.thumbnails/1"
+      ],
+      "id": 5127,
+      "name": "VideoThumbnailRequest",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "display_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "max_width",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 3,
+            "name": "max_height",
+            "shape": "u16"
+          }
+        ],
+        "name": "VideoThumbnailRequest"
+      }
+    },
+    {
+      "capabilities": [
+        "together.video/1",
+        "together.video.thumbnails/1"
+      ],
+      "id": 5128,
+      "name": "VideoThumbnail",
+      "pause": "Suspend",
+      "routes": [
+        {
+          "extra_capabilities": [],
+          "kind": 16,
+          "transport": "Reliable"
+        }
+      ],
+      "schema": {
+        "fields": [
+          {
+            "absence": "required",
+            "key": 1,
+            "name": "display_id",
+            "shape": "u32"
+          },
+          {
+            "absence": "required",
+            "key": 2,
+            "name": "width",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 3,
+            "name": "height",
+            "shape": "u16"
+          },
+          {
+            "absence": "required",
+            "key": 4,
+            "name": "captured_at_ms",
+            "shape": "u64"
+          },
+          {
+            "absence": "required",
+            "key": 5,
+            "name": "jpeg",
+            "shape": "Bytes<12288>"
+          }
+        ],
+        "name": "VideoThumbnail"
       }
     }
   ],
@@ -28271,6 +28362,64 @@
         }
       ],
       "name": "VideoResize"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "display_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "max_width",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "max_height",
+          "shape": "u16"
+        }
+      ],
+      "name": "VideoThumbnailRequest"
+    },
+    {
+      "fields": [
+        {
+          "absence": "required",
+          "key": 1,
+          "name": "display_id",
+          "shape": "u32"
+        },
+        {
+          "absence": "required",
+          "key": 2,
+          "name": "width",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 3,
+          "name": "height",
+          "shape": "u16"
+        },
+        {
+          "absence": "required",
+          "key": 4,
+          "name": "captured_at_ms",
+          "shape": "u64"
+        },
+        {
+          "absence": "required",
+          "key": 5,
+          "name": "jpeg",
+          "shape": "Bytes<12288>"
+        }
+      ],
+      "name": "VideoThumbnail"
     }
   ],
   "streams": [

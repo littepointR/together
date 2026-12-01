@@ -14,6 +14,7 @@ together-media.workspace = true
 together-codec.workspace = true
 together-capture.workspace = true
 together-render.workspace = true
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
 thiserror.workspace = true
 tracing.workspace = true
 

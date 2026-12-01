@@ -5,6 +5,7 @@
 pub mod congestion;
 pub mod receiver;
 pub mod sender;
+pub mod thumbnail;
 pub mod wire;
 
 use thiserror::Error;
@@ -47,5 +48,6 @@ pub use sender::{CaptureSource, SenderConfig, VideoSender};
 pub use together_render::WindowGeometry;
 pub use wire::{
     AssembledFrame, FrameReassembler, MAX_ASSEMBLED_FRAME_BYTES, MAX_CHUNK_PAYLOAD, VideoChunkSpec, VideoCloseSpec,
-    VideoFeedbackSpec, VideoOpenSpec, VideoReadySpec, VideoResizeSpec, VideoWireMessage,
+    VideoFeedbackSpec, VideoOpenSpec, VideoReadySpec, VideoResizeSpec, VideoThumbnailRequestSpec, VideoThumbnailSpec,
+    VideoWireMessage,
 };

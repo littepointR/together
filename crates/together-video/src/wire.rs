@@ -6,7 +6,7 @@ use oink_protocol::v1::{
     self, Message, RawMap,
     dto::{
         VideoChunk, VideoClose, VideoCodecKind, VideoFeedback, VideoOpen, VideoReady, VideoRequestKeyframe,
-        VideoResize, VideoStopReason,
+        VideoResize, VideoStopReason, VideoThumbnail, VideoThumbnailRequest,
     },
     schema::{Bytes, WireDto, WireValue},
 };
@@ -79,6 +79,36 @@ pub struct VideoResizeSpec {
     pub fps: u8,
 }
 
+/// 低帧率设备预览缩略图请求（`0x1407`）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VideoThumbnailRequestSpec {
+    pub display_id: u32,
+    pub max_width: u16,
+    pub max_height: u16,
+}
+
+/// 低帧率设备预览缩略图响应（`0x1408`）。
+#[derive(Clone, PartialEq, Eq)]
+pub struct VideoThumbnailSpec {
+    pub display_id: u32,
+    pub width: u16,
+    pub height: u16,
+    pub captured_at_ms: u64,
+    pub jpeg: Vec<u8>,
+}
+
+impl std::fmt::Debug for VideoThumbnailSpec {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VideoThumbnailSpec")
+            .field("display_id", &self.display_id)
+            .field("width", &self.width)
+            .field("height", &self.height)
+            .field("captured_at_ms", &self.captured_at_ms)
+            .field("jpeg_bytes", &self.jpeg.len())
+            .finish()
+    }
+}
+
 /// 解析后的类型化 `together.video/1` 线协议消息。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VideoWireMessage {
@@ -89,6 +119,8 @@ pub enum VideoWireMessage {
     Feedback(VideoFeedbackSpec),
     RequestKeyframe { session_id: u32 },
     Resize(VideoResizeSpec),
+    ThumbnailRequest(VideoThumbnailRequestSpec),
+    Thumbnail(VideoThumbnailSpec),
 }
 
 fn proto_err(e: impl std::fmt::Display) -> VideoError {
@@ -251,6 +283,64 @@ impl VideoResizeSpec {
     }
 }
 
+impl VideoThumbnailRequestSpec {
+    /// 转换为 `oink_protocol::v1::Message`。
+    pub fn to_protocol_message(&self) -> Result<Message, VideoError> {
+        let raw: RawMap = [
+            (1, self.display_id.write()),
+            (2, self.max_width.write()),
+            (3, self.max_height.write()),
+        ]
+        .into();
+        Ok(Message::VideoThumbnailRequest(
+            VideoThumbnailRequest::from_raw(raw).map_err(proto_err)?,
+        ))
+    }
+
+    /// 从 DTO 解析。
+    pub fn from_dto(dto: &VideoThumbnailRequest) -> Result<Self, VideoError> {
+        Ok(Self {
+            display_id: dto.display_id().map_err(proto_err)?,
+            max_width: dto.max_width().map_err(proto_err)?,
+            max_height: dto.max_height().map_err(proto_err)?,
+        })
+    }
+}
+
+impl VideoThumbnailSpec {
+    /// 转换为 `oink_protocol::v1::Message`。
+    pub fn to_protocol_message(&self) -> Result<Message, VideoError> {
+        if self.jpeg.len() > MAX_CHUNK_PAYLOAD {
+            return Err(VideoError::InvalidFrame(format!(
+                "thumbnail payload {} exceeds {MAX_CHUNK_PAYLOAD}",
+                self.jpeg.len()
+            )));
+        }
+        let raw: RawMap = [
+            (1, self.display_id.write()),
+            (2, self.width.write()),
+            (3, self.height.write()),
+            (4, self.captured_at_ms.write()),
+            (5, Bytes::<12288>(self.jpeg.clone()).write()),
+        ]
+        .into();
+        Ok(Message::VideoThumbnail(
+            VideoThumbnail::from_raw(raw).map_err(proto_err)?,
+        ))
+    }
+
+    /// 从 DTO 解析。
+    pub fn from_dto(dto: &VideoThumbnail) -> Result<Self, VideoError> {
+        Ok(Self {
+            display_id: dto.display_id().map_err(proto_err)?,
+            width: dto.width().map_err(proto_err)?,
+            height: dto.height().map_err(proto_err)?,
+            captured_at_ms: dto.captured_at_ms().map_err(proto_err)?,
+            jpeg: dto.jpeg().map_err(proto_err)?.0,
+        })
+    }
+}
+
 impl VideoWireMessage {
     /// 构造关键帧请求消息。
     pub fn request_keyframe_message(session_id: u32) -> Result<Message, VideoError> {
@@ -270,6 +360,8 @@ impl VideoWireMessage {
             Self::Feedback(v) => v.to_protocol_message(),
             Self::RequestKeyframe { session_id } => Self::request_keyframe_message(*session_id),
             Self::Resize(v) => v.to_protocol_message(),
+            Self::ThumbnailRequest(v) => v.to_protocol_message(),
+            Self::Thumbnail(v) => v.to_protocol_message(),
         }
     }
 
@@ -296,6 +388,12 @@ impl VideoWireMessage {
             })),
             Message::VideoResize(dto) => Ok(Some(Self::Resize(
                 VideoResizeSpec::from_dto(dto).map_err(|_| v1::ErrorCode::MalformedFrame)?,
+            ))),
+            Message::VideoThumbnailRequest(dto) => Ok(Some(Self::ThumbnailRequest(
+                VideoThumbnailRequestSpec::from_dto(dto).map_err(|_| v1::ErrorCode::MalformedFrame)?,
+            ))),
+            Message::VideoThumbnail(dto) => Ok(Some(Self::Thumbnail(
+                VideoThumbnailSpec::from_dto(dto).map_err(|_| v1::ErrorCode::MalformedFrame)?,
             ))),
             _ => Ok(None),
         }
@@ -495,5 +593,43 @@ impl FrameReassembler {
             frame: None,
             dropped_incomplete,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn thumbnail_messages_roundtrip_and_reject_oversized_payload() {
+        let req = VideoWireMessage::ThumbnailRequest(VideoThumbnailRequestSpec {
+            display_id: 2,
+            max_width: 320,
+            max_height: 180,
+        });
+        let wire = req.to_protocol_message().expect("encode thumbnail request");
+        assert_eq!(VideoWireMessage::from_protocol_message(&wire).unwrap(), Some(req));
+
+        let thumb = VideoWireMessage::Thumbnail(VideoThumbnailSpec {
+            display_id: 2,
+            width: 320,
+            height: 180,
+            captured_at_ms: 1_700_000_000_123,
+            jpeg: vec![0xFF, 0xD8, 0xFF, 0xD9],
+        });
+        let wire = thumb.to_protocol_message().expect("encode thumbnail");
+        assert_eq!(VideoWireMessage::from_protocol_message(&wire).unwrap(), Some(thumb));
+
+        let too_big = VideoThumbnailSpec {
+            display_id: 0,
+            width: 320,
+            height: 180,
+            captured_at_ms: 1,
+            jpeg: vec![0xAB; MAX_CHUNK_PAYLOAD + 1],
+        };
+        assert!(matches!(
+            too_big.to_protocol_message(),
+            Err(VideoError::InvalidFrame(_))
+        ));
     }
 }

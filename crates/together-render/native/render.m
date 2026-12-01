@@ -285,6 +285,9 @@ void together_render_window_focus(void *win_ptr) {
     run_on_main_sync(^{
         @autoreleasepool {
             if (!atomic_load_explicit(&win->closing, memory_order_acquire) && win->window != nil) {
+                if ([win->window isMiniaturized]) {
+                    [win->window deminiaturize:nil];
+                }
                 [win->window makeKeyAndOrderFront:nil];
                 [NSApp activateIgnoringOtherApps:YES];
                 together_render_update_geometry(win, true);

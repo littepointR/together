@@ -195,4 +195,6 @@ message_registry! {
     0x1404 => VideoFeedback(VideoFeedback), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
     0x1405 => VideoRequestKeyframe(VideoRequestKeyframe), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
     0x1406 => VideoResize(VideoResize), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1"], Suspend;
+    0x1407 => VideoThumbnailRequest(VideoThumbnailRequest), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1", "together.video.thumbnails/1"], Suspend;
+    0x1408 => VideoThumbnail(VideoThumbnail), [Route {kind:16, transport:Transport::Reliable, extra_capabilities:&[]}], ["together.video/1", "together.video.thumbnails/1"], Suspend;
 }

@@ -39,6 +39,33 @@ pub struct EncodedFrame {
     pub encoded_ns: u64,
 }
 
+/// 生成确定性的 RGB24 测试缩略图画面（用于无头或无录屏权限的自动化测试与降级预览）。
+pub fn synthetic_rgb24_thumbnail(width: u16, height: u16, frame_index: u64) -> Vec<u8> {
+    let w = usize::from(width.max(1));
+    let h = usize::from(height.max(1));
+    let mut rgb = vec![0u8; w * h * 3];
+    let bar_x = ((frame_index * 23) as usize) % w;
+    let bar_w = (w / 10).max(4);
+    for y in 0..h {
+        let grad_y = ((y * 64) / h) as u8;
+        for x in 0..w {
+            let grad_x = ((x * 56) / w) as u8;
+            let in_bar = x >= bar_x && x < (bar_x + bar_w).min(w);
+            let idx = (y * w + x) * 3;
+            if in_bar {
+                rgb[idx] = 248;
+                rgb[idx + 1] = 108;
+                rgb[idx + 2] = 148;
+            } else {
+                rgb[idx] = 24u8.saturating_add(grad_x);
+                rgb[idx + 1] = 28u8.saturating_add(grad_y);
+                rgb[idx + 2] = 44u8.saturating_add(grad_y / 2);
+            }
+        }
+    }
+    rgb
+}
+
 #[cfg(target_os = "macos")]
 mod macos {
     use std::ffi::c_void;
@@ -64,6 +91,7 @@ mod macos {
         fn together_pb_width(pb: *mut c_void) -> u32;
         fn together_pb_height(pb: *mut c_void) -> u32;
         fn together_pb_format(pb: *mut c_void) -> u32;
+        fn together_pb_to_rgb24_scaled(pb: *mut c_void, dst_rgb: *mut u8, dst_w: u32, dst_h: u32) -> i32;
     }
 
     /// 持有 `+1` CoreFoundation 引用的 macOS `CVPixelBufferRef`。
@@ -136,6 +164,25 @@ mod macos {
         pub fn luma_mean(&self) -> f64 {
             // SAFETY: `self.0` 为有效 `CVPixelBufferRef`，内部只读加锁采样后解锁。
             unsafe { together_pb_luma_mean(self.0.as_ptr()) }
+        }
+
+        /// 将当前 NV12 像素缓冲缩放并转换为紧凑 RGB24 字节流（BT.709）。
+        pub fn to_rgb24_scaled(&self, dst_width: u16, dst_height: u16) -> Option<Vec<u8>> {
+            if dst_width == 0 || dst_height == 0 {
+                return None;
+            }
+            let len = usize::from(dst_width) * usize::from(dst_height) * 3;
+            let mut rgb = vec![0u8; len];
+            // SAFETY: `self.0` 为有效 `CVPixelBufferRef`，`rgb` 可写且长度与尺寸精确匹配。
+            let rc = unsafe {
+                together_pb_to_rgb24_scaled(
+                    self.0.as_ptr(),
+                    rgb.as_mut_ptr(),
+                    u32::from(dst_width),
+                    u32::from(dst_height),
+                )
+            };
+            (rc == 0).then_some(rgb)
         }
     }
 
@@ -268,6 +315,20 @@ mod macos {
             let t1 = now_ns();
             assert!(t1 >= t0);
             assert!(t1 - t0 >= 1_000_000);
+        }
+
+        #[test]
+        fn nv12_pixel_buffer_scales_to_rgb24_and_synthetic_thumbnail_varies() {
+            let pb = PixelBuffer::new_nv12(640, 360).expect("allocate NV12");
+            pb.fill_test_pattern(2);
+            let rgb = pb.to_rgb24_scaled(160, 90).expect("scale to RGB24");
+            assert_eq!(rgb.len(), 160 * 90 * 3);
+            assert!(rgb.iter().any(|&v| v > 150));
+
+            let s0 = crate::synthetic_rgb24_thumbnail(160, 90, 0);
+            let s1 = crate::synthetic_rgb24_thumbnail(160, 90, 3);
+            assert_eq!(s0.len(), 160 * 90 * 3);
+            assert_ne!(s0, s1);
         }
     }
 }
