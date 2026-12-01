@@ -601,6 +601,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .about__repo { margin-top: 18px; }
 .about__gh { width: 16px; height: 16px; fill: currentColor; }
 .about__oss { margin-top: 2px; color: var(--ok-text-2); }
+.about__notice { margin: 8px 0 2px; text-align: center; font: 450 11.5px/1.4 var(--ok-font); color: var(--ok-text-2); }
 .about__copy { margin: 10px 0 0; font: 450 11.5px/1 var(--ok-font); color: var(--ok-text-3); }
 
 .about__licenses {

@@ -25,6 +25,8 @@ describe('About native content', () => {
   it('shows the entire commit-labelled version and numeric build', () => {
     about();
     expect(screen.getByText(/0\.1\.0-beta\.0123abcd \(17\)/)).toBeTruthy();
+    expect(screen.getByText(/github\.com\/littepointR\/together/)).toBeTruthy();
+    expect(screen.getByText(/Modified from Oink; not an official Oink product/)).toBeTruthy();
   });
   it.each(['mac', 'win'] as const)('fills the %s native frame without a rounded content clip', platform => {
     const { container } = about(platform);

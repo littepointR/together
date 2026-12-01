@@ -27,9 +27,9 @@ it('is last in General on Mac, absent on Windows and searchable in four language
 });
 it('requires explicit confirmation and cancellation has no side effects', async () => {
     render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
-    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
-    expect(await screen.findByText('Uninstall Oink?')).toBeTruthy();
-    expect(screen.getByText(/This removes the installed Oink virtual microphone/).textContent).toContain('This cannot be undone.');
+    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Together' }));
+    expect(await screen.findByText('Uninstall Together?')).toBeTruthy();
+    expect(screen.getByText(/This removes the installed Together virtual microphone/).textContent).toContain('This cannot be undone.');
     expect(uninstall).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(uninstall).not.toHaveBeenCalled();
@@ -37,21 +37,21 @@ it('requires explicit confirmation and cancellation has no side effects', async 
 it('keeps removal failures visible, supports retry and sends translated native messages', async () => {
     uninstall.mockRejectedValueOnce('remove_domains').mockResolvedValueOnce(undefined);
     render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
-    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
-    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Oink' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Together' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Together' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('has not been moved to the Trash'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Uninstall Oink' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Uninstall Together' }));
     await waitFor(() => expect(uninstall).toHaveBeenCalledTimes(2));
-    expect(uninstall.mock.calls[0][0].privacy).toBe('Reset Oink privacy permissions');
+    expect(uninstall.mock.calls[0][0].privacy).toBe('Reset Together privacy permissions');
 });
 it('disables confirmation while native preparation is pending', async () => {
     uninstall.mockImplementation(() => new Promise(() => {}));
     render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
-    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
-    const confirm = within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Oink' });
+    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Together' }));
+    const confirm = within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Together' });
     fireEvent.click(confirm);
     await waitFor(() => expect((confirm as HTMLButtonElement).disabled).toBe(true));
-    expect(screen.getByText(/Preparing to uninstall Oink\./).getAttribute('role')).toBe('status');
+    expect(screen.getByText(/Preparing to uninstall Together\./).getAttribute('role')).toBe('status');
     expect((screen.getByRole('button', { name: 'Cancel' }) as HTMLButtonElement).disabled).toBe(true);
 });
 
@@ -70,8 +70,8 @@ it.each(['zh-Hans', 'en', 'ja', 'ko'])('explains microphone authorization and al
 it.each(['authorization_denied', 'verification_failed', 'query_failed', 'other'])('keeps the specific microphone %s error visible', async kind => {
     uninstall.mockRejectedValueOnce({ step: 'microphone_plugin', kind, detail: 'specific system reason' });
     render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
-    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
-    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Oink' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Together' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Together' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent',
-        'Could not remove the Oink virtual microphone. The app has not been moved to the Trash. You can retry. Reason: specific system reason');
+        'Could not remove the Together virtual microphone. The app has not been moved to the Trash. You can retry. Reason: specific system reason');
 });

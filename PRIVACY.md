@@ -1,36 +1,20 @@
-# Oink privacy notice
+# Together 隐私说明 / Privacy Notice
 
-Crash and performance reporting is **off by default**. If you opt in, Oink sends
-limited reports to **Sentry, our processor, in its EU data region** to help diagnose
-faults and improve performance. Reports may be queued and sent later, including
-after restarting Oink. Builds without reporting configured send no reports.
+Together 基于 [Oink](https://github.com/oinkvm/oink) 修改。
 
-- **Crash reports:** app version/build, broad OS version, affected Oink component,
-  crash category and optional numeric exception code, and available code locations
-  (shipped-build debug IDs and instruction offsets, or numeric source locations).
-- **Performance reports:** sampled durations and timing histograms for input,
-  connections, drag and drop, and audio, with fixed categories such as platform,
-  direct/relay connection, transport, and codec, plus app/build and broad OS version.
-- Both use fresh random report identifiers and an occurrence time rounded to the
-  hour; performance reports also include measured durations. There is no persistent
-  installation or device identifier.
+## 崩溃与性能报告（默认关闭）
 
-These reports never include screen, clipboard, keyboard/mouse, audio, or file
-content; file paths, user/device/host names; logs or breadcrumbs; error-message
-text; or raw crash dumps, memory, or local variables. Raw crash data is processed
-locally into the limited fields above. Oink includes no IP address in the payload
-and explicitly disables Sentry's IP inference. Sentry still sees the connection's
-IP address when receiving HTTPS traffic.
+崩溃与性能报告功能**默认关闭**。如果未启用或未在构建期配置接收端点（`OINK_REPORT_DSN`），Together 不会发送任何遥测或报告数据。
 
-Reports are retained **up to 90 days, per the Sentry project's retention**. Local
-diagnostics stay on your devices; Oink can gather diagnostics from paired devices
-into a local bundle. Bundles are uploaded to us only when you choose to share them;
-enabling reports does not upload them.
+若用户在自主配置的构建中手动开启该选项（**设置 → 诊断 → 发送崩溃和性能报告**），受限报告仅包含版本/构建号、大类系统版本、受影响组件、崩溃类别与代码偏移或采样耗时直方图，且使用随机生成的临时标识，不包含屏幕画面、剪贴板、键鼠输入、音频、文件内容、文件路径、用户名/设备名、日志或原始内存转储。
 
-Turn reporting off at **Settings → Diagnostics → Send crash and performance reports**.
-This stops collection and sending and clears pending local reports. It cannot
-recall reports already sent.
+## 在线更新与外部请求
 
-At startup, Oink downloads the sponsor QR image from oink.hachiwii.com; this request contains no personal data beyond the IP address any web request reveals.
+- **在线更新检查默认关闭**：Together M0 阶段已关闭上游自动更新检查与下载（不会请求上游更新服务器）。
+- **赞助列表请求已禁用**：Together 不会在启动时向任何外部服务器拉取赞助列表或二维码。
 
-Contact: [legal@hachiwii.com](mailto:legal@hachiwii.com).
+## 本地诊断数据
+
+本地日志、配置与设备组状态仅保存在本机应用数据目录中。从已配对设备收集诊断包时，只会在本地打包，不会自动上传。
+
+项目主页：https://github.com/littepointR/together

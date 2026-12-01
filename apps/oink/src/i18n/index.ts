@@ -46,8 +46,18 @@ export function useLanguage(): Language {
   return useSyncExternalStore(l => { listeners.add(l); return () => { listeners.delete(l); }; }, () => language);
 }
 
+// Together: product rename at display time; keys stay upstream-compatible.
+const KEEP_UPSTREAM_NAME = new Set<string>([
+  '基于 Oink 修改，并非 Oink 官方产品；参考了 CrossDesk 与 MiniRTC',
+]);
+
+function displayZh(key: string): string {
+  const text = sourceText(key);
+  return KEEP_UPSTREAM_NAME.has(key) ? text : text.replace(/Oink(?! Microphone)/g, 'Together');
+}
+
 function message(key: MessageKey, values: readonly unknown[]): string {
-  const entry: Message = language === 'zh-Hans' ? sourceText(key) : CATALOGS[language][key];
+  const entry: Message = language === 'zh-Hans' ? displayZh(key) : CATALOGS[language][key];
   if (typeof entry === 'string') return entry;
   return entry[plurals.select(Number(values[entry.plural]))] ?? entry.other;
 }

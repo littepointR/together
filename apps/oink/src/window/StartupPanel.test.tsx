@@ -7,15 +7,15 @@ import { StartupPanel } from './StartupPanel';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const cases = [
-  ['waiting: CreateFileW os error 231','正在等待 Oink 服务启动…','Waiting for the Oink service to start…',false,false],
-  ['startup_missing: 1060','Oink 服务没有安装',"The Oink service isn't installed",false,true],
-  ['startup_stopped: 1067','Oink 服务已停止','The Oink service is stopped',true,false],
-  ['startup_disabled: 1058','Oink 服务已被禁用','The Oink service is disabled',true,false],
-  ['startup_session: WTSDisconnected','请在这台电脑前登录后使用','Sign in at this PC to use Oink',true,false],
+  ['waiting: CreateFileW os error 231','正在等待 Together 服务启动…','Waiting for the Together service to start…',false,false],
+  ['startup_missing: 1060','Together 服务没有安装',"The Together service isn't installed",false,true],
+  ['startup_stopped: 1067','Together 服务已停止','The Together service is stopped',true,false],
+  ['startup_disabled: 1058','Together 服务已被禁用','The Together service is disabled',true,false],
+  ['startup_session: WTSDisconnected','请在这台电脑前登录后使用','Sign in at this PC to use Together',true,false],
   ['oink_update_in_progress','上次更新没有完成',"The last update didn't finish",true,true],
   ['rdp','远程桌面期间共享已暂停','Sharing is paused during Remote Desktop',false,false],
-  ['backend_exited:123','Oink 后台启动后意外退出',"Oink's background process quit unexpectedly",true,false],
-  ['input service identity verification failed','Oink 服务身份验证失败','Oink service identity verification failed',false,false],
+  ['backend_exited:123','Together 后台启动后意外退出',"Together's background process quit unexpectedly",true,false],
+  ['input service identity verification failed','Together 服务身份验证失败','Together service identity verification failed',false,false],
 ] as const;
 for (const zh of [true,false]) {
   it.each(cases)('renders %s and discloses its raw diagnostic on demand (' + (zh?'zh':'en') + ')', async (raw, cn, en, retry, download) => {
@@ -48,5 +48,5 @@ it('keeps recovery actions on the shell while the backend is unavailable', async
   await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining('os error 2')));
   rerender(<StartupPanel raw="oink_update_in_progress"/>);
   fireEvent.click(screen.getByText('Download installer'));
-  expect(call).toHaveBeenCalledWith('shell_open_url', {url:'https://github.com/oinkvm/oink/releases/latest'});
+  expect(call).toHaveBeenCalledWith('shell_open_url', {url:'https://github.com/littepointR/together/releases/latest'});
 });

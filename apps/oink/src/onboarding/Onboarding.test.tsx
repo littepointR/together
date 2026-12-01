@@ -37,7 +37,7 @@ function fixture(extras: Partial<OnboardingProps> = {}) {
   return { props, actions, view };
 }
 async function next() { fireEvent.click(screen.getByRole('button', { name: 'Next' })); }
-async function telemetry() { await next(); await screen.findByText('Help us improve Oink'); }
+async function telemetry() { await next(); await screen.findByText('Help us improve Together'); }
 async function connect() { await telemetry(); await next(); await screen.findByText('Connect your other devices'); }
 
 it('persists only explicit accent and appearance edits from the welcome page', async () => {
@@ -56,14 +56,14 @@ it.each(['en', 'zh-Hans'] as const)('shows only the crash-report row and opens p
   fireEvent.click(screen.getByRole('button', { name: language === 'en' ? 'Next' : '下一步' }));
   const privacy = await screen.findByRole('link', { name: language === 'en' ? 'View privacy policy' : '查看隐私政策' });
   expect(document.querySelectorAll('.ob-telemetry__card .ok-row')).toHaveLength(1);
-  expect(screen.queryByText(language === 'en' ? 'Support Oink development' : '赞助 Oink 的开发')).toBeNull();
+  expect(screen.queryByText(language === 'en' ? 'Support Together development' : '赞助 Together 的开发')).toBeNull();
   expect(screen.queryByRole('button', { name: language === 'en' ? 'WeChat Pay' : '微信支付' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Ko-fi' })).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(document.body.textContent).toContain(language === 'en' ? 'Sentry (EU data centre)' : 'Sentry（欧盟数据中心）');
   expect((screen.getByRole('switch') as HTMLInputElement).checked).toBe(false);
   fireEvent.click(privacy);
-  expect(open).toHaveBeenCalledWith('https://github.com/oinkvm/oink/blob/main/PRIVACY.md');
+  expect(open).toHaveBeenCalledWith('https://github.com/littepointR/together/blob/main/PRIVACY.md');
   expect(props.preferences.chooseReport).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: language === 'en' ? 'Next' : '下一步' }));
   await waitFor(() => expect(props.preferences.chooseReport).toHaveBeenCalledWith(false));
@@ -72,7 +72,7 @@ it.each(['en', 'zh-Hans'] as const)('shows only the crash-report row and opens p
 it('goes from welcome straight to crash reports on Windows, leaving launch at login to Settings', async () => {
   const { props, view } = fixture({ platform: 'win' }); render(view());
   await next();
-  await screen.findByText('Help us improve Oink');
+  await screen.findByText('Help us improve Together');
   expect(screen.queryByRole('switch', { name: 'Launch at login' })).toBeNull();
   expect(document.querySelector('.ob')?.getAttribute('data-step')).toBe('telemetry');
   expect(props.preferences.confirmLaunchAtLogin).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ it('omits inapplicable permissions and reuses the request then Settings grant fl
   fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   await screen.findByText('Skip remaining permissions');
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-  await screen.findByText('Help us improve Oink');
+  await screen.findByText('Help us improve Together');
 });
 
 it.each(['en', 'zh-Hans'] as const)('granting audio permission does not turn on forwarding in %s', async language => {
@@ -119,7 +119,7 @@ it.each(['en', 'zh-Hans'] as const)('granting audio permission does not turn on 
 
 it('confirms login when grants are ready and skips Connect when already connected', async () => {
   const { props, view } = fixture({ platform: 'mac', connected: true, perms: { accessibility: 'granted', input: 'granted', network: 'not_required', files: 'unsupported', audio: 'granted' } });
-  render(view()); await next(); await screen.findByText('Help us improve Oink'); await next();
+  render(view()); await next(); await screen.findByText('Help us improve Together'); await next();
   expect(props.preferences.confirmLaunchAtLogin).toHaveBeenCalledWith(true);
   await waitFor(() => expect(props.onFinish).toHaveBeenCalledTimes(1));
   expect(screen.queryByText('Connect your other devices')).toBeNull();

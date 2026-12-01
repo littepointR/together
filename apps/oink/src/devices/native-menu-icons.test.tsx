@@ -70,7 +70,7 @@ it('keeps native menu SVGs identical to the current in-app menu, including state
   for (const [name, label] of [
     ['lock', 'Lock pointer'], ['hide-screens', 'Hide all screens'], ['keyboard', 'Input devices'],
     ['game', 'Game mode'], ['audio', 'Set as audio output'], ['pause', 'Pause sharing'],
-    ['show', 'Show window'], ['quit', 'Quit Oink'],
+    ['show', 'Show window'], ['quit', 'Quit Together'],
   ]) snapshot(name, screen.getByRole('menuitem', { name: label }).querySelector('svg')!);
   cleanup();
   await open({ ...deviceFixture, cursor: 'locked', paused: true, screenSharing: false });

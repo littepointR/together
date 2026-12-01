@@ -201,7 +201,7 @@ describe('applicable independent permission rows', () => {
     setLanguage(language);
     const { container } = render(view({ ...initial, files: 'restart_required' }));
     const row = container.querySelector('[data-item="perm-files"]')!;
-    expect(row.textContent).toContain(language === 'en' ? 'File service is unavailable. Reopen Oink.' : '文件服务不可用，请重新打开 Oink');
+    expect(row.textContent).toContain(language === 'en' ? 'File service is unavailable. Reopen Together.' : '文件服务不可用，请重新打开 Together');
     expect(row.querySelector('button')).toBeNull();
   });
   it.each(['mac', 'win'] as const)('opens About from the General View button on %s', platform => {
@@ -223,9 +223,9 @@ describe('applicable independent permission rows', () => {
       rerender(view());
       const row = container.querySelector('[data-item="crashReports"]')!;
       const link = within(row as HTMLElement).getByRole('link', { name: language === 'en' ? 'Privacy policy' : '隐私政策' });
-      expect(link.getAttribute('href')).toBe('https://github.com/oinkvm/oink/blob/main/PRIVACY.md');
+      expect(link.getAttribute('href')).toBe('https://github.com/littepointR/together/blob/main/PRIVACY.md');
       fireEvent.click(link);
-      await waitFor(() => expect(open).toHaveBeenCalledWith('https://github.com/oinkvm/oink/blob/main/PRIVACY.md'));
+      await waitFor(() => expect(open).toHaveBeenCalledWith('https://github.com/littepointR/together/blob/main/PRIVACY.md'));
       expect(set).not.toHaveBeenCalled();
       canEdit.mockRestore();
     }
@@ -304,7 +304,7 @@ describe('settings actions', () => {
     const open = vi.spyOn(shell, 'openUrl').mockResolvedValue();
     const { container } = render(view());
     fireEvent.click(container.querySelector('[data-item="version"] button')!);
-    await waitFor(() => expect(open).toHaveBeenCalledWith('https://github.com/oinkvm/oink/releases'));
+    await waitFor(() => expect(open).toHaveBeenCalledWith('https://github.com/littepointR/together/releases'));
     const input = container.querySelector('[data-item="logMaxMb"] input')!;
     expect(input.closest('.ok-input')?.textContent).toContain('MB');
     open.mockRestore();
@@ -346,10 +346,10 @@ describe('renamed setting search aliases',()=>{
 });
 
 it.each([
-  ['zh-Hans','长按 Esc 5 秒暂停全组共享','暂停全组共享','卸载 Oink…'],
-  ['en','Hold Esc for 5 seconds to pause group sharing','Pause group sharing','Uninstall Oink…'],
-  ['ja','Esc を 5 秒間長押ししてグループ全体の共有を一時停止','グループ全体の共有を一時停止','Oink をアンインストール…'],
-  ['ko','Esc 키를 5초간 길게 눌러 그룹 전체 공유 일시 정지','그룹 전체 공유 일시 정지','Oink 제거…'],
+  ['zh-Hans','长按 Esc 5 秒暂停全组共享','暂停全组共享','卸载 Together…'],
+  ['en','Hold Esc for 5 seconds to pause group sharing','Pause group sharing','Uninstall Together…'],
+  ['ja','Esc を 5 秒間長押ししてグループ全体の共有を一時停止','グループ全体の共有を一時停止','Together をアンインストール…'],
+  ['ko','Esc 키를 5초간 길게 눌러 그룹 전체 공유 일시 정지','그룹 전체 공유 일시 정지','Together 제거…'],
 ])('retains complete former names in %s',(lang,esc,pause,uninstall)=>{
   setLanguage(lang);
   for(const [query,id,section] of [[esc,'escStop','general'],[pause,'sc-pauseAll','shortcuts'],[uninstall,'uninstall','general']] as const){

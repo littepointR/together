@@ -40,7 +40,7 @@ describe('offline address editing',()=>{
     ['not_member','Device is not in this group'],
     ['persistence_failed','Could not save settings'],
     ['network_stopped','Network service stopped'],
-    ['local_service_unavailable','Cannot reach the Oink backend'],
+    ['local_service_unavailable','Cannot reach the Together backend'],
   ] as const)('preserves %s on load and save and keeps editing available',async(code,message)=>{
     const failure=new ApiFailure({code:code==='local_service_unavailable'?'unavailable':code,problem:{code,unknownCode:null,nativeCode:null,retryAfterMs:null}});
     memberAddresses.mockRejectedValue(failure);setMemberAddress.mockRejectedValue(failure);

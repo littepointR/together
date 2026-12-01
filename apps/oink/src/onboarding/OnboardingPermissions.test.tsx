@@ -34,10 +34,10 @@ async function skip() {
 }
 
 it.each([
-  ['zh-Hans', 'Oink 需要依靠系统权限来实现共享功能，缺少权限会影响部分功能可用性。'],
-  ['en', 'Oink needs system permissions for sharing. Some features are unavailable without them.'],
-  ['ja', 'Oink の共有機能にはシステムの権限が必要です。権限がないと一部の機能を利用できません。'],
-  ['ko', 'Oink의 공유 기능에는 시스템 권한이 필요하며, 권한이 없으면 일부 기능을 사용할 수 없습니다.'],
+  ['zh-Hans', 'Together 需要依靠系统权限来实现共享功能，缺少权限会影响部分功能可用性。'],
+  ['en', 'Together needs system permissions for sharing. Some features are unavailable without them.'],
+  ['ja', 'Together の共有機能にはシステムの権限が必要です。権限がないと一部の機能を利用できません。'],
+  ['ko', 'Together의 공유 기능에는 시스템 권한이 필요하며, 권한이 없으면 일부 기능을 사용할 수 없습니다.'],
 ])('keeps only the permission summary in the %s subtitle', (lang, subtitle) => {
   setLanguage(lang);
   const {view}=fixture(); render(view());
@@ -52,7 +52,7 @@ it('puts the macOS switch first in the shared permission list and applies only o
   const rows = document.querySelectorAll('.ob-perms__card > .permission-row');
   expect([...rows].map(row => row.querySelector('.ok-row__label')?.textContent)).toEqual(['Launch at login', 'Accessibility', 'Input Monitoring', 'File Provider']);
   expect(rows[0].contains(toggle)).toBe(true);
-  expect(rows[0].querySelector('.ok-row__desc')?.textContent).toBe('Starts Oink in the background at startup');
+  expect(rows[0].querySelector('.ok-row__desc')?.textContent).toBe('Starts Together in the background at startup');
   fireEvent.click(toggle);
   expect(save).not.toHaveBeenCalled(); expect(props.onGrant).not.toHaveBeenCalled();
   expect(screen.queryByText('All permissions granted')).toBeNull();

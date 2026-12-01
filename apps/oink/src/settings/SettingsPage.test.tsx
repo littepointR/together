@@ -271,8 +271,8 @@ it.each(['mac', 'win'] as const)('renders the window shortcut off and recovery s
   const update = vi.spyOn(prefs, 'set');
   const { container } = render(view(platform));
   const windowRow = container.querySelector<HTMLElement>('[data-item="sc-openWindow"]')!;
-  expect(windowRow.textContent).toContain('Open the Oink window');
-  expect(windowRow.textContent).toContain('Open or bring up the Oink window on this device');
+  expect(windowRow.textContent).toContain('Open the Together window');
+  expect(windowRow.textContent).toContain('Open or bring up the Together window on this device');
   const toggle = within(windowRow).getByRole('switch');
   expect((toggle as HTMLInputElement).checked).toBe(false);
   expect(toggle.hasAttribute('disabled')).toBe(false);
