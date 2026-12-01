@@ -15,7 +15,7 @@ use std::{
 #[test]
 fn only_host_unreachable_is_a_dropped_datagram() {
     let transmit = Transmit {
-        destination: "127.0.0.1:47470".parse().unwrap(),
+        destination: "127.0.0.1:47490".parse().unwrap(),
         ecn: None,
         contents: b"packet",
         segment_size: None,
@@ -46,7 +46,7 @@ fn only_host_unreachable_is_a_dropped_datagram() {
 #[test]
 fn oversized_mtu_probe_is_a_dropped_datagram() {
     let transmit = Transmit {
-        destination: "100.64.0.1:47470".parse().unwrap(),
+        destination: "100.64.0.1:47490".parse().unwrap(),
         ecn: None,
         contents: &[0; 1452],
         segment_size: None,

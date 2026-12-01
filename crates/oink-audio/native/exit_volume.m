@@ -93,7 +93,7 @@ void *oink_exit_volume_open(const char *raw_uid, int *result, int32_t *native, v
         if (!o->device) { *result = 2; return NULL; }
         *result = exit_properties(o, native);
         if (*result) return NULL;
-        o->queue = dispatch_queue_create("com.hachiwii.oink.exit-volume", DISPATCH_QUEUE_SERIAL);
+        o->queue = dispatch_queue_create("io.github.littepointr.together.exit-volume", DISPATCH_QUEUE_SERIAL);
         atomic_store(&o->dirty, true);
         __weak OinkExitVolume *weak = o;
         o->listener = ^(UInt32 count, const AudioObjectPropertyAddress *changed) {

@@ -26,7 +26,7 @@ idle-polling loop in the SYSTEM service.
 
 The named pipe rejects remote clients and competing instances. Before sending a
 password the client binds its connected pipe to the SYSTEM-owned object and the
-running OinkInput SCM PID. The service reuses the existing protected backend
+running TogetherInput SCM PID. The service reuses the existing protected backend
 image/SID/session checks and identification impersonation. Acquire and Outcome
 accept only the current console's SYSTEM LogonUI. No credential command takes a
 path, account name, environment, network payload, or password on the command line.

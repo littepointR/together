@@ -106,7 +106,7 @@
           <File Id="UiExe" Source="$(var.Payload)/$(var.UiExe)" KeyPath="yes">
             <Shortcut Id="StartMenuEntry" Directory="ProgramMenuFolder" Name="$(var.ProductName)"
                       Advertise="no" Icon="OinkIcon.ico" IconIndex="0" WorkingDirectory="INSTALLFOLDER">
-              <ShortcutProperty Key="System.AppUserModel.ID" Value="com.hachiwii.oink.ui" />
+              <ShortcutProperty Key="System.AppUserModel.ID" Value="io.github.littepointr.together.ui" />
             </Shortcut>
           </File>
           <!-- UiExe hosts the user backend in service mode; the SYSTEM input broker and
@@ -174,7 +174,7 @@
       <Component Id="DesktopEntry" Guid="*" Transitive="yes" Condition="OINK_DESKTOP_SHORTCUT = &quot;1&quot;">
         <Shortcut Id="DesktopShortcut" Name="$(var.ProductName)" Target="[#UiExe]"
                   WorkingDirectory="INSTALLFOLDER" Icon="OinkIcon.ico" IconIndex="0">
-          <ShortcutProperty Key="System.AppUserModel.ID" Value="com.hachiwii.oink.ui" />
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="io.github.littepointr.together.ui" />
         </Shortcut>
         <RegistryValue Root="HKLM" Key="$(var.RegistryKey)" Name="DesktopShortcutComponent"
                        Value="1" Type="integer" KeyPath="yes" />
@@ -207,7 +207,7 @@
          running before asking it to quit (issue #36). Restart Manager is not
          used: it restarts only applications it shut down itself, and Oink
          quits through its own ordered Quit before InstallValidate. Commit-only
-         SYSTEM action; OinkInput creates the UI with the session's own token. -->
+         SYSTEM action; TogetherInput creates the UI with the session's own token. -->
     <CustomAction Id="RelaunchUserSessions" BinaryRef="InstallerCA" DllEntry="RelaunchUserSessions" Execute="commit" Impersonate="no" Return="ignore" />
     <!-- Called only by the successful full-UI Finish button, in the client. -->
     <CustomAction Id="FinishInstall" BinaryRef="InstallerCA" DllEntry="FinishInstall" Execute="immediate" Return="check" />
@@ -221,7 +221,7 @@
          to drain other sessions. Nested old-product removal skips the request.
          No Restart Manager force-close or process kill. -->
     <CustomAction Id="PrepareUserSessions" BinaryRef="InstallerCA" DllEntry="PrepareUserSessions" Execute="immediate" Return="check" />
-    <!-- OinkInput registers only its own CLSID on startup. Uninstall asks the
+    <!-- TogetherInput registers only its own CLSID on startup. Uninstall asks the
          protected SYSTEM service image to remove it and the auto unlock vault
          before any payload is removed. The DLL action runs the image and copies
          its exit code and stderr (the failing step) into the MSI log; an EXE

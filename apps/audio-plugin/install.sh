@@ -32,7 +32,7 @@ case "$mode" in
     source_bundle="${2:?Specify the built OinkMicrophone.driver}"
     [[ -d "$source_bundle" && ! -L "$source_bundle" ]] || exit 2
     codesign --verify --strict "$source_bundle"
-    [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$source_bundle/Contents/Info.plist")" == com.hachiwii.oink.microphone.driver ]] || exit 2
+    [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$source_bundle/Contents/Info.plist")" == io.github.littepointr.together.microphone.driver ]] || exit 2
     # Read all output: grep -q can give codesign SIGPIPE after a match under pipefail.
     codesign -dv --verbose=2 "$source_bundle" 2>&1 | /usr/bin/grep -x 'TeamIdentifier=893V37X2CW' >/dev/null || { echo 'Unexpected signing team' >&2; exit 2; }
     ;;
@@ -46,7 +46,7 @@ for previous in "$destination" "$legacy_destination"; do
   if [[ -e "$previous" ]]; then
     [[ -d "$previous" ]] || { echo 'Refusing non-directory destination' >&2; exit 2; }
     if [[ "$previous" == "$destination" ]]; then
-      identifier=com.hachiwii.oink.microphone.driver
+      identifier=io.github.littepointr.together.microphone.driver
     else
       identifier=com.across.microphone.driver
     fi

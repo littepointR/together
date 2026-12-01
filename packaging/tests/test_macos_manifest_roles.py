@@ -27,10 +27,10 @@ class MacManifestRoles(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.app = Path(self.tmp.name) / 'Oink.app'
+        self.app = Path(self.tmp.name) / 'Together.app'
         self.b = IDENTITY['binaries']; self.mac = IDENTITY['macos']
         self.group = self.mac['team_id'] + '.' + self.mac['app_group_suffix']
-        self.helper = self.app / 'Contents/Helpers/Oink.app'
+        self.helper = self.app / 'Contents/Helpers/Together.app'
         self.extension = self.app / 'Contents/PlugIns' / self.mac['file_provider_bundle']
         self.finder = self.app / 'Contents/PlugIns/OinkFinderSync.appex'
         self.paste = self.app / 'Contents/Helpers/OinkPaste.app'
@@ -57,7 +57,7 @@ class MacManifestRoles(unittest.TestCase):
                 (self.finder, IDENTITY['bundle_id'] + '.findersync', 'OinkFinderSync'),
                 (self.paste, IDENTITY['bundle_id'] + '.paste', 'OinkPaste')]:
             info = dict(CFBundleIdentifier=ident, CFBundleExecutable=executable,
-                        CFBundleName='Oink', CFBundleDisplayName='Oink',
+                        CFBundleName=IDENTITY['name'], CFBundleDisplayName=IDENTITY['name'],
                         LSMinimumSystemVersion='14.2', NSAudioCaptureUsageDescription='Share audio.',
                         SUPublicEDKey=trust['public_key'],
                         NSExtension={'NSExtensionPointIdentifier': 'com.apple.FinderSync'},

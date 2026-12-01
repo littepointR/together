@@ -196,7 +196,7 @@ pub(crate) fn reset_if_fresh(data: &Path, mut reset: impl FnMut() -> anyhow::Res
 #[cfg(target_os = "macos")]
 pub(crate) fn prepare(data: &Path) -> anyhow::Result<Option<Worker>> {
     let home = std::env::var_os("HOME").ok_or_else(|| anyhow::anyhow!("HOME unavailable"))?;
-    let installed = Path::new("/Applications/Oink.app/Contents/MacOS");
+    let installed = Path::new("/Applications/Together.app/Contents/MacOS");
     // Isolated instances and bare development executables never manipulate the
     // installed provider's namespace. The registered manager is required by macOS.
     if data != oink_foundation::paths::StoragePaths::macos(&std::path::PathBuf::from(home)).data
@@ -237,7 +237,7 @@ pub(crate) fn prepare(data: &Path) -> anyhow::Result<Option<Worker>> {
 
 #[cfg(target_os = "macos")]
 fn prepare_native(data: &Path, state: LaunchState, current: &dyn Fn() -> bool) -> anyhow::Result<()> {
-    let installed = Path::new("/Applications/Oink.app/Contents/MacOS");
+    let installed = Path::new("/Applications/Together.app/Contents/MacOS");
     let app = installed.parent().unwrap().parent().unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(85);
     let reset_token = state.reset_token.clone();
@@ -400,7 +400,7 @@ fn registration_paths(output: &str) -> std::collections::BTreeSet<std::path::Pat
         .lines()
         .filter_map(|line| {
             let line = line.trim_start_matches([' ', '+', '-', '=', '!', '?']);
-            if !line.starts_with("com.hachiwii.oink.fileprovider(") {
+            if !line.starts_with("io.github.littepointr.together.fileprovider(") {
                 return None;
             }
             let path = line.split('\t').next_back()?.trim();
@@ -446,7 +446,7 @@ fn register_provider_with(
         "-m".as_ref(),
         "-v".as_ref(),
         "-i".as_ref(),
-        "com.hachiwii.oink.fileprovider".as_ref(),
+        "io.github.littepointr.together.fileprovider".as_ref(),
     ];
     let own_selected =
         registration_paths(&checked(plugin, &selected_args)?) == std::collections::BTreeSet::from([own.clone()]);
@@ -458,7 +458,7 @@ fn register_provider_with(
             "-D".as_ref(),
             "-v".as_ref(),
             "-i".as_ref(),
-            "com.hachiwii.oink.fileprovider".as_ref(),
+            "io.github.littepointr.together.fileprovider".as_ref(),
         ],
     )?;
     let paths = registration_paths(&all);
@@ -585,7 +585,7 @@ mod tests {
 
     #[test]
     fn already_selected_installed_provider_is_not_registered_again() {
-        let app = Path::new("/Applications/Oink.app");
+        let app = Path::new("/Applications/Together.app");
         let own = app.join("Contents/PlugIns/OinkFileProvider.appex");
         let mut mutations = vec![];
         register_provider_with(
@@ -593,7 +593,7 @@ mod tests {
             |program, args| {
                 if args.first() == Some(&std::ffi::OsStr::new("-m")) {
                     return Ok(format!(
-                        " com.hachiwii.oink.fileprovider(0.2.0)\tUUID\tDATE\t{}\n",
+                        " io.github.littepointr.together.fileprovider(0.2.0)\tUUID\tDATE\t{}\n",
                         own.display()
                     ));
                 }
@@ -668,10 +668,10 @@ mod tests {
 
     #[test]
     fn registration_prunes_only_oink_duplicates_then_waits_for_own_selection() {
-        let app = Path::new("/Applications/Oink.app");
+        let app = Path::new("/Applications/Together.app");
         let own = app.join("Contents/PlugIns/OinkFileProvider.appex");
-        let duplicate = "/Volumes/Oink Update/Oink.app/Contents/PlugIns/OinkFileProvider.appex";
-        let row = |path: &str| format!("-    com.hachiwii.oink.fileprovider(0.1.0)\tUUID\tDATE\t{path}\n");
+        let duplicate = "/Volumes/Oink Update/Together.app/Contents/PlugIns/OinkFileProvider.appex";
+        let row = |path: &str| format!("-    io.github.littepointr.together.fileprovider(0.1.0)\tUUID\tDATE\t{path}\n");
         let all = row(own.to_str().unwrap())
             + &row(duplicate)
             + "     com.example.other(1.0)\tUUID\tDATE\t/Applications/Other.appex\n (3 plug-ins)\n";
@@ -722,7 +722,7 @@ mod tests {
     #[test]
     fn registration_wait_failure_is_reported_without_accessing_a_domain() {
         let result = register_provider_with(
-            Path::new("/Applications/Oink.app"),
+            Path::new("/Applications/Together.app"),
             |_, _| Ok(String::new()),
             || anyhow::bail!("registration timed out"),
         );

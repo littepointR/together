@@ -142,7 +142,7 @@ fn request(
             // SAFETY: the verified SYSTEM broker duplicated this owned handle
             // into the requesting process before replying on this exact pipe.
             let process = Handle::new(process_handle as usize as HANDLE)?;
-            tracing::info!(pid, reopen, "OinkInput backend entry created");
+            tracing::info!(pid, reopen, "TogetherInput backend entry created");
             Ok(StartedProcess { process, pid })
         }
         BackendLaunch::Failed { error } => Err(io::Error::other(error)),
@@ -150,7 +150,7 @@ fn request(
     }
 }
 /// One request/reply on this session's launch pipe, after verifying the
-/// installed OinkInput service as its server. Never replayed.
+/// installed TogetherInput service as its server. Never replayed.
 pub(super) fn exchange(message: BackendLaunch) -> io::Result<BackendLaunch> {
     exchange_observed(message, &mut |_| {})
 }
@@ -191,14 +191,14 @@ fn exchange_observed(message: BackendLaunch, waiting: &mut impl FnMut(String)) -
             Err(error) if matches!(error.raw_os_error(), Some(2 | 231)) && std::time::Instant::now() < deadline => {
                 std::thread::sleep(Duration::from_millis(50));
             }
-            Err(error) => return Err(context("OinkInput UIAccess backend launch unavailable", error)),
+            Err(error) => return Err(context("TogetherInput UIAccess backend launch unavailable", error)),
         }
     };
     let mode = PIPE_READMODE_MESSAGE | PIPE_WAIT;
     // SAFETY: owned connected pipe and valid mode.
     check(unsafe { SetNamedPipeHandleState(pipe.0, &mode, ptr::null(), ptr::null()) })?;
     super::service_peer::verify(pipe.0)?;
-    tracing::info!(session = id, "OinkInput launch server verified");
+    tracing::info!(session = id, "TogetherInput launch server verified");
     send(&pipe, message)?;
     receive(&pipe)
 }
@@ -359,7 +359,7 @@ fn serve_session(id: u32) -> io::Result<()> {
             Err(error) => {
                 tracing::warn!(%error, "UIAccess backend start failed");
                 BackendLaunch::Failed {
-                    error: format!("OinkInput 无法启动 UIAccess 后台：{error}")
+                    error: format!("TogetherInput 无法启动 UIAccess 后台：{error}")
                         .chars()
                         .take(256)
                         .collect(),
@@ -774,7 +774,7 @@ fn startup_observation(id: u32) -> (&'static str, String) {
             format!("SCM: {e}"),
         ),
     };
-    (code, format!("OinkInput {scm}; {session_detail}"))
+    (code, format!("TogetherInput {scm}; {session_detail}"))
 }
 pub fn startup_reason() -> io::Result<&'static str> {
     Ok(startup_observation(session()?).0)
@@ -795,7 +795,7 @@ mod startup_tests {
     use super::*;
     use windows_sys::Win32::System::Services::*;
     #[test]
-    #[ignore = "device: read-only diagnostics against installed OinkInput"]
+    #[ignore = "device: read-only diagnostics against installed TogetherInput"]
     fn installed_startup_observation() {
         // Exercise both database and service subscriptions under the interactive
         // token, including the extra read right needed for configuration events.

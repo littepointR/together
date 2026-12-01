@@ -63,7 +63,7 @@ class MsiContent(unittest.TestCase):
         write_manifest(extracted / 'File/report', 'a' * 64, '0.1.0', BUILD,
                        [('agent', extracted / 'File/ui'), ('agent', extracted / 'File/agent'),
                         ('ui_rust', extracted / 'File/ui')])
-        ET.SubElement(xml, 'ServiceInstall', Name='OinkInput', Account='LocalSystem', Start='auto')
+        ET.SubElement(xml, 'ServiceInstall', Name='TogetherInput', Account='LocalSystem', Start='auto')
         for protocol in ('udp', 'tcp'):
             ET.SubElement(xml, 'FirewallException', Protocol=protocol, Program='[#ui]', Profile='all', Scope='any',
                           Name='Oink - Bulk transfer (TCP)', Description='Oink - Bulk transfer (TCP)')
@@ -107,8 +107,8 @@ class MsiContent(unittest.TestCase):
                                       for name in ('StartMenuEntry', 'DesktopShortcut')]
         acl['CustomAction'].append(['SetARPINSTALLLOCATION', '51', 'ARPINSTALLLOCATION', '[INSTALLFOLDER]'])
         acl['Component'] += [['DesktopEntry', '', 'DesktopFolder', '324', 'OINK_DESKTOP_SHORTCUT = "1"', 'DesktopKey']]
-        acl['Registry'] += [['DesktopChoice', '2', 'Software\\Oink', 'DesktopShortcut', '[OINK_DESKTOP_SHORTCUT]', 'InstallRoot']]
-        acl['RegLocator'] = [['SavedDesktopChoice', '2', 'Software\\Oink', 'DesktopShortcut', '18']]
+        acl['Registry'] += [['DesktopChoice', '2', 'Software\\Together', 'DesktopShortcut', '[OINK_DESKTOP_SHORTCUT]', 'InstallRoot']]
+        acl['RegLocator'] = [['SavedDesktopChoice', '2', 'Software\\Together', 'DesktopShortcut', '18']]
         acl['AppSearch'] = [['OINK_SAVED_DESKTOP', 'SavedDesktopChoice']]
         acl['RegLocator'].append(['SavedLoginChoice', '1', r'Software\Microsoft\Windows\CurrentVersion\Run', 'Oink', '2'])
         acl['AppSearch'].append(['OINK_SAVED_LOGIN', 'SavedLoginChoice'])
@@ -436,7 +436,7 @@ class MsiContent(unittest.TestCase):
             for table, row, field, value in [
                     ('Property', 0, 1, '0.1.0'),
                     ('Registry', 0, 1, '1'),
-                    ('Registry', 0, 2, r'Software\Oink'),
+                    ('Registry', 0, 2, r'Software\Together'),
                     ('Registry', 0, 4, '0.0.1'),
                     ('Registry', 0, 5, 'UnrelatedComponent'),
                     ('Component', 0, 3, '4'),

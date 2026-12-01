@@ -403,7 +403,7 @@ fn source_reads_and_xattr_changes_preserve_the_open_content_version() {
         assert_eq!(
             libc::setxattr(
                 native.as_ptr(),
-                c"com.hachiwii.oink.fixture".as_ptr(),
+                c"io.github.littepointr.together.fixture".as_ptr(),
                 b"x".as_ptr().cast(),
                 1,
                 0,

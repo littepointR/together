@@ -18,7 +18,7 @@ int main() {
     assert(!prompt(L"2", L"", true));
     assert(!prompt(L"3", L"", false));
 
-    const std::wstring base = L"Software\\OinkRestartHandoffTest-" + std::to_wstring(GetCurrentProcessId());
+    const std::wstring base = L"Software\\TogetherRestartHandoffTest-" + std::to_wstring(GetCurrentProcessId());
     const std::wstring product = base + L"\\Oink", marker = product + L"\\MicrophoneRestartRequired";
     const std::wstring signal = base + L"\\OinkUninstallRestartRequired";
     HKEY key = nullptr;

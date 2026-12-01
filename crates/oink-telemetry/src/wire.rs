@@ -21,7 +21,7 @@ pub fn encode(report: &AdmittedReport) -> Result<Vec<u8>> {
     let mut tags = json!({"schema_version":SCHEMA_VERSION,"policy_version":POLICY_VERSION,"os_version_class":os});
     let release = match report.source_revision {
         Some(revision) => format!(
-            "com.hachiwii.oink@{}.{}.{}-beta.{}+{}",
+            "io.github.littepointr.together@{}.{}.{}-beta.{}+{}",
             build.app_version.major,
             build.app_version.minor,
             build.app_version.patch,
@@ -421,7 +421,7 @@ mod tests {
         let restored: AdmittedReport = serde_json::from_slice(&persisted).unwrap();
         let bytes = encode(&restored).unwrap();
         let event: Value = serde_json::from_slice(bytes.split(|b| *b == b'\n').nth(2).unwrap()).unwrap();
-        assert_eq!(event["release"], "com.hachiwii.oink@1.2.3-beta.0123abcd+4");
+        assert_eq!(event["release"], "io.github.littepointr.together@1.2.3-beta.0123abcd+4");
         assert_eq!(encode_persisted(&persisted).unwrap(), bytes);
     }
     fn context() -> MeasurementContext {
@@ -589,7 +589,7 @@ mod tests {
                 assert_eq!(event["spans"], json!([]));
                 assert_eq!(event["start_timestamp"], 12344400);
             }
-            assert_eq!(event["release"], "com.hachiwii.oink@1.2.3+4");
+            assert_eq!(event["release"], "io.github.littepointr.together@1.2.3+4");
             if admitted.report.crash() {
                 assert_eq!(event["level"], "fatal");
                 assert_eq!(event["exception"]["values"][0]["mechanism"]["handled"], false);

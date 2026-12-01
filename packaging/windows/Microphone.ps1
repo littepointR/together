@@ -10,14 +10,14 @@ if ($operationToken -and $operationToken -notmatch '^[a-f0-9]{32}$') { throw 'In
 $archiveHash = 'b950e39f01af1d04ea623c8f6d8eb9b6ea5c477c637295fabf20631c85116bfb'
 $setupHash = '734c35dfa6d98f48782a451633ceb471166ec70d60482fd89a1123d0ee3c4f41'
 $signer = 'A77952D93229D0EC36E2543081EEA7D125732B9C'
-$marker = 'HKLM:\SOFTWARE\Oink\Microphone'
+$marker = 'HKLM:\SOFTWARE\Together\Microphone'
 $stage = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'OinkMicrophone'
 $progressDirectory = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'OinkMicrophoneProgress'
 $progressFile = Join-Path $progressDirectory 'status.json'
 $progressReady = $false
 $progressStep = 'verify'
 $audioDefaults = @()
-$bundle = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Oink\AudioPlugin\VBCABLE_Driver_Pack45.zip'
+$bundle = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Together\AudioPlugin\VBCABLE_Driver_Pack45.zip'
 function Driver {
     if (!('OinkMicrophoneDevices' -as [type])) {
         Add-Type -TypeDefinition @'
@@ -307,7 +307,7 @@ function RecordOperation([ValidateSet('install','uninstall')][string]$operation,
     try {
         if ($restart) {
             # Ensure the parent is durable even on the very first Oink installation.
-            $parent = $root.CreateSubKey('SOFTWARE\Oink', [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree, [Microsoft.Win32.RegistryOptions]::None)
+            $parent = $root.CreateSubKey('SOFTWARE\Together', [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree, [Microsoft.Win32.RegistryOptions]::None)
             try {
                 $key = $parent.CreateSubKey('MicrophoneRestartRequired', [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree, [Microsoft.Win32.RegistryOptions]::Volatile)
                 try {
@@ -316,7 +316,7 @@ function RecordOperation([ValidateSet('install','uninstall')][string]$operation,
                 } finally { $key.Dispose() }
             } finally { $parent.Dispose() }
         } else {
-            $key = $root.OpenSubKey('SOFTWARE\Oink\MicrophoneRestartRequired', $true)
+            $key = $root.OpenSubKey('SOFTWARE\Together\MicrophoneRestartRequired', $true)
             if ($null -ne $key) {
                 try { $key.SetValue('LastOperation', $operation, [Microsoft.Win32.RegistryValueKind]::String) } finally { $key.Dispose() }
             }

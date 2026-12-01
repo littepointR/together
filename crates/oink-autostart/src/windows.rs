@@ -1,6 +1,6 @@
 //! Windows：当前用户的 Run 注册表项（`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`）里名为 `Oink` 的值。
 //!
-//! - 登录时由资源管理器以用户的普通权限启动托盘入口；入口请求 `OinkInput` 创建用户 + UIAccess 后台。
+//! - 登录时由资源管理器以用户的普通权限启动托盘入口；入口请求 `TogetherInput` 创建用户 + UIAccess 后台。
 //!   Run 值仍指向受保护安装的 `oink.exe --autostart`，服务不自行启动/监督后台。
 //! - The MSI uninstall owner removes matching Oink Run entries from loaded user hives.
 //! - 判断逻辑在 [`crate::run_entry`]（纯函数，带测试）；这里只读写注册表。

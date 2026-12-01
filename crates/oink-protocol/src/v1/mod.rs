@@ -20,9 +20,9 @@ pub use registry::Message;
 
 pub const MAJOR: u16 = 1;
 pub const MINOR: u16 = 0;
-pub const QUIC_ALPN: &[u8] = b"oink-wire/1";
-pub const LOW_ALPN: &[u8] = b"oink-low/1";
-pub const DISCOVERY_SERVICE: &str = "_oink._udp";
+pub const QUIC_ALPN: &[u8] = b"together-wire/1";
+pub const LOW_ALPN: &[u8] = b"together-low/1";
+pub const DISCOVERY_SERVICE: &str = "_together._udp";
 pub const SPEC_REVISION: &str = "2026-10-15-ui-freeze";
 
 /// Surface extents/contact coordinates count this fixed dimensionless quantum.

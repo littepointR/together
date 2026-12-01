@@ -121,7 +121,7 @@ def main():
     # macOS treats a basename/display-name mismatch as a user rename and
     # shows the basename in Dock/Finder (verified on macOS 26). Keep both Oink;
     # the helper's bundle identifier remains its distinct LaunchServices identity.
-    helper = app / 'Contents/Helpers/Oink.app'
+    helper = app / 'Contents/Helpers/Together.app'
     (helper / 'Contents/MacOS').mkdir(parents=True)
     shutil.copy2(a.binaries / b['ui'], helper / 'Contents/MacOS' / b['ui'])
     (helper / 'Contents/Resources').mkdir()
@@ -297,7 +297,7 @@ def main():
                 if entitlements:
                     args += ['--entitlements', str(entitlements)]
                 private_run(*args, path)
-            sign(plugin, 'com.hachiwii.oink.microphone.driver')
+            sign(plugin, 'io.github.littepointr.together.microphone.driver')
             sign(finder, I['bundle_id'] + '.findersync', tmp / 'finder.plist')
             sign(paste_helper, I['bundle_id'] + '.paste', tmp / 'paste-host.plist')
             sign(ext, I['macos']['file_provider_id'], tmp / 'extension.plist')

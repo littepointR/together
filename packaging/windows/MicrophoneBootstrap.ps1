@@ -61,7 +61,7 @@ function RunStagedInstaller($directory, $content, $action, $token) {
 
 try {
     if ($Mode -eq 'elevate') {
-        $agent = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Oink\oink-agent.exe'
+        $agent = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Together\oink-agent.exe'
         Protected $agent
         # Keep the already-installed, protected executable immutable across UAC.
         $pin = [IO.File]::Open($agent, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)

@@ -165,7 +165,7 @@ fn require_backend() -> Result<()> {
     // packaging rule now gives it a distinct identity. A trusted-application
     // ACL compares designated requirements, not just executable paths.
     let requirement = string(
-        r#"anchor apple generic and identifier "com.hachiwii.oink" and certificate leaf[subject.OU] = "893V37X2CW""#,
+        r#"anchor apple generic and identifier "io.github.littepointr.together" and certificate leaf[subject.OU] = "893V37X2CW""#,
     )?;
     let mut me = ptr::null();
     let mut req = ptr::null();
@@ -237,7 +237,7 @@ fn backend_access() -> Result<Owned> {
     Ok(access)
 }
 fn query(extra: &[(Cf, Cf)], adding: bool, keychain: &Owned) -> Result<Owned> {
-    let service = string("com.hachiwii.oink.auto-unlock")?;
+    let service = string("io.github.littepointr.together.auto-unlock")?;
     let account = string("local-console-password")?;
     let search = array(&[keychain.0])?;
     // Classic Keychain is the sole store, not a fallback. On macOS 26.6.2 the

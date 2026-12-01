@@ -34,7 +34,7 @@ const FLUSH: Duration = Duration::from_secs(2);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Role {
-    /// The OinkInput service: broker, launch broker, pre-login supervisor and
+    /// The TogetherInput service: broker, launch broker, pre-login supervisor and
     /// update engine.
     Service,
     /// `--helper`: the input helper of one console session.

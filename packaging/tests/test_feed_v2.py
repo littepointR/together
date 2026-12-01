@@ -167,7 +167,7 @@ class StateTests(unittest.TestCase):
         stable, beta = self.record(306001, 'stable'), self.record(306002, 'beta')
         reg = feed.registry(self.state)
         for channel, records in (('stable', [stable]), ('beta', [stable, beta])):
-            payload = feed.encode({'schema': 1, 'product': 'com.hachiwii.oink', 'keyEpoch': EPOCH['epoch'],
+            payload = feed.encode({'schema': 1, 'product': 'io.github.littepointr.together', 'keyEpoch': EPOCH['epoch'],
                                    'channel': channel, 'sequence': 1, 'generatedAt': feed.iso(NOW),
                                    'expiresAt': feed.iso(NOW + 30 * 86400), 'releases': [r[1] for r in records]})
             raw = feed.encode({'envelopeSchema': 1, 'payload': base64.b64encode(payload).decode(),

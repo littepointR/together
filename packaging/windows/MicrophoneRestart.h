@@ -9,13 +9,13 @@
 namespace microphone_restart {
 // Written by Microphone.ps1 (RecordOperation) only while a driver change owes
 // a restart; Windows discards it at boot.
-inline constexpr wchar_t marker_key[] = L"SOFTWARE\\Oink\\MicrophoneRestartRequired";
-// The later CleanupUserData commit action deletes the whole HKLM\Software\Oink
+inline constexpr wchar_t marker_key[] = L"SOFTWARE\\Together\\MicrophoneRestartRequired";
+// The later CleanupUserData commit action deletes the whole HKLM\Software\Together
 // tree, marker included, before any immediate action can run again. The
 // microphone cleanup therefore carries an owed restart into this separate
 // volatile key, which the post-commit check reads and removes. If that check
 // never runs (for example a failed commit) it still disappears at boot.
-inline constexpr wchar_t uninstall_signal_key[] = L"SOFTWARE\\OinkUninstallRestartRequired";
+inline constexpr wchar_t uninstall_signal_key[] = L"SOFTWARE\\TogetherUninstallRestartRequired";
 
 // The execute sequence sees UILevel 2 for /qn (also the updater's
 // "/qn /norestart") and 3 once the client shows any UI: msiexec /x as started

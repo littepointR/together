@@ -6,7 +6,7 @@
 // records each (session, user) whose installed Oink is running before it asks
 // Oink to quit: afterwards neither the caller's normal Quit nor StopServices
 // leaves a process for a deferred action to observe. The commit-only
-// RelaunchUserSessions action publishes that list for the new OinkInput
+// RelaunchUserSessions action publishes that list for the new TogetherInput
 // service, which reopens the ordinary UI with the session's own logon token.
 namespace relaunch {
 struct Session {

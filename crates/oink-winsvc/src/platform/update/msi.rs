@@ -13,7 +13,7 @@ use std::{
     ptr,
 };
 use windows_sys::Win32::{Foundation::ERROR_NO_MORE_ITEMS, System::ApplicationInstallationAndServicing::*};
-const UPGRADE: &str = "4D39E4BE-6792-4CD6-B344-A5E95A270EA6";
+const UPGRADE: &str = "8ADCD46F-97A0-44D8-83C3-3FD559E3E4BE";
 const FILES: &[&str] = &[
     "oink.exe",
     "oink-agent.exe",

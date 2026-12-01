@@ -518,7 +518,7 @@ mod tests {
             "synthetic".into(),
             GroupId([6; 16]),
             3,
-            47470,
+            47490,
             "macos".into(),
         )
     }
@@ -602,7 +602,7 @@ mod tests {
         bad.os = "macos".into();
         bad.port = 0;
         assert!(encode_beacon(&bad).is_err());
-        bad.port = 47470;
+        bad.port = 47490;
         bad.count = 17;
         assert!(encode_beacon(&bad).is_err());
     }

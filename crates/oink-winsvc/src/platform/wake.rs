@@ -339,7 +339,7 @@ mod tests {
     fn registry_watch_follows_a_late_key_then_value_changes() {
         // SAFETY: read-only current thread identity for a unique private key.
         let tid = unsafe { GetCurrentThreadId() };
-        let name = format!(r"Software\Oink-Event-Test-{}-{tid}", std::process::id());
+        let name = format!(r"Software\Together-Event-Test-{}-{tid}", std::process::id());
         let requested = format!(r"{name}\Run");
         let mut watch = Registry::new(HKEY_CURRENT_USER, &requested).unwrap();
         let mut key = ptr::null_mut();

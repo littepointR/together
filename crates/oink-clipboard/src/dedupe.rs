@@ -598,7 +598,7 @@ mod tests {
         use objc2::{rc::autoreleasepool, runtime::ProtocolObject};
         use objc2_app_kit::{NSPasteboard, NSPasteboardItem};
         use objc2_foundation::{NSArray, NSData, NSString};
-        let name = format!("com.hachiwii.oink.test.dedupe.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.dedupe.{}", std::process::id());
         let write = |marker: bool, text: &str| {
             autoreleasepool(|_| {
                 let pb = NSPasteboard::pasteboardWithName(&NSString::from_str(&name));

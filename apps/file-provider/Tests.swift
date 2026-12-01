@@ -640,7 +640,7 @@ struct Tests {
             precondition(ProviderRemovalAction(rawValue: other) == nil)
         }
         let current = NSFileProviderDomain(identifier: .init(providerDomain), displayName: "Oink")
-        precondition(providerDomain == "oink-files", "upgrade must preserve the existing domain identity")
+        precondition(providerDomain == "together-files", "upgrade must preserve the existing domain identity")
         let previousID = providerDomain + "-links"
         let previous = NSFileProviderDomain(identifier: .init(previousID), displayName: "Oink")
         let unrelated = NSFileProviderDomain(identifier: .init("unrelated-domain"), displayName: "Oink")

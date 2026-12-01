@@ -884,7 +884,7 @@ async fn pending_address_query_survives_retirement_before_its_greeting() {
                         client: [0; 16],
                         operation: id.into(),
                         generation: 1,
-                        address: "127.0.0.1:47470".parse().unwrap(),
+                        address: "127.0.0.1:47490".parse().unwrap(),
                         peer: boot.map(|boot| boot.device_id),
                         boot,
                         deadline: boot.is_none().then_some(deadline),

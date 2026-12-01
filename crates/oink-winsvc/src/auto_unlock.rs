@@ -232,7 +232,7 @@ mod tests {
     fn hello_only_reads_the_settings_toggle_location_and_value() {
         // A volatile scratch root under HKCU stands in for HKLM: same relative
         // path, so a malformed native literal finds nothing.
-        let scratch = format!(r"Software\Oink\UnitTests\HelloOnly-{}", std::process::id());
+        let scratch = format!(r"Software\Together\UnitTests\HelloOnly-{}", std::process::id());
         let root = create(HKEY_CURRENT_USER, &scratch);
         assert!(!under(root), "missing key means off");
         let device = create(root, KEY);

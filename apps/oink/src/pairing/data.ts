@@ -1,5 +1,5 @@
 import type { DeviceOS } from '../devices/types';
-export const DEFAULT_PORT = 47470;
+export const DEFAULT_PORT = 47490;
 export interface Peer {
     id: string;
     device: string;

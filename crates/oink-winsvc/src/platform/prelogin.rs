@@ -3,7 +3,7 @@
 //! user-side client of the launch pipe.
 //!
 //! Storage (design: docs/design/winsvc.md "登录前后台"):
-//! - Machine marker `HKLM\SOFTWARE\Oink\Prelogin` (`Enabled`, `Owner` SID). HKLM
+//! - Machine marker `HKLM\SOFTWARE\Together\Prelogin` (`Enabled`, `Owner` SID). HKLM
 //!   is administrator-only writable; the MSI (elevated) and this SYSTEM service
 //!   are its only writers.
 //! - `%ProgramData%\Oink\Prelogin\` with a protected SYSTEM + Administrators DACL:
@@ -31,7 +31,7 @@ use windows_sys::Win32::{
     UI::Shell::*,
 };
 
-const KEY: &str = r"SOFTWARE\Oink\Prelogin";
+const KEY: &str = r"SOFTWARE\Together\Prelogin";
 /// SYSTEM and Administrators only; children inherit.
 const DIRECTORY_SDDL: &str = "O:SYG:SYD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)";
 /// Every user may read the marker (the UI shows it); only SYSTEM/Administrators write.
@@ -844,7 +844,7 @@ fn spawn(id: u32, owner: String) -> io::Result<Child> {
 }
 
 /// Entry guard of `oink.exe --prelogin`: SYSTEM, a non-zero active console
-/// session, the protected image, and the running OinkInput service as parent.
+/// session, the protected image, and the running TogetherInput service as parent.
 #[derive(Debug)]
 pub struct Entry {
     pub session: u32,
@@ -913,7 +913,7 @@ pub fn verify_entry() -> io::Result<Entry> {
     // SAFETY: read-only own process ID.
     let parent_id = parent_pid(unsafe { GetCurrentProcessId() })?;
     if parent_id == 0 || parent_id != super::service_peer::installed_pid()? {
-        return Err(context("pre-login parent is not OinkInput", denied()));
+        return Err(context("pre-login parent is not TogetherInput", denied()));
     }
     // SAFETY: query/synchronize handle pins the parent for the process lifetime.
     let parent = Handle::new(unsafe { OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, 0, parent_id) })?;

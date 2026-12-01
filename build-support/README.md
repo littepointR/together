@@ -58,7 +58,7 @@ The welcome page also offers `Start Oink when I sign in` (public property
 upgrade checked only if the installing user already has the Oink Run entry. It is
 chosen before the elevated transaction because it also enables the machine-level
 pre-login backend: the deferred SYSTEM action `EnablePrelogin` records the
-installing user as its owner under `HKLM\SOFTWARE\Oink\Prelogin`. A quiet
+installing user as its owner under `HKLM\SOFTWARE\Together\Prelogin`. A quiet
 install sets nothing unless the property is passed explicitly.
 
 After a successful full-UI install or major upgrade, Finish offers `Launch Oink`,

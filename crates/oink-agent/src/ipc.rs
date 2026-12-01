@@ -816,7 +816,7 @@ mod tests {
     }
     #[test]
     fn diagnostic_save_socket_timeout_explains_unconfirmed_completion() {
-        let listener = (47470..=47489)
+        let listener = (47490..=47509)
             .find_map(|port| std::net::TcpListener::bind(("127.0.0.1", port)).ok())
             .unwrap();
         let client = Client {
@@ -852,7 +852,7 @@ mod tests {
 
     #[test]
     fn bounded_stream_has_read_and_write_deadlines() {
-        let listener = (47470..=47489)
+        let listener = (47490..=47509)
             .find_map(|port| std::net::TcpListener::bind(("127.0.0.1", port)).ok())
             .expect("no free Oink test TCP port");
         let client = Client {

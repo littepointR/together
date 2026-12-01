@@ -74,7 +74,7 @@ describe('authenticated presentation ordering', () => {
   it('applies an early session delta after the initial snapshot without dropping pending requests',async()=>{
     const store=createAgentStore();let complete!:(value:PairingSnapshot)=>void;
     const query=store.query('pairings',()=>new Promise(resolve=>{complete=resolve;}));
-    const session:PairView={id:'session',revision:'2',direction:'incoming',peer:{address:{family:0,address:[192,0,2,1],port:47470,interface_scope:0},expected_id:null,verified:null},phase:2,attempts_left:3,feedback:'waiting',terminal:null};
+    const session:PairView={id:'session',revision:'2',direction:'incoming',peer:{address:{family:0,address:[192,0,2,1],port:47490,interface_scope:0},expected_id:null,verified:null},phase:2,attempts_left:3,feedback:'waiting',terminal:null};
     store.receive({type:'pairing_changed',data:{revision:'2',view:session}});
     complete({revision:'1',requests:[{id:'pending',revision:'1',peer:{device:'2'.repeat(64),name:'Device',os:'windows',remote:session.peer.address,listen:null},source:{group:'source',root:'source'},target:{group:'target',root:'target'},source_count:2,target_count:1}],sessions:[]});await query;
     expect(store.get().pairings?.requests).toHaveLength(1);expect(store.get().pairings?.sessions[0].id).toBe('session');
@@ -89,7 +89,7 @@ describe('authenticated presentation ordering', () => {
   });
   it('keeps nearby rows in snapshot order when a row is updated or added',async()=>{
     const store=createAgentStore();
-    const address={family:0,address:[192,0,2,1],port:47470,interface_scope:0};
+    const address={family:0,address:[192,0,2,1],port:47490,interface_scope:0};
     const row=(device:string,source=0):NearbySnapshot['rows'][number]=>({device,name:device.slice(0,1),os:'macos',group:{group:'g',root:null},count:1,addresses:[address],selected:address,source,identity:'advertised',reachable:true,compatible:true,problem:null});
     const [a,b,c]=['a','b','c'].map(x=>x.repeat(64));
     await store.query('nearby',async()=>({revision:'1',rows:[row(a),row(c)]}));

@@ -9,7 +9,7 @@ import { useAddressEditor } from './useAddressEditor';
 import { AddressDialog } from './AddressDialog';
 import { setLanguage } from '../i18n';
 import type { Device } from './types';
-const device:Device={id:'remote',name:'Remote',os:'mac',group:'offline',ip:'',port:47470,latency:null,lastSeen:null,cursor:'unknown',screen:'unknown',mouse:'unknown',keyboard:'unknown',clipboard:'unknown',speaker:{mode:'unknown',volume:0,volumeKnown:false,muted:false},gameMode:null,unknown:true};
+const device:Device={id:'remote',name:'Remote',os:'mac',group:'offline',ip:'',port:47490,latency:null,lastSeen:null,cursor:'unknown',screen:'unknown',mouse:'unknown',keyboard:'unknown',clipboard:'unknown',speaker:{mode:'unknown',volume:0,volumeKnown:false,muted:false},gameMode:null,unknown:true};
 beforeAll(()=>{
   Object.defineProperty(window,'matchMedia',{value:()=>({matches:false,addEventListener(){},removeEventListener(){}})});
   vi.stubGlobal('ResizeObserver',class {observe(){} unobserve(){} disconnect(){}});
@@ -18,21 +18,21 @@ beforeEach(()=>{vi.resetAllMocks();setLanguage('en');});
 afterEach(cleanup);
 describe('offline address editing',()=>{
   it('reads and saves retained addresses without requiring the peer to be online',async()=>{
-    memberAddresses.mockResolvedValue(['192.0.2.4:47470','192.0.2.5:47470']);
+    memberAddresses.mockResolvedValue(['192.0.2.4:47490','192.0.2.5:47490']);
     setMemberAddress.mockResolvedValue(null);
     const {result}=renderHook(useAddressEditor);
     await act(()=>result.current.open(device));
-    expect(result.current.device).toMatchObject({group:'offline',ip:'192.0.2.4',port:47470});
+    expect(result.current.device).toMatchObject({group:'offline',ip:'192.0.2.4',port:47490});
     expect(result.current.addresses).toHaveLength(2);
     expect(result.current.problem).toBeNull();expect(result.current.pending).toBe(false);
     render(<OinkProvider defaultMotion="reduced"><AddressDialog {...result.current} container={null} onCancel={result.current.cancel} onConfirm={(d,ip,port)=>{void result.current.save(d,ip,port);}}/></OinkProvider>);
     expect(await screen.findByText(/Device is offline/)).toBeTruthy();
-    expect(screen.getByText(/Saved addresses/).textContent).toContain('192.0.2.5:47470');
+    expect(screen.getByText(/Saved addresses/).textContent).toContain('192.0.2.5:47490');
     // No placeholder text in the IP box.
     expect(screen.getByLabelText('IP address').hasAttribute('placeholder')).toBe(false);
     fireEvent.change(screen.getByLabelText('IP address'),{target:{value:'192.0.2.9'}});
     await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'Confirm'}));});
-    expect(setMemberAddress).toHaveBeenCalledWith('remote','192.0.2.9:47470');
+    expect(setMemberAddress).toHaveBeenCalledWith('remote','192.0.2.9:47490');
     expect(result.current.device).toBeNull();
   });
   it.each([
@@ -47,7 +47,7 @@ describe('offline address editing',()=>{
     const {result}=renderHook(useAddressEditor);
     await act(()=>result.current.open(device));
     expect(result.current.problem).toBe(message);expect(result.current.device).not.toBeNull();expect(result.current.pending).toBe(false);
-    await act(()=>result.current.save(device,'192.0.2.4',47470));
+    await act(()=>result.current.save(device,'192.0.2.4',47490));
     expect(result.current.problem).toBe(message);expect(result.current.device).not.toBeNull();expect(result.current.pending).toBe(false);
   });
   it('does not label native decoding or command errors as an IPC disconnect',()=>{
@@ -55,11 +55,11 @@ describe('offline address editing',()=>{
   });
   it('ignores a late address reply after opening another device',async()=>{
     let finish!:(addresses:string[])=>void;
-    memberAddresses.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;})).mockResolvedValueOnce(['192.0.2.5:47470']);
+    memberAddresses.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;})).mockResolvedValueOnce(['192.0.2.5:47490']);
     const {result}=renderHook(useAddressEditor);
     let first!:Promise<void>;act(()=>{first=result.current.open(device);});
     await act(()=>result.current.open({...device,id:'other'}));
-    await act(async()=>{finish(['192.0.2.4:47470']);await first;});
+    await act(async()=>{finish(['192.0.2.4:47490']);await first;});
     expect(result.current.device).toMatchObject({id:'other',ip:'192.0.2.5'});
   });
 });

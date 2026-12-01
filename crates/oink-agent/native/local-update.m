@@ -3,7 +3,7 @@
 #import <Foundation/Foundation.h>
 #import <Security/Security.h>
 #define DEVELOPER_ID @"anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\" and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
-static NSString *const identityRequirement=DEVELOPER_ID @" and identifier \"com.hachiwii.oink\"";
+static NSString *const identityRequirement=DEVELOPER_ID @" and identifier \"io.github.littepointr.together\"";
 // A signed disk image's identifier is its file name, so only the team is required.
 static NSString *const imageRequirement=DEVELOPER_ID;
 static uint32_t verifyIdentity(const char *path, NSString *identity, BOOL bundle) {

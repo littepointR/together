@@ -1974,7 +1974,7 @@ mod tests {
             tracing::info!(target: "oink_link_diagnostics", kind = "migration_step", peer_id = peer.to_hex().as_str(), via_id = via.to_hex().as_str(),
                 operation = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", stage = "peer_committed", result = "failed", reason = "cutover_timeout", waiting = "peer_committed",
                 local_drained = true, peer_drained = true, writers_pending = 0u64, elapsed_ms = 500.,
-                candidate = "203.0.113.7:47470", error = "PRIVATE ERROR /PRIVATE/PATH", name = "PRIVATE DEVICE", message = "PRIVATE MESSAGE");
+                candidate = "203.0.113.7:47490", error = "PRIVATE ERROR /PRIVATE/PATH", name = "PRIVATE DEVICE", message = "PRIVATE MESSAGE");
             tracing::info!(target: "oink_link_diagnostics", kind = "connection_step", peer_id = peer.to_hex().as_str(),
                 operation = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", stage = "selection", result = "received", reason = "stale_counter",
                 waiting = "connection_select", waiting_on = "peer", arbiter = "peer", choice_counter = 1u64, choice_watermark = 6u64,
@@ -1986,8 +1986,8 @@ mod tests {
                 stage = "config_ready", result = "failed", reason = "handshake_timeout", duration_ms = 10000u64);
             tracing::warn!(target: "oink_link_diagnostics", kind = "udp_send", stage = "kernel",
                 result = "dropped", reason = "host_unreachable", os_error = 65i32, os_error_known = true,
-                destination = "203.0.113.7:47470", src_ip = "203.0.113.8", error = "PRIVATE ERROR /PRIVATE/PATH");
-            tracing::info!(target: "oink_link_diagnostics", stage = "/PRIVATE/PATH", reason = "PRIVATE ERROR", operation = "203.0.113.7:47470", network_path = "/PRIVATE/PATH");
+                destination = "203.0.113.7:47490", src_ip = "203.0.113.8", error = "PRIVATE ERROR /PRIVATE/PATH");
+            tracing::info!(target: "oink_link_diagnostics", stage = "/PRIVATE/PATH", reason = "PRIVATE ERROR", operation = "203.0.113.7:47490", network_path = "/PRIVATE/PATH");
         });
         let mut rows = Vec::new();
         while let Some(row) = recorder.inner.queue.load().pop() {

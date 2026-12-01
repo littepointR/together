@@ -515,7 +515,7 @@ pub struct DomainStatus {
 pub fn inspect() -> Result<Option<DomainStatus>, ClipboardError> {
     let json = manager(&["inspect"], Instant::now() + Duration::from_secs(3))?;
     let domains: Vec<DomainStatus> = serde_json::from_str(&json).map_err(|e| error_at("decode_helper_response", e))?;
-    Ok(domains.into_iter().find(|d| d.id == "oink-files"))
+    Ok(domains.into_iter().find(|d| d.id == "together-files"))
 }
 
 /// Open only Oink's hidden root in Finder. The system Enable button is left to the user.
@@ -2729,7 +2729,7 @@ mod tests {
         }
         finish_launch_preparation(true);
         let clipboard = super::super::MacClipboard {
-            name: Some(format!("com.hachiwii.oink.test.source-failure.{}", std::process::id())),
+            name: Some(format!("io.github.littepointr.together.test.source-failure.{}", std::process::id())),
             watcher: Mutex::new(None),
             registration: Arc::new(Mutex::new(None)),
             local: Arc::new(Mutex::new(None)),

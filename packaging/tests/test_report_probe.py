@@ -35,7 +35,7 @@ class ReportProbe(unittest.TestCase):
             with patch.object(probe.subprocess, 'Popen', side_effect=start):
                 with patch.object(probe.subprocess, 'check_output', return_value=json.dumps(status)) as call:
                     try:
-                        result = probe.mac_status(Path('package/Oink.app'), {'version': '0.3.3', 'build': 100})
+                        result = probe.mac_status(Path('package/Together.app'), {'version': '0.3.3', 'build': 100})
                     finally:
                         self.assertTrue(child.wait.called)
                     self.assertIsNone(result)

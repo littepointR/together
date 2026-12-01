@@ -125,7 +125,7 @@ def main():
         archive = package / next(x['name'] for x in record['artifacts'] if x['name'].endswith('.zip'))
         with tempfile.TemporaryDirectory(suffix='.noindex') as tmp:
             subprocess.run(['ditto', '-x', '-k', str(archive), tmp], check=True)
-            app = Path(tmp) / 'Oink.app'
+            app = Path(tmp) / 'Together.app'
             verify_app(app, IDENTITY, architecture); verify_imports([app], '14.2')
             ticket_operation('validate', app)
             private_run('spctl', '--assess', '--type', 'exec', app)
@@ -133,8 +133,8 @@ def main():
             manager = (app / 'Contents/MacOS/oink-file-provider').read_bytes()
             assert all(c.encode() in manager for c in ['remove-domain', 'prepare-update', 'finish-update'])
             with temporary_registrations(app, [
-                    ('OinkFileProvider.appex', 'com.hachiwii.oink.fileprovider'),
-                    ('OinkFinderSync.appex', 'com.hachiwii.oink.findersync')]):
+                    ('OinkFileProvider.appex', 'io.github.littepointr.together.fileprovider'),
+                    ('OinkFinderSync.appex', 'io.github.littepointr.together.findersync')]):
                 mac_status(app, record)
             cli = app / 'Contents/MacOS/oink-agent'
             with tempfile.TemporaryDirectory() as home:
@@ -145,10 +145,10 @@ def main():
             mount = Path(tmp) / 'volume'; mount.mkdir()
             subprocess.run(['hdiutil', 'attach', '-readonly', '-nobrowse', '-noautoopen', '-mountpoint', str(mount), str(dmg)], check=True, capture_output=True)
             try:
-                verify_app(mount / 'Oink.app', IDENTITY, architecture)
-                verify_imports([mount / 'Oink.app'], IDENTITY['macos_minimum'])
+                verify_app(mount / 'Together.app', IDENTITY, architecture)
+                verify_imports([mount / 'Together.app'], IDENTITY['macos_minimum'])
                 from provenance import digest
-                assert digest(mount / 'Oink.app/Contents/MacOS/oink-backend') == record['launch_smoke']['backend_sha256']
+                assert digest(mount / 'Together.app/Contents/MacOS/oink-backend') == record['launch_smoke']['backend_sha256']
             finally:
                 subprocess.run(['hdiutil', 'detach', str(mount)], check=True, capture_output=True)
     else:

@@ -33,7 +33,7 @@ const items = async () => [...(await screen.findByRole('menu')).querySelectorAll
 
 it.each(['request', 'nearby'] as const)('blocks the selected %s without starting or rejecting a pair', async kind => {
   const peer = { id: kind === 'request' ? 'pair-id' : 'peer-id', device: 'peer-id',
-    compatible: true, name: 'Peer', os: 'win' as const, ip: '', port: 47470, deviceId: 'fingerprint',
+    compatible: true, name: 'Peer', os: 'win' as const, ip: '', port: 47490, deviceId: 'fingerprint',
     revision: '1', sourceCount: 1, targetCount: 1 };
   const onBlock = vi.fn(), onPair = vi.fn(), onAccept = vi.fn(), onReject = vi.fn();
   menu({ target: `${kind}:${peer.id}`, requests: kind === 'request' ? [peer] : [],

@@ -258,13 +258,13 @@ mod tests {
 
     #[test]
     fn terminal_udp_error_has_destination_and_would_block_is_unchanged() {
-        let destination = "127.0.0.1:47470".parse().unwrap();
+        let destination = "127.0.0.1:47490".parse().unwrap();
         let error = send_error(std::io::Error::other("No route to host"), destination);
         assert_eq!(error.kind(), std::io::ErrorKind::Other);
         assert!(
             error
                 .to_string()
-                .contains("No route to host; destination=127.0.0.1:47470")
+                .contains("No route to host; destination=127.0.0.1:47490")
         );
         let error = send_error(
             std::io::Error::new(std::io::ErrorKind::WouldBlock, "would block"),
@@ -312,7 +312,7 @@ mod send_failure_tests {
     fn observed_socket_preserves_terminal_error_and_records_destination() {
         let failures = SendErrors::default();
         let socket = observe_udp_socket(Arc::new(FailingSend), failures.clone());
-        let destination = "127.0.0.1:47470".parse().unwrap();
+        let destination = "127.0.0.1:47490".parse().unwrap();
         let error = socket
             .try_send(&quinn::udp::Transmit {
                 destination,
@@ -332,7 +332,7 @@ mod send_failure_tests {
     #[test]
     fn error_observations_are_bounded_and_ignore_would_block() {
         let mut failures = SendFailures::default();
-        let destination = "127.0.0.1:47470".parse().unwrap();
+        let destination = "127.0.0.1:47490".parse().unwrap();
         failures.observe(destination, &std::io::ErrorKind::WouldBlock.into());
         assert!(failures.events.is_empty());
         for _ in 0..35 {

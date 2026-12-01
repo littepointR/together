@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix="oink-mic-permissions-") as temporary:
     stage, staging = base / "snapshot", base / "publish"
     stage.mkdir(mode=0o700)
     staging.mkdir(mode=0o700)
-    source_bundle = stage / "Oink.app" / relative
+    source_bundle = stage / "Together.app" / relative
     variables = {"source_app": app, "stage": stage, "source_bundle": source_bundle, "staging": staging}
     setup = "\n".join(f"{key}={shlex.quote(str(value))}" for key, value in variables.items())
     subprocess.run(["/bin/bash", "-eu", "-c", setup + "\numask 077\n" + clone], check=True)

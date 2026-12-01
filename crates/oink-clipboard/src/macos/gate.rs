@@ -83,7 +83,7 @@ mod tests {
     /// board. Before the gate this crashed the test process.
     #[test]
     fn concurrent_watch_capture_and_lazy_publication_on_one_board_are_serialized() {
-        let name = format!("com.hachiwii.oink.test.gate.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.gate.{}", std::process::id());
         let spec = crate::NativeSpec {
             inventory: crate::content::Provider::inventory(&crate::content::tests::fixture()),
             contents: Arc::new(crate::content::tests::fixture()),

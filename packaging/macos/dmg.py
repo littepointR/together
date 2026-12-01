@@ -45,7 +45,7 @@ def create(app, output, cache):
         'icon': str(icon),
         'background': str(Path(__file__).with_name('dmg-background.png')),
         'window_rect': ((100, 100), (640, 392)),
-        'icon_locations': {'Oink.app': (190, 144), 'Applications': (450, 144)},
+        'icon_locations': {'Together.app': (190, 144), 'Applications': (450, 144)},
         'icon_size': 104, 'text_size': 12, 'show_toolbar': False,
         'show_status_bar': False, 'show_pathbar': False, 'show_sidebar': False})
     verify_image_icon(output, icon)

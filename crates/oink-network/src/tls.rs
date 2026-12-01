@@ -281,13 +281,13 @@ mod tests {
         let credentials = Credentials::new(&Identity::generate()).unwrap();
         let server = credentials.server_config().unwrap();
         let client = credentials.client_config(None).unwrap();
-        assert_eq!(server.alpn_protocols, [b"oink-wire/1".to_vec()]);
+        assert_eq!(server.alpn_protocols, [b"together-wire/1".to_vec()]);
         assert_eq!(client.alpn_protocols, server.alpn_protocols);
         assert_eq!(server.max_early_data_size, 0);
         assert!(!client.enable_early_data);
         let server = credentials.bulk_server_config().unwrap();
         let client = credentials.bulk_client_config(Identity::generate().id()).unwrap();
-        assert_eq!(server.alpn_protocols, [b"oink-low/1".to_vec()]);
+        assert_eq!(server.alpn_protocols, [b"together-low/1".to_vec()]);
         assert_eq!(client.alpn_protocols, server.alpn_protocols);
         assert_eq!(server.max_early_data_size, 0);
         assert!(!client.enable_early_data);

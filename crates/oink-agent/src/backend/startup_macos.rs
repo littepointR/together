@@ -34,7 +34,7 @@ fn cstring(value: &str) -> CString {
 
 fn bundle(exe: &Path) -> Option<&Path> {
     exe.ancestors()
-        .find(|p| p.extension().is_some_and(|x| x == "app") && !p.ends_with("Contents/Helpers/Oink.app"))
+        .find(|p| p.extension().is_some_and(|x| x == "app") && !p.ends_with("Contents/Helpers/Together.app"))
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -54,8 +54,8 @@ fn screen(bundle: Option<&Path>, home: Option<&Path>, mismatch: bool) -> i32 {
     if bundle.is_some_and(|path| {
         [
             "Contents/MacOS/oink-backend",
-            "Contents/Helpers/Oink.app/Contents/MacOS/oink",
-            "Contents/Helpers/Oink.app/Contents/Info.plist",
+            "Contents/Helpers/Together.app/Contents/MacOS/oink",
+            "Contents/Helpers/Together.app/Contents/Info.plist",
             "Contents/Info.plist",
             "Contents/MacOS/oink-file-provider",
             "Contents/PlugIns/OinkFileProvider.appex/Contents/MacOS/OinkFileProvider",
@@ -292,7 +292,7 @@ mod tests {
     fn classifies_outer_application_and_worker_failure() {
         let home = tempfile::tempdir().unwrap();
         let app = home.path().join("Applications/Test.app");
-        let nested = app.join("Contents/Helpers/Oink.app/Contents/MacOS/oink");
+        let nested = app.join("Contents/Helpers/Together.app/Contents/MacOS/oink");
         assert_eq!(bundle(&nested), Some(app.as_path()));
         let classify = |path, mismatch| screen(Some(path), Some(home.path()), mismatch);
         assert_eq!(classify(Path::new("/Volumes/Test/Test.app"), false), 8);

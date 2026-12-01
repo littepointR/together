@@ -81,7 +81,7 @@ pub(super) fn request_window() {
     // helper asks to activate, including when it is already running. A plain
     // IPC ShowWindow does not transfer that permission. The bundle-id form also
     // covers a helper that has not been started yet (public AppKit contract).
-    let identifier = NSString::from_str("com.hachiwii.oink.ui");
+    let identifier = NSString::from_str("io.github.littepointr.together.ui");
     let running = objc2_app_kit::NSRunningApplication::runningApplicationsWithBundleIdentifier(&identifier);
     if let Some(helper) = running.firstObject() {
         app.yieldActivationToApplication(&helper);

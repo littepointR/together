@@ -65,7 +65,7 @@ class FeedTests(unittest.TestCase):
         self.state = Path(self.temp.name)
 
     def payload(self, sequence=1, channel='stable'):
-        return {'schema': 1, 'product': 'com.hachiwii.oink', 'keyEpoch': EPOCH['epoch'],
+        return {'schema': 1, 'product': 'io.github.littepointr.together', 'keyEpoch': EPOCH['epoch'],
                 'channel': channel, 'sequence': sequence, 'generatedAt': feed.iso(NOW),
                 'expiresAt': feed.iso(NOW + 30*86400), 'releases': []}
 

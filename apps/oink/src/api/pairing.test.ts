@@ -11,7 +11,7 @@ describe('pairing command outcomes',()=>{
   });
   it('maps native transport loss to the typed local-service failure',async()=>{
     call.mockRejectedValue(new ApiFailure({code:'unavailable',problem:{code:'local_service_unavailable',unknownCode:null,nativeCode:null,retryAfterMs:null}}));
-    const error=await pairingApi.query('operation','1','192.0.2.1',47470).catch(error=>error);
+    const error=await pairingApi.query('operation','1','192.0.2.1',47490).catch(error=>error);
     expect(error).toBeInstanceOf(ApiFailure);
     expect(error).toMatchObject({problem:{code:'local_service_unavailable'}});
   });
@@ -20,5 +20,5 @@ describe('pairing command outcomes',()=>{
 it('preserves backend validation failures instead of reporting an IPC disconnect',async()=>{
   const error=new ApiFailure({code:'invalid_address',problem:{code:'invalid_address',unknownCode:null,nativeCode:null,retryAfterMs:null}});
   call.mockRejectedValue(error);
-  await expect(pairingApi.query('operation','1','invalid',47470)).rejects.toBe(error);
+  await expect(pairingApi.query('operation','1','invalid',47490)).rejects.toBe(error);
 });

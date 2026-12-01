@@ -151,7 +151,7 @@ async fn ordinary_network_error_does_not_request_rebind() {
     ] {
         failure.store(code, Ordering::Relaxed);
         let result = socket.try_send(&udp::Transmit {
-            destination: "127.0.0.1:47470".parse().unwrap(),
+            destination: "127.0.0.1:47490".parse().unwrap(),
             ecn: None,
             contents: b"test",
             segment_size: None,
@@ -184,7 +184,7 @@ async fn failed_rebind_surfaces_error_without_retrying() {
     )
     .unwrap();
     let transmit = udp::Transmit {
-        destination: "127.0.0.1:47470".parse().unwrap(),
+        destination: "127.0.0.1:47490".parse().unwrap(),
         ecn: None,
         contents: b"test",
         segment_size: None,

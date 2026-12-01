@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>OinkMicrophone</string>
-<key>CFBundleIdentifier</key><string>com.hachiwii.oink.microphone.driver</string>
+<key>CFBundleIdentifier</key><string>io.github.littepointr.together.microphone.driver</string>
 <key>CFBundleName</key><string>Oink Microphone</string>
 <key>CFBundlePackageType</key><string>BNDL</string>
 <key>OinkGitSHA</key><string>${OINK_PLUGIN_GIT_SHA}</string>

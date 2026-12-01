@@ -289,7 +289,7 @@ pub(super) mod tests {
         drop(trace);
         drop(CandidateDial::start(
             DeviceId([1; 32]),
-            "127.0.0.1:47470".parse().unwrap(),
+            "127.0.0.1:47490".parse().unwrap(),
             hex(&[3; 16]),
             crate::link::DialOrigin::Initial,
         ));

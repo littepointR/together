@@ -35,7 +35,7 @@ pub(super) fn service_state() -> PermissionState {
         SERVICE_QUERIES.set(SERVICE_QUERIES.get() + 1);
     }
     // Protected installed backends already register NotifyServiceStatusChangeW
-    // for OinkInput STOP_PENDING/STOPPED before starting their platform owners.
+    // for TogetherInput STOP_PENDING/STOPPED before starting their platform owners.
     // That read-only SCM notification shuts the backend down; its next startup
     // samples the new service state. No duplicate watcher or periodic query is
     // needed for this per-backend observation. Development sessions retain the
@@ -161,7 +161,7 @@ fn service() -> Result<PermissionState> {
     // SAFETY: local SCM, fixed name, valid handles and writable status buffer.
     unsafe {
         let manager = Service(OpenSCManagerW(None, None, SC_MANAGER_CONNECT)?);
-        let service = match OpenServiceW(manager.0, w!("OinkInput"), SERVICE_QUERY_STATUS) {
+        let service = match OpenServiceW(manager.0, w!("TogetherInput"), SERVICE_QUERY_STATUS) {
             Ok(handle) => Service(handle),
             Err(error) if error.code() == ERROR_SERVICE_DOES_NOT_EXIST.to_hresult() => {
                 return Ok(PermissionState::NotGranted);

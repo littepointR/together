@@ -38,7 +38,7 @@ fn mdns_publishes_all_interface_addresses_automatically() {
         47480,
         "windows".into(),
     );
-    assert!(service_info(&advert, "_oink._udp.local.").unwrap().is_addr_auto());
+    assert!(service_info(&advert, "_together._udp.local.").unwrap().is_addr_auto());
 }
 
 impl Builtin {

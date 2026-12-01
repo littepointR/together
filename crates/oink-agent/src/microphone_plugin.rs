@@ -204,8 +204,8 @@ mod macos {
     const LEGACY_DESTINATION: &str = "/Library/Audio/Plug-Ins/HAL/AcrossMicrophone.driver";
     const LEGACY_PLUGIN_REQUIREMENT: &str = "=identifier \"com.across.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
     const REQUIREMENT: &str =
-        "=identifier \"com.hachiwii.oink\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
-    const PLUGIN_REQUIREMENT: &str = "=identifier \"com.hachiwii.oink.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
+        "=identifier \"io.github.littepointr.together\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
+    const PLUGIN_REQUIREMENT: &str = "=identifier \"io.github.littepointr.together.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"893V37X2CW\"";
     const BOOTSTRAP: &str = include_str!("../../../apps/audio-plugin/privileged-bootstrap.sh");
     const AUTHORIZATION_SCRIPT: &str = "on run argv\n do shell script (item 1 of argv) with administrator privileges with prompt \"Oink needs administrator authorization to install or remove its virtual microphone. System audio and calls will briefly stop.\"\nend run";
     static OPERATION: AtomicU8 = AtomicU8::new(0);
@@ -264,7 +264,7 @@ mod macos {
             || contents.file_name().and_then(|s| s.to_str()) != Some("Contents")
             || app.extension().and_then(|s| s.to_str()) != Some("app")
         {
-            return Err("Use a signed, packaged Oink.app to manage the virtual microphone".into());
+            return Err("Use a signed, packaged Together.app to manage the virtual microphone".into());
         }
         Ok(app.to_owned())
     }
@@ -942,7 +942,7 @@ mod macos {
         #[test]
         fn unsigned_bundle_fails_before_any_installer_execution() {
             let temp = tempfile::tempdir().unwrap();
-            let app = temp.path().join("Oink.app");
+            let app = temp.path().join("Together.app");
             let resources = app.join("Contents/Resources/AudioPlugin");
             std::fs::create_dir_all(&resources).unwrap();
             std::fs::write(resources.join("install.sh"), "exit 99").unwrap();

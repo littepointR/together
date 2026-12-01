@@ -527,7 +527,7 @@ mod tests {
         use oink_foundation::DeviceId;
         use std::time::{Duration, Instant};
 
-        let name = format!("com.hachiwii.oink.test.settle.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.settle.{}", std::process::id());
         let pb = board(&gate::enter(), Some(&name));
         // These calls use a private pasteboard, never the user's general clipboard.
         // SAFETY: AppKit exports these immutable pasteboard type constants.
@@ -596,7 +596,7 @@ mod tests {
 
     #[test]
     fn cocoa_aliases_do_not_break_writing_or_leak_file_paths() {
-        let n = format!("com.hachiwii.oink.test.aliases.{}", std::process::id());
+        let n = format!("io.github.littepointr.together.test.aliases.{}", std::process::id());
         let archive = formats::custom(ClipPlatform::Mac, "com.apple.webarchive", vec![1, 2, 3]);
         let preview = formats::custom(
             ClipPlatform::Mac,
@@ -648,7 +648,7 @@ mod tests {
 
     #[test]
     fn custom_bytes_and_all_privacy_markers_round_trip() {
-        let name = format!("com.hachiwii.oink.test.custom.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.custom.{}", std::process::id());
         let mut items = vec![
             formats::custom(ClipPlatform::Mac, "example.application.binary", vec![0, 255, 7, 0]),
             formats::custom(ClipPlatform::Windows, "foreign.application", vec![9]),
@@ -737,7 +737,7 @@ mod tests {
         let (list, _) = files::expand(&[dir.clone(), file.clone()]).unwrap();
         assert_eq!(list.len(), 5);
 
-        let name = format!("com.hachiwii.oink.test.files.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.files.{}", std::process::id());
         let n = Some(name.as_str());
         let items = vec![
             ClipData::Files(list.clone()),
@@ -771,7 +771,7 @@ mod tests {
         let t = Tmp::new("fileref");
         let file = t.0.join("ref.txt");
         std::fs::write(&file, "r").unwrap();
-        let name = format!("com.hachiwii.oink.test.fileref.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.fileref.{}", std::process::id());
         let n = Some(name.as_str());
         let reference = autoreleasepool(|_| {
             let url = NSURL::fileURLWithPath(&NSString::from_str(&file.to_string_lossy()));
@@ -808,7 +808,7 @@ mod tests {
 
     #[test]
     fn files_without_local_path_cannot_be_written_alone() {
-        let name = format!("com.hachiwii.oink.test.nolocal.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.nolocal.{}", std::process::id());
         let entry = crate::FileEntry {
             path: "x.txt".into(),
             is_dir: false,
@@ -875,7 +875,7 @@ mod tests {
     /// 在一个独立的具名剪贴板上读写，不影响用户的系统剪贴板。
     #[test]
     fn round_trip_on_private_pasteboard() {
-        let name = format!("com.hachiwii.oink.test.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.{}", std::process::id());
         let n = Some(name.as_str());
         let before = change_count(n);
         let png = tiny_png();
@@ -903,7 +903,7 @@ mod tests {
 
     #[test]
     fn tiff_only_is_read_as_png() {
-        let name = format!("com.hachiwii.oink.test.tiff.{}", std::process::id());
+        let name = format!("io.github.littepointr.together.test.tiff.{}", std::process::id());
         let n = Some(name.as_str());
         autoreleasepool(|_| {
             let rep = NSBitmapImageRep::imageRepWithData(&NSData::with_bytes(&tiny_png())).unwrap();

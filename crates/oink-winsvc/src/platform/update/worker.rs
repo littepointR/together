@@ -172,7 +172,7 @@ fn installed_product_code() -> Result<String, Error> {
     let code = unsafe {
         RegGetValueW(
             HKEY_LOCAL_MACHINE,
-            wide(r"Software\Oink").as_ptr(),
+            wide(r"Software\Together").as_ptr(),
             wide("ProductCode").as_ptr(),
             RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY,
             ptr::null_mut(),
@@ -1097,7 +1097,7 @@ impl Platform for Worker {
         let maintenance = protected::maintenance().map_err(|_| Error::Storage)?;
         let journal = protected::read(&maintenance.join("pending.json"), 65536)?;
         protected::write(&maintenance.join("last-result.json"), &journal)?;
-        clear_boot_markers(HKEY_LOCAL_MACHINE, r"Software\Oink")?;
+        clear_boot_markers(HKEY_LOCAL_MACHINE, r"Software\Together")?;
         remove_completed_files(&maintenance, protected::open)?;
         reopen_completed(&self.directory, &self.plan);
         Ok(())
@@ -1213,7 +1213,7 @@ pub(super) fn cleanup_completed() -> Result<(), Error> {
     let receipt = installed()?;
     let _inventory = cached_inventory(&receipt)?;
     if protected::prune_completed(receipt.build)? {
-        clear_boot_markers(HKEY_LOCAL_MACHINE, r"Software\Oink")?;
+        clear_boot_markers(HKEY_LOCAL_MACHINE, r"Software\Together")?;
     }
     Ok(())
 }
@@ -1365,7 +1365,7 @@ fn mark_boot(transaction: &str) -> Result<(), Error> {
     let code = unsafe {
         RegCreateKeyExW(
             HKEY_LOCAL_MACHINE,
-            wide(&format!(r"Software\Oink\UpdateBoot\{transaction}")).as_ptr(),
+            wide(&format!(r"Software\Together\UpdateBoot\{transaction}")).as_ptr(),
             0,
             ptr::null(),
             REG_OPTION_VOLATILE,
@@ -1393,7 +1393,7 @@ fn boot_changed(plan: &Plan) -> Result<bool, Error> {
     let code = unsafe {
         RegOpenKeyExW(
             HKEY_LOCAL_MACHINE,
-            wide(&format!(r"Software\Oink\UpdateBoot\{}", plan.transaction)).as_ptr(),
+            wide(&format!(r"Software\Together\UpdateBoot\{}", plan.transaction)).as_ptr(),
             0,
             KEY_READ | KEY_WOW64_64KEY,
             &mut key,
@@ -1454,7 +1454,7 @@ fn service(access: u32) -> Result<ScHandle, Error> {
     }
     let manager = ScHandle(raw);
     // SAFETY: fixed installed service name, access chosen by trusted worker code only.
-    let raw = unsafe { OpenServiceW(manager.0, wide("OinkInput").as_ptr(), access | SERVICE_QUERY_CONFIG) };
+    let raw = unsafe { OpenServiceW(manager.0, wide("TogetherInput").as_ptr(), access | SERVICE_QUERY_CONFIG) };
     if raw.is_null() {
         return Err(Error::Storage);
     }
@@ -1691,7 +1691,7 @@ pub(super) fn finish_committed() -> Result<bool, Error> {
         .ok();
     super::task::remove(&journal.transaction)?;
     protected::write(&maintenance.join("last-result.json"), &bytes)?;
-    clear_boot_markers(HKEY_LOCAL_MACHINE, r"Software\Oink")?;
+    clear_boot_markers(HKEY_LOCAL_MACHINE, r"Software\Together")?;
     remove_completed_files(&maintenance, protected::open)?;
     super::invalidate_observation();
     if let Some(plan) = plan {
@@ -2019,7 +2019,7 @@ mod tests {
     fn completed_cleanup_reclaims_all_boot_markers_without_touching_other_registry_state() {
         let fixture = tempfile::tempdir().unwrap();
         let parent = format!(
-            r"Software\OinkUpdateRetentionTest-{}",
+            r"Software\TogetherUpdateRetentionTest-{}",
             fixture.path().file_name().unwrap().to_str().unwrap()
         );
         let create = |suffix: &str| {

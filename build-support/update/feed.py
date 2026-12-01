@@ -220,7 +220,7 @@ def manifest(raw, epoch, channel, allow_expired=False, now=None):
     signature = next(s for s in signatures if s['keyId'] == epoch['epoch'])
     verify(payload, signature['ed25519'], epoch['public_key'])
     obj = loads(payload)
-    require(obj['schema'] == 1 and obj['product'] == 'com.hachiwii.oink' and
+    require(obj['schema'] == 1 and obj['product'] == 'io.github.littepointr.together' and
             obj['keyEpoch'] == epoch['epoch'] and obj['channel'] == channel and
             type(obj['sequence']) is int and obj['sequence'] > 0, 'manifest_identity')
     start, end = timestamp(obj['generatedAt']), timestamp(obj['expiresAt'])
@@ -296,7 +296,7 @@ def allocate(state, config, now, allow_catalog_change=False):
                 # signed snapshot exists. Never reuse those sequence numbers.
                 require(not slot.get('manifest_sha256'), 'snapshot_missing')
             slot['last_allocated'] += 1
-            payload = {'schema': 1, 'product': 'com.hachiwii.oink', 'keyEpoch': epoch['epoch'],
+            payload = {'schema': 1, 'product': 'io.github.littepointr.together', 'keyEpoch': epoch['epoch'],
                        'channel': channel, 'sequence': slot['last_allocated'], 'generatedAt': iso(now),
                        'expiresAt': iso(now + 30 * 86400), 'releases': releases}
             raw = encode(payload)

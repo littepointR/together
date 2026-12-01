@@ -42,7 +42,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='oink-notarize-', suffix='.noindex') as temporary:
         root = Path(temporary)
         subprocess.run(['ditto', '-x', '-k', str(archive), str(root)], check=True)
-        app = root / 'Oink.app'
+        app = root / 'Together.app'
         verify_signature(app, record['team_id'])
         app_result = notarize(archive, args.profile, args.keychain, args.timeout)
         if app_result['status'] == 'Accepted':

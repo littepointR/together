@@ -758,8 +758,8 @@ fn remote_pairing_installs_membership_and_fences_prepared_client() {
             .iter()
             .any(|m| m.device.id.0 == b.id() && !m.reachable)
     });
-    ra.set_member_address(b.id().into(), "192.0.2.7:47470".into()).unwrap();
-    assert_eq!(ra.member_addresses(b.id().into()).unwrap()[0], "192.0.2.7:47470");
+    ra.set_member_address(b.id().into(), "192.0.2.7:47490".into()).unwrap();
+    assert_eq!(ra.member_addresses(b.id().into()).unwrap()[0], "192.0.2.7:47490");
     assert_eq!(
         ra.set_member_address(b.id().into(), "bad address".into()),
         Err(ApiError::InvalidAddress)
@@ -772,7 +772,7 @@ fn remote_pairing_installs_membership_and_fences_prepared_client() {
     std::fs::remove_file(&address_file).unwrap();
     std::fs::create_dir(&address_file).unwrap();
     assert_eq!(
-        ra.set_member_address(b.id().into(), "192.0.2.8:47470".into()),
+        ra.set_member_address(b.id().into(), "192.0.2.8:47490".into()),
         Err(ApiError::PersistenceFailed)
     );
     rt.block_on(sa.close());

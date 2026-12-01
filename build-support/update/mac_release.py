@@ -98,9 +98,9 @@ def verify_dmg(dmg, directory, record, native_arch):
     mounted = plistlib.loads(command(['hdiutil', 'attach', dmg, '-readonly', '-nobrowse', '-noautoopen',
                                       '-mountpoint', mount, '-plist']))
     try:
-        app = mount / 'Oink.app'
+        app = mount / 'Together.app'
         info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-        feed.require(info['CFBundleIdentifier'] == 'com.hachiwii.oink' and
+        feed.require(info['CFBundleIdentifier'] == 'io.github.littepointr.together' and
                      info['CFBundleVersion'] == str(record['build']) and
                      info['CFBundleShortVersionString'] == record['version'], 'dmg_bundle_identity')
         arches = command(['lipo', '-archs', app / 'Contents/MacOS/oink-backend']).decode().split()
@@ -176,12 +176,12 @@ def sign_v1(record, asset, base, config, catalog, output, directory, signer, not
     # their native signature/ticket before granting a new update signature.
     staging = directory / 'staging.noindex'
     command(['ditto', '-x', '-k', archive, staging])
-    app = staging / 'Oink.app'
+    app = staging / 'Together.app'
     from signing import verify_published_app
     from content import verify_update_transport
     from macos_imports import verify_imports
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-    feed.require(info['CFBundleIdentifier'] == 'com.hachiwii.oink' and
+    feed.require(info['CFBundleIdentifier'] == 'io.github.littepointr.together' and
                  info['CFBundleVersion'] == str(record['build']) and
                  info['CFBundleShortVersionString'] == record['version'] and
                  (record['build'] >= SPARKLE_FREE_BUILD or info['SUPublicEDKey'] == config['mac']['public_key']),

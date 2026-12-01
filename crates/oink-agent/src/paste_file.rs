@@ -105,7 +105,7 @@ pub(crate) fn apply(settings: &Settings) -> io::Result<()> {
             "-e",
             if settings.paste_as_file { "use" } else { "ignore" },
             "-i",
-            "com.hachiwii.oink.findersync",
+            "io.github.littepointr.together.findersync",
         ]))?;
     }
     #[cfg(windows)]

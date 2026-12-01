@@ -36,10 +36,10 @@ foreach ($code in @(-1,2,5)) {
     if (!$failed) { throw "Uninstall failure accepted: $code" }
 }
 
-$base="Software\OinkRestartRecordTest-$([guid]::NewGuid())"
+$base="Software\TogetherRestartRecordTest-$([guid]::NewGuid())"
 function Root { [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($base) }
 function Marker {
-    $key=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("$base\SOFTWARE\Oink\MicrophoneRestartRequired")
+    $key=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("$base\SOFTWARE\Together\MicrophoneRestartRequired")
     if ($null -eq $key) { return $null }
     try { return [pscustomobject]@{Operation=$key.GetValue('LastOperation');Required=$key.GetValue('Required')} } finally { $key.Dispose() }
 }
@@ -54,7 +54,7 @@ try {
     $marker=Marker
     if ($null -eq $marker -or $marker.Operation -ne 'install' -or $marker.Required -ne 1) { throw 'Owed restart was cleared or not renamed' }
     $volatile=$false
-    try { [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("$base\SOFTWARE\Oink\MicrophoneRestartRequired",$true).CreateSubKey('child',[Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree,[Microsoft.Win32.RegistryOptions]::None) | Out-Null }
+    try { [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("$base\SOFTWARE\Together\MicrophoneRestartRequired",$true).CreateSubKey('child',[Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree,[Microsoft.Win32.RegistryOptions]::None) | Out-Null }
     catch { $volatile=$true } # A non-volatile child under a volatile key is refused.
     if (!$volatile) { throw 'Restart marker is not volatile' }
 } finally { [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($base,$false) }

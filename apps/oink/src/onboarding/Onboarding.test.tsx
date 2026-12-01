@@ -27,7 +27,7 @@ afterEach(cleanup);
 function fixture(extras: Partial<OnboardingProps> = {}) {
   const actions = { accept: vi.fn(), cancel: vi.fn().mockResolvedValue(undefined), dismiss: vi.fn(), exited: vi.fn(), connect: vi.fn(), refresh: vi.fn(), setInput: vi.fn(), submit: vi.fn(), search: vi.fn(), pairFound: vi.fn() };
   const props: OnboardingProps = {
-    platform: 'win', pairing: { requests: [], nearby: [], dialog: { open: false, mode: 'manual', session: null, key: 0 }, actions, defaultPort: 47470 } as unknown as Pairing,
+    platform: 'win', pairing: { requests: [], nearby: [], dialog: { open: false, mode: 'manual', session: null, key: 0 }, actions, defaultPort: 47490 } as unknown as Pairing,
     perms: { accessibility: 'not_granted', input: 'not_granted', network: 'not_required', files: 'denied', audio: 'not_determined' },
     onGrant: vi.fn(), onOpenSettings: vi.fn(), container: null, onSkip: vi.fn(), onFinish: vi.fn(), leaving: false, connected: false, version: '0.1.0-beta.1',
     preferences: { launchStatus: {state:'disabled',problem:null,configured:false}, confirmLaunchAtLogin: vi.fn().mockResolvedValue(undefined), ready: true, report: {}, chooseReport: vi.fn().mockResolvedValue(undefined), saveLocal: vi.fn().mockResolvedValue(undefined) } as unknown as PrefsApi,

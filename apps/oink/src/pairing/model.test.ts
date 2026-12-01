@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AddressQueryOwner, pairProblemText } from './model';
 import type { FoundPeer, PairingEvent } from '../api/pairing';
 import { setLanguage } from '../i18n';
-const found=(generation:string):FoundPeer=>({query_id:'query',generation,prepared:true,peer:{device:'2'.repeat(64),name:'Device',os:'windows',listen:null,remote:{family:0,address:[192,0,2,4],port:47470,interface_scope:0}}});
+const found=(generation:string):FoundPeer=>({query_id:'query',generation,prepared:true,peer:{device:'2'.repeat(64),name:'Device',os:'windows',listen:null,remote:{family:0,address:[192,0,2,4],port:47490,interface_scope:0}}});
 describe('manual prepared-channel ownership',()=>{
   const setup=()=>{
     const api={query:vi.fn(async(_id:string,_generation:string,_ip:string,_port:number)=>({type:'accepted'} as const)),release:vi.fn(async()=>null)};
@@ -11,7 +11,7 @@ describe('manual prepared-channel ownership',()=>{
   };
   const result=(operation:string,generation:string):PairingEvent=>({type:'address_query_finished',data:{operation_id:operation,generation,result:{type:'found',peer:found(generation)}}});
   it('resolves only its correlated query and retains the lease until start or close',async()=>{
-    const {api,owner}=setup(),pending=owner.search('192.0.2.4',47470);await Promise.resolve();
+    const {api,owner}=setup(),pending=owner.search('192.0.2.4',47490);await Promise.resolve();
     const [operation,generation]=api.query.mock.calls[0];
     owner.receive(result('another operation',generation));
     owner.receive(result(operation,generation));
@@ -19,7 +19,7 @@ describe('manual prepared-channel ownership',()=>{
     owner.consume('query');owner.close();expect(api.release).not.toHaveBeenCalled();
   });
   it('releases a late result after the dialog closes without presenting or starting it',async()=>{
-    const {api,owner}=setup(),pending=owner.search('192.0.2.4',47470);await Promise.resolve();
+    const {api,owner}=setup(),pending=owner.search('192.0.2.4',47490);await Promise.resolve();
     const [operation,generation]=api.query.mock.calls[0];
     const rejection=expect(pending).rejects.toThrow('cancelled');owner.close();await rejection;
     owner.receive(result(operation,generation));expect(api.release).toHaveBeenCalledWith('query',generation);

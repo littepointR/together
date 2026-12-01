@@ -1040,21 +1040,21 @@ async fn member_addresses_are_durable_while_disconnected_and_fail_with_typed_err
     let group = &nodes[0].group;
     group.sleep();
     assert!(group.member_addresses(peer).unwrap().is_empty());
-    group.set_member_address(peer, "192.0.2.4:47470".into()).unwrap();
-    assert_eq!(group.member_addresses(peer).unwrap()[0], "192.0.2.4:47470");
+    group.set_member_address(peer, "192.0.2.4:47490".into()).unwrap();
+    assert_eq!(group.member_addresses(peer).unwrap()[0], "192.0.2.4:47490");
     assert_eq!(
         super::super::local_records::AddressStore::load(nodes[0].directory.path())
             .unwrap()
             .candidates(peer)[0]
             .to_string(),
-        "192.0.2.4:47470"
+        "192.0.2.4:47490"
     );
     for invalid in [
         "invalid",
-        "[::1]:47470",
-        "0.0.0.0:47470",
-        "224.0.0.1:47470",
-        "255.255.255.255:47470",
+        "[::1]:47490",
+        "0.0.0.0:47490",
+        "224.0.0.1:47490",
+        "255.255.255.255:47490",
         "192.0.2.4:0",
     ] {
         assert_eq!(
@@ -1064,17 +1064,17 @@ async fn member_addresses_are_durable_while_disconnected_and_fail_with_typed_err
     }
     assert_eq!(group.member_addresses(DeviceId([99; 32])), Err(ApiError::NotMember));
     assert_eq!(
-        group.set_member_address(DeviceId([99; 32]), "192.0.2.4:47470".into()),
+        group.set_member_address(DeviceId([99; 32]), "192.0.2.4:47490".into()),
         Err(ApiError::NotMember)
     );
     let path = nodes[0].directory.path().join("addresses.json");
     std::fs::remove_file(&path).unwrap();
     std::fs::create_dir(&path).unwrap();
     assert_eq!(
-        group.set_member_address(peer, "192.0.2.5:47470".into()),
+        group.set_member_address(peer, "192.0.2.5:47490".into()),
         Err(ApiError::PersistenceFailed)
     );
-    assert_eq!(group.member_addresses(peer).unwrap()[0], "192.0.2.4:47470");
+    assert_eq!(group.member_addresses(peer).unwrap()[0], "192.0.2.4:47490");
     tokio::time::timeout(Duration::from_secs(3), stop(&nodes))
         .await
         .expect("local fixture stops");
@@ -1102,7 +1102,7 @@ async fn address_query_events_preserve_network_causes_without_claiming_ipc_loss(
                         client: [0; 16],
                         operation: "operation".into(),
                         generation: 1,
-                        address: "192.0.2.4:47470".parse().unwrap(),
+                        address: "192.0.2.4:47490".parse().unwrap(),
                         peer: None,
                         boot: None,
                         deadline: None,
@@ -1212,8 +1212,8 @@ async fn member_candidates_merge_retained_cached_facts_and_discovery_without_rep
     nodes[0]
         .group
         .call(move |owner| {
-            let announced: SocketAddr = "192.0.2.30:47470".parse().unwrap();
-            let discovered: SocketAddr = "192.0.2.31:47470".parse().unwrap();
+            let announced: SocketAddr = "192.0.2.30:47490".parse().unwrap();
+            let discovered: SocketAddr = "192.0.2.31:47490".parse().unwrap();
             let mut raw = owner.facts[&peer].raw().clone();
             raw.insert(
                 10,
@@ -1221,9 +1221,9 @@ async fn member_candidates_merge_retained_cached_facts_and_discovery_without_rep
                     [
                         announced,
                         retained,
-                        "0.0.0.0:47470".parse().unwrap(),
-                        "224.0.0.1:47470".parse().unwrap(),
-                        "255.255.255.255:47470".parse().unwrap(),
+                        "0.0.0.0:47490".parse().unwrap(),
+                        "224.0.0.1:47490".parse().unwrap(),
+                        "255.255.255.255:47490".parse().unwrap(),
                     ]
                     .into_iter()
                     .map(|address| {
@@ -1343,7 +1343,7 @@ async fn greeting_reply_closing_its_link_returns_an_error_without_panicking_the_
                     "synthetic".into(),
                     anchor.group,
                     2,
-                    47470,
+                    47490,
                     "test".into(),
                 ),
                 anchor,
@@ -1998,10 +1998,10 @@ async fn repeated_discovery_does_not_bypass_member_rejection_backoff() {
                     "synthetic".into(),
                     owner.state.roster().anchor().group,
                     2,
-                    47470,
+                    47490,
                     "test".into(),
                 ),
-                addrs: vec!["192.0.2.30:47470".parse().unwrap()],
+                addrs: vec!["192.0.2.30:47490".parse().unwrap()],
                 source: oink_network::discovery::Source::Mdns,
             };
             owner.sighting(sighting.clone());
@@ -2015,7 +2015,7 @@ async fn repeated_discovery_does_not_bypass_member_rejection_backoff() {
             owner.sighting(sighting.clone());
             assert_eq!(owner.dials[&peer].after, deadline);
             let mut changed = sighting;
-            changed.addrs = vec!["192.0.2.31:47470".parse().unwrap()];
+            changed.addrs = vec!["192.0.2.31:47490".parse().unwrap()];
             owner.sighting(changed);
             assert_eq!(owner.dials[&peer].failures, 0);
             assert!(owner.dials[&peer].after.unwrap() <= Instant::now());
@@ -2285,7 +2285,7 @@ async fn full_trust_unknown_peer_cannot_self_admit_through_greeting_request_repl
                 owner.links.profile().clone(),
                 Some(reverse),
                 None,
-                Advert::local(peer_id, "synthetic".into(), anchor.group, 2, 47470, "test".into()),
+                Advert::local(peer_id, "synthetic".into(), anchor.group, 2, 47490, "test".into()),
                 anchor,
                 claimed.roster().digest().unwrap(),
                 now,

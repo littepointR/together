@@ -565,7 +565,7 @@ fn address_probe_failures_keep_local_network_causes() {
         assert_eq!(AddressProbeError::from_io(&Error::from(kind)), expected);
     }
     assert_eq!(
-        AddressProbeError::check_route("127.0.0.1:47470".parse().unwrap()),
+        AddressProbeError::check_route("127.0.0.1:47490".parse().unwrap()),
         Ok(())
     );
     assert_eq!(

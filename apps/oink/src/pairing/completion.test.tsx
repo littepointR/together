@@ -8,7 +8,7 @@ import type { Overview } from '../api/types';
 import { usePairing } from './usePairing';
 import { toast } from 'oink-ui';
 vi.mock('oink-ui', () => ({ speed: () => 1, toast: vi.fn() }));
-const peer: PeerView = { device: 'remote', name: 'Peer', os: 'macos', remote: { family: 0, address: [192, 0, 2, 1], port: 47470, interface_scope: 0 }, listen: null };
+const peer: PeerView = { device: 'remote', name: 'Peer', os: 'macos', remote: { family: 0, address: [192, 0, 2, 1], port: 47490, interface_scope: 0 }, listen: null };
 const view = (phase = 2): PairView => ({ id: 'pair', revision: '1', direction: 'incoming', phase, peer: { address: peer.remote, expected_id: peer.device, verified: peer }, attempts_left: 3, feedback: 'waiting', terminal: null });
 const complete: PairingEvent = { type: 'pairing_completed', data: { event_id: '1', pair_id: 'pair', peer, merge_id: 'merge', target_group: { group: 'group', root: 'root' }, imported_devices: [], undo: { group: { group: 'group', root: 'root' }, merge_id: 'merge', peer: 'remote', observed_add: 'add' }, reconciled: false } };
 const overview = (id: string): Overview => ({ this_device: { id, fingerprint: id, name: 'Local', os: 'macos', os_version: '', model: null, app_version: '0.1.0-beta.1' }, group: null, service: 'running', sharing_enabled: true, pause: { paused: false, scope: 'local', revision: 0, author: null, author_name: null, emergency: false, reason: "none", capture_detached: false, settling: false }, focus_lock: null, focus: null, onboarding_done: true, alerts: [] });

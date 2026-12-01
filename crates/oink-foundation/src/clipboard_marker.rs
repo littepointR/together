@@ -10,9 +10,9 @@
 use crate::DeviceId;
 use crate::content::{ClipId, OfferId};
 
-/// Marker type on macOS. `com.hachiwii.oink.*` is never re-created from
+/// Marker type on macOS. `io.github.littepointr.together.*` is never re-created from
 /// another machine's offer.
-pub const MARKER_APPLE: &str = "com.hachiwii.oink.clip";
+pub const MARKER_APPLE: &str = "io.github.littepointr.together.clip";
 /// Registered clipboard format on Windows (names starting with "Oink" are never
 /// re-created from another machine's offer).
 pub const MARKER_WINDOWS: &str = "Oink Clip";

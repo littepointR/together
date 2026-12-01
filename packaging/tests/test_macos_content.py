@@ -16,23 +16,23 @@ from localizations import DECLARATIONS, STRINGS, write_localizations
 
 class MacProductNames(unittest.TestCase):
     def test_host_and_helper_must_match_product_name_and_app_basename(self):
-        info = {'CFBundleName': 'Oink', 'CFBundleDisplayName': 'Oink'}
-        for bundle in [Path('Oink.app'), Path('Oink.app/Contents/Helpers/Oink.app')]:
-            C.verify_product_name(bundle, info, 'Oink')
+        info = {'CFBundleName': 'Together', 'CFBundleDisplayName': 'Together'}
+        for bundle in [Path('Together.app'), Path('Together.app/Contents/Helpers/Together.app')]:
+            C.verify_product_name(bundle, info, 'Together')
             for key in info:
-                for wrong in ['Oink UI', None]:
+                for wrong in ['Together UI', None]:
                     with self.subTest(bundle=bundle, key=key, wrong=wrong):
                         with self.assertRaisesRegex(RuntimeError, 'user-visible bundle names'):
-                            C.verify_product_name(bundle, {**info, key: wrong}, 'Oink')
+                            C.verify_product_name(bundle, {**info, key: wrong}, 'Together')
         with self.assertRaisesRegex(RuntimeError, 'basename'):
-            C.verify_product_name(Path('Oink.app/Contents/Helpers/Oink UI.app'), info, 'Oink')
+            C.verify_product_name(Path('Together.app/Contents/Helpers/Together UI.app'), info, 'Together')
 
     def test_tauri_helper_source_names_and_identity(self):
         info = plistlib.loads((ROOT / 'apps/oink/src-tauri/Info.plist').read_bytes())
-        C.verify_product_name(Path('Oink.app'), info, 'Oink')
+        C.verify_product_name(Path('Together.app'), info, 'Together')
         config = json.loads((ROOT / 'apps/oink/src-tauri/tauri.conf.json').read_text())
-        self.assertEqual(config['productName'], 'Oink')
-        self.assertEqual(config['identifier'], 'com.hachiwii.oink.ui')
+        self.assertEqual(config['productName'], 'Together')
+        self.assertEqual(config['identifier'], 'io.github.littepointr.together.ui')
 
     def test_both_localized_names_cannot_override_product(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -43,8 +43,8 @@ class MacProductNames(unittest.TestCase):
                     write_localizations(bundle)
                     resource = bundle / f'Contents/Resources/{language}.lproj/InfoPlist.strings'
                     localized = plistlib.loads(resource.read_bytes())
-                    self.assertEqual(localized[key], 'Oink')
-                    for wrong in ['Oink UI', None]:
+                    self.assertEqual(localized[key], 'Together')
+                    for wrong in ['Together UI', None]:
                         modified = {**localized, key: wrong} if wrong else {k: v for k, v in localized.items() if k != key}
                         resource.write_bytes(plistlib.dumps(modified))
                         with self.subTest(language=language, key=key, wrong=wrong):
@@ -137,8 +137,8 @@ if __name__ == '__main__':
 
 class MacUnlockEntitlements(unittest.TestCase):
     def test_classic_keychain_needs_no_group_and_preserves_file_provider_permissions(self):
-        files = 'TEAM123456.com.hachiwii.oink.files'
-        unlock = 'TEAM123456.com.hachiwii.oink.auto-unlock'
+        files = 'TEAM123456.io.github.littepointr.together.files'
+        unlock = 'TEAM123456.io.github.littepointr.together.auto-unlock'
         for role in ('backend', 'file_provider_manager', 'file_provider_extension', 'finder_sync', 'paste_helper', 'ui', 'agent', 'crash_collector'):
             expected = [files] if role in ('backend', 'file_provider_manager', 'file_provider_extension', 'finder_sync', 'paste_helper') else []
             C.verify_component_groups(role, {'com.apple.security.application-groups': expected}, files)
@@ -151,6 +151,6 @@ class MacUnlockEntitlements(unittest.TestCase):
                                                   'keychain-access-groups': [unlock]}, files)
 
     def test_manager_designated_identity_is_distinct_from_credential_owner(self):
-        C.verify_manager_signing_identity('Identifier=com.hachiwii.oink.file-provider-manager\n', 'com.hachiwii.oink')
+        C.verify_manager_signing_identity('Identifier=io.github.littepointr.together.file-provider-manager\n', 'io.github.littepointr.together')
         with self.assertRaisesRegex(RuntimeError, 'Keychain signing identity'):
-            C.verify_manager_signing_identity('Identifier=com.hachiwii.oink\n', 'com.hachiwii.oink')
+            C.verify_manager_signing_identity('Identifier=io.github.littepointr.together\n', 'io.github.littepointr.together')

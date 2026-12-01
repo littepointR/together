@@ -400,7 +400,7 @@ pub fn run_service() -> u8 {
             {
                 Ok(_) => 0,
                 Err(error) => {
-                    tracing::error!(%error, "OinkInput UIAccess backend launch failed");
+                    tracing::error!(%error, "TogetherInput UIAccess backend launch failed");
                     1
                 }
             };

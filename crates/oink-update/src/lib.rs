@@ -12,7 +12,7 @@ pub mod policy;
 pub mod transaction;
 pub mod trust;
 
-pub const PRODUCT: &str = "com.hachiwii.oink";
+pub const PRODUCT: &str = "io.github.littepointr.together";
 pub const WINDOWS_EPOCH: &str = "win-2026-01";
 pub const MAC_EPOCH: &str = "mac-2026-01";
 /// Signed document/IPC schema. Independent of package inspection capabilities.

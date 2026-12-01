@@ -50,10 +50,10 @@ int main(int argc, char** argv) {
     unsigned inputs = 0, feeds = 0;
     for (auto device : devices) {
         const auto uid = stringProperty(device, kAudioDevicePropertyDeviceUID);
-        const bool input = uid == "com.hachiwii.oink.microphone.input.v1";
-        assert(input || uid == "com.hachiwii.oink.microphone.feed.v1");
+        const bool input = uid == "io.github.littepointr.together.microphone.input.v1";
+        assert(input || uid == "io.github.littepointr.together.microphone.feed.v1");
         input ? ++inputs : ++feeds;
-        assert(stringProperty(device, kAudioDevicePropertyModelUID) == "com.hachiwii.oink.microphone.v1");
+        assert(stringProperty(device, kAudioDevicePropertyModelUID) == "io.github.littepointr.together.microphone.v1");
         assert(stringProperty(device, kAudioObjectPropertyName) == (input ? "Oink Microphone" : "Oink Microphone Feed"));
         assert(stringProperty(device, kAudioObjectPropertyManufacturer) == "Oink");
         assert(integerProperty(device, kAudioDevicePropertyIsHidden, kAudioObjectPropertyScopeGlobal) == !input);

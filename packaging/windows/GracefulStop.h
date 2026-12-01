@@ -39,7 +39,7 @@ inline const wchar_t* failure(int code) {
     case 5: return L"Oink's maintenance storage could not be safely restored. A redirected file, hard link or inaccessible path was found. See the installer log.";
     case 6: return L"An Oink update transaction is still running. Let it finish, then run Setup again. If it remains unfinished, restart Windows and run the latest Oink installer.";
     case 8: return L"Oink is running. Quit Oink in every signed-in user session, then run Setup again. Setup could not complete the normal shutdown; no process was force-closed.";
-    case 9: case 10: return L"Oink Setup could not verify the OinkInput Windows service. Check the service configuration and try again.";
+    case 9: case 10: return L"Oink Setup could not verify the TogetherInput Windows service. Check the service configuration and try again.";
     case 11: case 12: return L"Oink Setup could not finish its protected maintenance transaction. Close other installers and try again.";
     default: return L"Oink Setup could not verify the installation. See the installer log for details.";
     }

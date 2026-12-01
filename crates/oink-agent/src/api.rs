@@ -469,7 +469,7 @@ pub enum LinkKind {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LinkInfo {
     pub kind: LinkKind,
-    /// 实际直连地址，如 `192.0.2.10:47470`；中转链路没有端到端地址。
+    /// 实际直连地址，如 `192.0.2.10:47490`；中转链路没有端到端地址。
     pub remote_address: Option<String>,
     /// 往返延迟（毫秒）。
     pub rtt_ms: Option<f64>,
@@ -570,7 +570,7 @@ pub struct LocalAddress {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NetworkInfo {
     pub addresses: Vec<LocalAddress>,
-    /// QUIC 端口，默认 47470。
+    /// QUIC 端口，默认 47490。
     pub port: u16,
     /// Actual Low TCP port, announced independently by the frozen Low::Info.
     pub low_port: Option<u16>,
@@ -2857,7 +2857,7 @@ mod tests {
             Request::MemberAddresses { device },
             Request::SetMemberAddress {
                 device,
-                address: "192.0.2.4:47470".into(),
+                address: "192.0.2.4:47490".into(),
             },
             Request::MoveDeviceOrder {
                 device,
@@ -3010,13 +3010,13 @@ mod tests {
         assert_eq!(parse_hex::<2>("0aF"), None);
         assert_eq!(parse_hex::<1>("zz"), None);
         assert_eq!(
-            parse_address("192.0.2.23", 47470).unwrap().to_string(),
-            "192.0.2.23:47470"
+            parse_address("192.0.2.23", 47490).unwrap().to_string(),
+            "192.0.2.23:47490"
         );
-        assert_eq!(parse_address(" 192.0.2.2:47480 ", 47470).unwrap().port(), 47480);
-        assert!(parse_address("[fe80::1]:47470", 1).is_ok());
+        assert_eq!(parse_address(" 192.0.2.2:47480 ", 47490).unwrap().port(), 47480);
+        assert!(parse_address("[fe80::1]:47490", 1).is_ok());
         assert!(matches!(
-            parse_address("192.168.1", 47470),
+            parse_address("192.168.1", 47490),
             Err(ApiError::InvalidAddress)
         ));
     }

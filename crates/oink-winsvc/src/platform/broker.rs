@@ -48,7 +48,7 @@ mod event_tests {
         ));
     }
 }
-const NAME: &str = "OinkInput";
+const NAME: &str = "TogetherInput";
 // SAFETY: SCM invokes this callback with the documented ABI; no pointers are dereferenced.
 unsafe extern "system" fn control(
     code: u32,
@@ -126,7 +126,7 @@ unsafe extern "system" fn main(_argc: u32, _argv: *mut *mut u16) {
         stopped(handle, ERROR_GEN_FAILURE);
         return;
     }
-    tracing::info!(version = env!("CARGO_PKG_VERSION"), "OinkInput service running");
+    tracing::info!(version = env!("CARGO_PKG_VERSION"), "TogetherInput service running");
     // Reverse authentication requires SCM's stable RUNNING PID. Publish that state
     // before the launch worker can expose its pipe; clients already wait for the
     // pipe at logon. Otherwise an early connection races SERVICE_START_PENDING,
@@ -150,7 +150,7 @@ unsafe extern "system" fn main(_argc: u32, _argv: *mut *mut u16) {
     super::auto_unlock::stop();
     let _ = launcher.join();
     let _ = updater.join();
-    tracing::info!(failed = result.is_err(), "OinkInput service stopped");
+    tracing::info!(failed = result.is_err(), "TogetherInput service stopped");
     stopped(handle, if result.is_ok() { 0 } else { ERROR_GEN_FAILURE });
 }
 /// SCM may end the process as soon as it reads SERVICE_STOPPED, so queued log
@@ -171,7 +171,7 @@ fn supervise(events: &super::wake::Hub) -> io::Result<()> {
     // between the initial read and the first subscription.
     registry.push(super::wake::Registry::new(
         HKEY_LOCAL_MACHINE,
-        r"SOFTWARE\Oink\Prelogin",
+        r"SOFTWARE\Together\Prelogin",
     )?);
     // SAFETY: read-only physical console query, used only as a startup hint.
     if unsafe { WTSGetActiveConsoleSessionId() } == u32::MAX
@@ -231,7 +231,7 @@ fn supervise(events: &super::wake::Hub) -> io::Result<()> {
             if !next.0 {
                 replacement.push(super::wake::Registry::new(
                     HKEY_LOCAL_MACHINE,
-                    r"SOFTWARE\Oink\Prelogin",
+                    r"SOFTWARE\Together\Prelogin",
                 )?);
             }
             if let Some(owner) = &next.1 {

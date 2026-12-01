@@ -129,7 +129,7 @@ def verify_install_ui(tables):
 
 def verify_relaunch(tables):
     # Issue #36: a standalone MSI reopens Oink where it ran before Setup, with no
-    # Finish click. The commit-only SYSTEM action hands sessions to OinkInput.
+    # Finish click. The commit-only SYSTEM action hands sessions to TogetherInput.
     actions = {row[0]: row for row in tables.get('CustomAction', [])}
     execute = {row[0]: row for row in tables.get('InstallExecuteSequence', [])}
     ui = {row[0]: row for row in tables.get('InstallUISequence', [])}
@@ -286,7 +286,7 @@ def verify_msi(manifest, extracted, identity, tables):
     components.append({'path': provider_name, 'sha256': hashlib.sha256(provider.read_bytes()).hexdigest()})
     service = elements(root, 'ServiceInstall')
     if len(service) != 1 or service[0].get('Name') != identity['windows']['service_name'] or service[0].get('Account') != 'LocalSystem' or service[0].get('Start') != 'auto':
-        raise RuntimeError('MSI must install one automatic LocalSystem OinkInput service')
+        raise RuntimeError('MSI must install one automatic LocalSystem TogetherInput service')
     rules = elements(root, 'FirewallException')
     if len(rules) != 2 or {rule.get('Protocol') for rule in rules} != {'udp', 'tcp'}:
         raise RuntimeError('MSI must contain exactly the UDP and TCP firewall rules')

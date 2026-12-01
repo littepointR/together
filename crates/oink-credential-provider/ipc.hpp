@@ -112,7 +112,7 @@ inline bool serverVerified(HANDLE pipe) {
       !GetNamedPipeServerSessionId(pipe, &sid) || sid != 0)
     return false;
   SC_HANDLE scm = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT),
-            svc = scm ? OpenServiceW(scm, L"OinkInput", SERVICE_QUERY_STATUS)
+            svc = scm ? OpenServiceW(scm, L"TogetherInput", SERVICE_QUERY_STATUS)
                       : nullptr;
   SERVICE_STATUS_PROCESS state{};
   DWORD size = 0;

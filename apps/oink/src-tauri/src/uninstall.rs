@@ -60,13 +60,13 @@ fn prepare<E>(mut run: impl FnMut(Step) -> Result<(), E>) -> Result<(), E> {
 }
 
 fn installed_bundle(exe: &Path) -> Option<PathBuf> {
-    // The UI runs from the nested helper Contents/Helpers/Oink.app, which has the
+    // The UI runs from the nested helper Contents/Helpers/Together.app, which has the
     // same file name as the outer bundle; the installed app is the outermost one.
     let bundle = exe
         .ancestors()
-        .filter(|path| path.file_name().is_some_and(|name| name == "Oink.app"))
+        .filter(|path| path.file_name().is_some_and(|name| name == "Together.app"))
         .last()?;
-    (bundle == Path::new("/Applications/Oink.app")).then(|| bundle.into())
+    (bundle == Path::new("/Applications/Together.app")).then(|| bundle.into())
 }
 
 #[cfg(target_os = "macos")]
@@ -351,17 +351,17 @@ mod tests {
     #[test]
     fn only_the_running_installed_outer_bundle_is_eligible() {
         for path in [
-            "/Applications/Oink.app/Contents/Helpers/Oink.app/Contents/MacOS/oink",
-            "/Applications/Oink.app/Contents/MacOS/oink-backend",
+            "/Applications/Together.app/Contents/Helpers/Together.app/Contents/MacOS/oink",
+            "/Applications/Together.app/Contents/MacOS/oink-backend",
         ] {
             assert_eq!(
                 installed_bundle(Path::new(path)),
-                Some(PathBuf::from("/Applications/Oink.app")),
+                Some(PathBuf::from("/Applications/Together.app")),
                 "{path}"
             );
         }
         for path in [
-            "/tmp/Oink.app/Contents/MacOS/oink",
+            "/tmp/Together.app/Contents/MacOS/oink",
             "/Applications/Across.app/Contents/MacOS/oink",
             "/tmp/target/debug/oink",
         ] {

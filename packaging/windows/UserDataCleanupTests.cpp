@@ -20,7 +20,7 @@ static HRESULT WINAPI unregister_tracked(LPCWSTR path) {
     root_calls.emplace_back(path);
     const auto local = std::filesystem::path(path).parent_path().parent_path();
     assert(std::filesystem::exists(local / L"device.key"));
-    assert(std::filesystem::exists(local.parent_path().parent_path() / L"Roaming\\Oink\\settings.json"));
+    assert(std::filesystem::exists(local.parent_path().parent_path() / L"Roaming\\Together\\settings.json"));
     return denied_root == path ? E_ACCESSDENIED : S_OK;
 }
 static void both_roots(const std::wstring& base) {
@@ -41,7 +41,7 @@ static void both_roots(const std::wstring& base) {
     };
     for (const auto& present : {std::vector<std::wstring>{roots[0]}, std::vector<std::wstring>{roots[1]}, roots}) {
         create(present);
-        assert(user_cleanup::profile(home, L"Oink", unregister_tracked));
+        assert(user_cleanup::profile(home, L"Together", unregister_tracked));
         assert(root_calls == present); // New, old, or both, in that order.
         assert(!std::filesystem::exists(local) && !std::filesystem::exists(roaming));
     }
@@ -50,7 +50,7 @@ static void both_roots(const std::wstring& base) {
     for (const auto& failed : roots) {
         create(roots); denied_root = failed;
         std::vector<std::wstring> failures;
-        assert(!user_cleanup::profile(home, L"Oink", unregister_tracked,
+        assert(!user_cleanup::profile(home, L"Together", unregister_tracked,
             [&](const std::wstring& path, const wchar_t* operation, DWORD error) {
                 assert(std::wstring(operation) == L"CfUnregisterSyncRoot HRESULT");
                 assert(error == static_cast<DWORD>(E_ACCESSDENIED)); failures.push_back(path);
@@ -60,11 +60,11 @@ static void both_roots(const std::wstring& base) {
         assert(std::filesystem::exists(local + L"\\device.key"));
         assert(std::filesystem::exists(roaming + L"\\settings.json"));
         denied_root.clear(); root_calls.clear();
-        assert(user_cleanup::profile(home, L"Oink", unregister_tracked));
+        assert(user_cleanup::profile(home, L"Together", unregister_tracked));
         assert(root_calls == std::vector<std::wstring>{failed});
     }
     root_calls.clear();
-    assert(user_cleanup::profile(home, L"Oink", unregister_tracked));
+    assert(user_cleanup::profile(home, L"Together", unregister_tracked));
     assert(root_calls.empty()); // An already removed profile is idempotent.
 }
 // Match files written by foundation's protected, owner-only atomic writer.
@@ -115,7 +115,7 @@ static void private_acl(const std::wstring& base) {
     {
         user_cleanup::Privileges privileges;
         assert(privileges.active());
-        removed = user_cleanup::profile(home, L"Oink", unregister_denied);
+        removed = user_cleanup::profile(home, L"Together", unregister_denied);
     }
     // The guard restores the exact caller token, including disabled privileges.
     HANDLE restored = nullptr; TOKEN_STATISTICS after{};
@@ -175,14 +175,14 @@ int wmain() {
     assert(CreateHardLinkW((local + L"\\WebView2\\hardlink").c_str(), outside.c_str(), nullptr));
     assert(SetFileAttributesW(outside.c_str(), FILE_ATTRIBUTE_READONLY));
     std::wstring failed_path, operation; DWORD reported = 0;
-    assert(!user_cleanup::profile(home, L"Oink", unregister_denied,
+    assert(!user_cleanup::profile(home, L"Together", unregister_denied,
         [&](const std::wstring& path, const wchar_t* op, DWORD error) { failed_path = path; operation = op; reported = error; }));
     assert(failed_path == local + L"\\Cache\\CloudFiles" && operation == L"CfUnregisterSyncRoot HRESULT" && reported == static_cast<DWORD>(E_ACCESSDENIED));
     assert(std::filesystem::exists(local + L"\\device.key"));
-    assert(user_cleanup::profile(home, L"Oink", unregister_ok));
+    assert(user_cleanup::profile(home, L"Together", unregister_ok));
     assert(!std::filesystem::exists(local) && !std::filesystem::exists(roaming));
     assert(std::filesystem::exists(home + L"\\AppData\\Local\\OtherProduct"));
-    assert(user_cleanup::profile(home, L"Oink", unregister_ok));
+    assert(user_cleanup::profile(home, L"Together", unregister_ok));
     assert((GetFileAttributesW(outside.c_str()) & FILE_ATTRIBUTE_READONLY) != 0);
     assert(SetFileAttributesW(outside.c_str(), FILE_ATTRIBUTE_NORMAL));
     assert(calls == 2); // Absent roots do not call the driver.
@@ -198,12 +198,12 @@ int wmain() {
     failed_path.clear(); reported = 0;
     {
         user_cleanup::Privileges privileges;
-        assert(!user_cleanup::profile(locked_home, L"Oink", unregister_denied,
+        assert(!user_cleanup::profile(locked_home, L"Together", unregister_denied,
             [&](const std::wstring& path, const wchar_t*, DWORD error) { failed_path = path; reported = error; }));
     }
     assert(failed_path == locked_path && reported == ERROR_SHARING_VIOLATION);
     CloseHandle(locked);
-    assert(user_cleanup::profile(locked_home, L"Oink", unregister_denied));
+    assert(user_cleanup::profile(locked_home, L"Together", unregister_denied));
     std::filesystem::remove_all(base);
     std::cout << "user data: unregister-before-delete, failure preservation, complete cleanup, unrelated data preserved, absent idempotent PASS\n";
 }

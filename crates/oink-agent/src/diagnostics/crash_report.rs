@@ -374,7 +374,7 @@ mod tests {
     #[test]
     fn report_drops_paths_names_registers_and_unknown_symbols() {
         let raw=br#"{"app_name":"Oink","timestamp":"2026-10-01 00:00:00.000 +0000","user":"secret-user"}
-        {"procName":"Oink","procPath":"/Users/secret-user/Oink.app","exception":{"type":"EXC_BREAKPOINT","message":"keyboard 458756"},"faultingThread":0,"threads":[{"name":"secret-screen","frames":[{"symbol":"_dispatch_assert_queue_fail","image":"/Users/secret-user/file"},{"symbol":"/Users/secret-user/crash"},{"symbol":"oink_agent::run<secret-user>"}]}]}"#;
+        {"procName":"Oink","procPath":"/Users/secret-user/Together.app","exception":{"type":"EXC_BREAKPOINT","message":"keyboard 458756"},"faultingThread":0,"threads":[{"name":"secret-screen","frames":[{"symbol":"_dispatch_assert_queue_fail","image":"/Users/secret-user/file"},{"symbol":"/Users/secret-user/crash"},{"symbol":"oink_agent::run<secret-user>"}]}]}"#;
         let json = serde_json::to_string(&parse(raw).unwrap()).unwrap();
         for secret in ["secret-user", "secret-screen", "458756", "/Users/"] {
             assert!(!json.contains(secret));

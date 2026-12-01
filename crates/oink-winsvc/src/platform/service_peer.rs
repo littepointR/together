@@ -26,7 +26,7 @@ pub(super) fn verify(pipe: HANDLE) -> io::Result<()> {
     // not apply to its parent. Query the local SCM instead: its service object
     // grants ordinary callers QUERY_CONFIG/QUERY_STATUS, not process access.
     // Kernel pipe PID + session bind this connection to the running, own-process
-    // OinkInput service; SCM supplies its SYSTEM account and protected image.
+    // TogetherInput service; SCM supplies its SYSTEM account and protected image.
     // A squatter cannot choose its PID/session or change the SCM registration.
     // Pipe owner/DACL alone identifies a trust boundary, not this service. Adding
     // process/token query ACEs would work but needlessly changes SYSTEM objects.
@@ -41,7 +41,7 @@ pub(super) fn verify(pipe: HANDLE) -> io::Result<()> {
 fn verify_pipe(pipe: HANDLE, service_pid: u32) -> io::Result<()> {
     let (pid, session) = pipe_identity(pipe)?;
     if pid == 0 || pid != service_pid || session != 0 {
-        return Err(context("OinkInput pipe/SCM identity mismatch", denied()));
+        return Err(context("TogetherInput pipe/SCM identity mismatch", denied()));
     }
     Ok(())
 }
@@ -73,7 +73,7 @@ fn open_service(service_name: &str) -> io::Result<Service> {
 }
 
 fn installed_pid_for(service_name: &str, update: bool) -> io::Result<u32> {
-    let service = open_service(service_name).map_err(|e| context("OpenServiceW(OinkInput query)", e))?;
+    let service = open_service(service_name).map_err(|e| context("OpenServiceW(TogetherInput query)", e))?;
     // QueryServiceConfigW documents an 8 KiB maximum. Word storage aligns the
     // returned structure and all of its embedded string pointers.
     let mut storage = [0usize; 8192 / size_of::<usize>()];
@@ -87,7 +87,7 @@ fn installed_pid_for(service_name: &str, update: bool) -> io::Result<u32> {
             size_of_val(&storage) as u32,
             &mut needed,
         ))
-        .map_err(|e| context("QueryServiceConfigW(OinkInput)", e))?;
+        .map_err(|e| context("QueryServiceConfigW(TogetherInput)", e))?;
         let path = if update {
             super::update::protected::root()?.join("oink-service.exe")
         } else {
@@ -103,7 +103,7 @@ fn installed_pid_for(service_name: &str, update: bool) -> io::Result<u32> {
             || !equal_string((*config).lpServiceStartName, &wide("LocalSystem"))
             || !equal_string((*config).lpBinaryPathName, &binary)
         {
-            return Err(context("OinkInput installed configuration", denied()));
+            return Err(context("TogetherInput installed configuration", denied()));
         }
     }
     let mut status = SERVICE_STATUS_PROCESS::default();
@@ -117,14 +117,14 @@ fn installed_pid_for(service_name: &str, update: bool) -> io::Result<u32> {
             &mut needed,
         )
     })
-    .map_err(|e| context("QueryServiceStatusEx(OinkInput)", e))?;
+    .map_err(|e| context("QueryServiceStatusEx(TogetherInput)", e))?;
     // SCM only guarantees a valid PID in stable running/paused states. This
     // broker must be RUNNING; a start/stop race fails closed and is not replayed.
     if status.dwServiceType != SERVICE_WIN32_OWN_PROCESS
         || status.dwCurrentState != SERVICE_RUNNING
         || status.dwProcessId == 0
     {
-        return Err(context("OinkInput is not running", denied()));
+        return Err(context("TogetherInput is not running", denied()));
     }
     Ok(status.dwProcessId)
 }
@@ -149,16 +149,16 @@ mod tests;
 
 pub(super) fn verify_update(pipe: HANDLE) -> io::Result<()> {
     security::service_pipe_security(pipe)?;
-    verify_pipe(pipe, installed_pid_for("OinkInput", true)?)
+    verify_pipe(pipe, installed_pid_for("TogetherInput", true)?)
 }
 
 pub(super) fn installed_pid() -> io::Result<u32> {
-    installed_pid_for("OinkInput", false)
+    installed_pid_for("TogetherInput", false)
 }
 
 /// Read-only SCM observation, independent of launch-server authentication.
 pub(super) fn startup_status() -> io::Result<(u32, u32, u32, bool)> {
-    let service = open_service("OinkInput")?;
+    let service = open_service("TogetherInput")?;
     let mut status = SERVICE_STATUS::default();
     let mut storage = [0usize; 8192 / size_of::<usize>()];
     let config = storage.as_mut_ptr().cast::<QUERY_SERVICE_CONFIGW>();
@@ -180,7 +180,7 @@ pub(super) fn startup_status() -> io::Result<(u32, u32, u32, bool)> {
             && start == SERVICE_AUTO_START
             && status.dwWin32ExitCode == ERROR_SERVICE_NEVER_STARTED
             && dependency_starting((*config).lpDependencies)
-                .map_err(|error| context("query OinkInput startup dependencies", error))?;
+                .map_err(|error| context("query TogetherInput startup dependencies", error))?;
         Ok((status.dwCurrentState, start, status.dwWin32ExitCode, pending))
     }
 }
@@ -315,7 +315,7 @@ pub fn watch_startup<F: Fn() + Send + Sync + 'static>(missing: bool, wake: F) ->
         let service = Service::new(unsafe {
             OpenServiceW(
                 manager.0,
-                wide("OinkInput").as_ptr(),
+                wide("TogetherInput").as_ptr(),
                 SERVICE_QUERY_STATUS | SERVICE_QUERY_CONFIG,
             )
         })?;

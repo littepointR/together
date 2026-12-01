@@ -19,12 +19,12 @@ SPEC.loader.exec_module(CONTENT)
 class MicrophoneIdentity(unittest.TestCase):
     def test_package_requires_oink_identity_and_provenance(self):
         with tempfile.TemporaryDirectory() as directory:
-            app = Path(directory) / 'Oink.app'
+            app = Path(directory) / 'Together.app'
             payload = app / 'Contents/Resources/AudioPlugin'
             plugin = payload / 'OinkMicrophone.driver'
             (plugin / 'Contents').mkdir(parents=True)
             (payload / 'install.sh').write_text('fixture')
-            info = dict(CFBundleIdentifier='com.hachiwii.oink.microphone.driver',
+            info = dict(CFBundleIdentifier='io.github.littepointr.together.microphone.driver',
                         CFBundleExecutable='OinkMicrophone', OinkGitSHA='a'*64, OinkPluginVersion='b'*64)
             with patch.object(CONTENT, 'verify_signature') as verify:
                 (plugin / 'Contents/Info.plist').write_bytes(plistlib.dumps(info))
@@ -41,13 +41,13 @@ class MicrophoneIdentity(unittest.TestCase):
         backups = root / 'backups'
         source = root / 'source.driver'
         (source / 'Contents').mkdir(parents=True)
-        (source / 'Contents/Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='com.hachiwii.oink.microphone.driver')))
+        (source / 'Contents/Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='io.github.littepointr.together.microphone.driver')))
         (source / 'new-payload').write_text('new')
         current = hal / 'OinkMicrophone.driver'
         legacy = hal / 'AcrossMicrophone.driver'
         for name in present:
             path = hal / name; (path / 'Contents').mkdir(parents=True); (path / 'old-payload').write_text(name)
-            identifier = 'com.hachiwii.oink.microphone.driver' if name == 'OinkMicrophone.driver' else 'com.across.microphone.driver'
+            identifier = 'io.github.littepointr.together.microphone.driver' if name == 'OinkMicrophone.driver' else 'com.across.microphone.driver'
             (path / 'Contents/Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='com.vendor.other' if wrong_identifier else identifier)))
         if symlink:
             (hal / symlink).symlink_to(source, target_is_directory=True)

@@ -9,7 +9,7 @@
 //! - **两层**：用户级登记（上面两种系统登录项）之外，[`set_enabled`] 还负责机器级的
 //!   「登录前可用」（Windows 的登录前后台，见 `docs/design/winsvc.md`）。机器级只有一份身份，
 //!   属于最近一次打开开机自启的用户；具体操作由调用方通过 [`MachineLayer`] 提供（Windows 上经
-//!   `OinkInput` 服务），本 crate 只决定两层的先后与状态合成。macOS 目前没有机器级（[`NoMachineLayer`]）。
+//!   `TogetherInput` 服务），本 crate 只决定两层的先后与状态合成。macOS 目前没有机器级（[`NoMachineLayer`]）。
 
 use std::process::ExitCode;
 

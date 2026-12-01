@@ -14,7 +14,7 @@ from versioning import release_version, macos_version_fields
 def verify_microphone(app, source_tree_sha256, team_id):
     plugin = app / 'Contents/Resources/AudioPlugin/OinkMicrophone.driver'
     plugin_info = plistlib.loads((plugin / 'Contents/Info.plist').read_bytes())
-    if (plugin_info.get('CFBundleIdentifier') != 'com.hachiwii.oink.microphone.driver'
+    if (plugin_info.get('CFBundleIdentifier') != 'io.github.littepointr.together.microphone.driver'
             or plugin_info.get('CFBundleExecutable') != 'OinkMicrophone'
             or plugin_info.get('OinkGitSHA') != source_tree_sha256
             or not re.fullmatch(r'[a-f0-9]{64}', plugin_info.get('OinkPluginVersion', ''))):
@@ -90,7 +90,7 @@ def verify_app(app, identity, architecture='arm64'):
     if (info['CFBundleIdentifier'], info['CFBundleExecutable'], info['LSMinimumSystemVersion'],
             info[mac['app_group_key']]) != (identity['bundle_id'], b['backend'], '14.2', group):
         raise RuntimeError('Mac host identity, deployment target or App Group mismatch')
-    helper = app / 'Contents/Helpers/Oink.app'
+    helper = app / 'Contents/Helpers/Together.app'
     ui = plistlib.loads((helper / 'Contents/Info.plist').read_bytes())
     verify_product_name(helper, ui, identity['name'])
     if ui['CFBundleIdentifier'] != mac['ui_id'] or ui['LSMinimumSystemVersion'] != '14.2':

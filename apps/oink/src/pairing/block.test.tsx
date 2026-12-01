@@ -19,7 +19,7 @@ it.each(['incoming-pair', 'peer-id'])('blocks by device identity with normal con
   const decline = vi.spyOn(pairingApi, 'decline');
   const { result } = renderHook(() => usePairing());
   await act(async () => result.current.actions.block({ id, device: 'peer-id', compatible: true,
-    name: 'Peer', os: 'win', ip: '', port: 47470, deviceId: 'fingerprint' }));
+    name: 'Peer', os: 'win', ip: '', port: 47490, deviceId: 'fingerprint' }));
   expect(block).toHaveBeenCalledExactlyOnceWith('peer-id');
   expect(cancel).not.toHaveBeenCalled();
   expect(decline).not.toHaveBeenCalled();

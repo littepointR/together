@@ -580,7 +580,7 @@ mod tests {
         use oink_clipboard::file_provider::DomainStatus;
         let d = |hidden, user_enabled, disconnected| {
             Some(DomainStatus {
-                id: "oink-files".into(),
+                id: "together-files".into(),
                 hidden,
                 user_enabled,
                 disconnected,

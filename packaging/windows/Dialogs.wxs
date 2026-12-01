@@ -87,7 +87,7 @@
         <Control Id="LaunchChoice" Type="CheckBox" X="135" Y="135" Width="220" Height="18" Hidden="yes"
                  Property="OinkLaunch" CheckBoxValue="1" Text="Launch Oink"
                  ShowCondition="UILevel = 5 AND NOT Installed AND NOT REMOVE AND NOT WIX_UPGRADE_DETECTED" />
-        <!-- Upgrade/repair: notification only. The new OinkInput already reopens
+        <!-- Upgrade/repair: notification only. The new TogetherInput already reopens
              Oink where it was running; nothing here needs a click. -->
         <Control Id="RestartNote" Type="Text" X="135" Y="115" Width="220" Height="30" Hidden="yes" Transparent="yes"
                  Text="If Oink was running before Setup, it starts again automatically."

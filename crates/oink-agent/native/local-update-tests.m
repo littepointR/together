@@ -67,11 +67,11 @@ int main(int argc,const char **argv) {
         if (oink_local_verify_app(app)!=0) {puts("genuine reference rejected");return 1;}
         NSString *wrongTeam=[identityRequirement stringByReplacingOccurrencesOfString:@"893V37X2CW" withString:@"0000000000"];
         if (verifyIdentity(app,wrongTeam)!=1) return 3;
-        NSString *wrongProduct=[identityRequirement stringByReplacingOccurrencesOfString:@"com.hachiwii.oink" withString:@"com.example.other"];
+        NSString *wrongProduct=[identityRequirement stringByReplacingOccurrencesOfString:@"io.github.littepointr.together" withString:@"com.example.other"];
         if (verifyIdentity(app,wrongProduct)!=1) return 4;
         NSString *root=[NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"oink-verifier-%@.noindex",NSUUID.UUID.UUIDString]];
         [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:NO attributes:nil error:NULL];
-        NSString *copy=[root stringByAppendingPathComponent:@"Oink.app"];
+        NSString *copy=[root stringByAppendingPathComponent:@"Together.app"];
         NSTask *ditto=[NSTask new];ditto.executableURL=[NSURL fileURLWithPath:@"/usr/bin/ditto"];
         ditto.arguments=@[[NSString stringWithUTF8String:app],copy];[ditto launchAndReturnError:NULL];[ditto waitUntilExit];
         NSString *info=[copy stringByAppendingPathComponent:@"Contents/Info.plist"];

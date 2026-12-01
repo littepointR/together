@@ -26,14 +26,14 @@ pub struct StoragePaths {
 impl StoragePaths {
     pub fn macos(home: &Path) -> Self {
         Self {
-            data: home.join("Library/Application Support/Oink"),
-            cache: home.join("Library/Caches/com.hachiwii.oink"),
-            logs: home.join("Library/Logs/Oink"),
+            data: home.join("Library/Application Support/Together"),
+            cache: home.join("Library/Caches/io.github.littepointr.together"),
+            logs: home.join("Library/Logs/Together"),
         }
     }
 
     pub fn windows(local_app_data: &Path) -> Self {
-        Self::isolated(local_app_data.join("Oink"))
+        Self::isolated(local_app_data.join("Together"))
     }
 
     pub fn isolated(data: PathBuf) -> Self {
@@ -91,7 +91,7 @@ impl StoragePaths {
                 std::env::var_os(key)
                     .map(PathBuf::from)
                     .unwrap_or_else(|| home.join(fallback))
-                    .join("oink")
+                    .join("together")
             };
             Self {
                 data: root("XDG_DATA_HOME", ".local/share"),
@@ -124,11 +124,11 @@ mod tests {
     fn platform_roots_are_separate() {
         let home = Path::new("user");
         let mac = StoragePaths::macos(home);
-        assert_eq!(mac.data, home.join("Library/Application Support/Oink"));
-        assert_eq!(mac.cache, home.join("Library/Caches/com.hachiwii.oink"));
-        assert_eq!(mac.logs, home.join("Library/Logs/Oink"));
+        assert_eq!(mac.data, home.join("Library/Application Support/Together"));
+        assert_eq!(mac.cache, home.join("Library/Caches/io.github.littepointr.together"));
+        assert_eq!(mac.logs, home.join("Library/Logs/Together"));
         let win = StoragePaths::windows(Path::new("local"));
-        assert_eq!(win.data, Path::new("local/Oink"));
+        assert_eq!(win.data, Path::new("local/Together"));
         assert_eq!(win.cache, win.data.join("Cache"));
         assert_eq!(win.logs, win.data.join("Logs"));
     }

@@ -14,26 +14,26 @@ class MacSigning(unittest.TestCase):
         results = [subprocess.CompletedProcess([],0,'',''),
                    subprocess.CompletedProcess([],0,'','TeamIdentifier=893V37X2CW\n')]
         with patch.object(S, 'private_run', side_effect=results) as run:
-            S.verify_published_app(Path('Oink.app'), '893V37X2CW')
+            S.verify_published_app(Path('Together.app'), '893V37X2CW')
             commands = [call.args for call in run.call_args_list]
             self.assertEqual(sorted(args[0] for args in commands), ['codesign', 'spctl'])
-            self.assertTrue(all(Path('Oink.app') in args for args in commands))
+            self.assertTrue(all(Path('Together.app') in args for args in commands))
         with patch.object(S, 'private_run', return_value=subprocess.CompletedProcess([],0,'','TeamIdentifier=OTHER\n')):
-            with self.assertRaisesRegex(RuntimeError, 'Team ID'): S.verify_published_app(Path('Oink.app'), '893V37X2CW')
+            with self.assertRaisesRegex(RuntimeError, 'Team ID'): S.verify_published_app(Path('Together.app'), '893V37X2CW')
 
     def test_ticket_service_wait_preserves_stapled_app_and_rechecks_validation(self):
         results = [subprocess.CompletedProcess([], code, '', '') for code in [0, 68, 0]]
         with patch.object(S, 'private_run', side_effect=results) as run, patch.object(S.time, 'sleep') as sleep:
-            S.staple_and_validate(Path('Oink.app'))
+            S.staple_and_validate(Path('Together.app'))
         self.assertEqual([c.args[2] for c in run.call_args_list], ['staple', 'validate', 'validate'])
-        self.assertTrue(all(c.args[3] == Path('Oink.app') for c in run.call_args_list))
+        self.assertTrue(all(c.args[3] == Path('Together.app') for c in run.call_args_list))
         sleep.assert_called_once_with(2)
 
     def test_invalid_and_revoked_tickets_are_never_retried(self):
         for code in [65, 66, 73, 77]:
             with self.subTest(code=code), patch.object(S, 'private_run', return_value=subprocess.CompletedProcess([], code, 'private', 'private')) as run, patch.object(S.time, 'sleep') as sleep:
                 with self.assertRaisesRegex(RuntimeError, f'exit {code}') as error:
-                    S.ticket_operation('validate', Path('Oink.app'))
+                    S.ticket_operation('validate', Path('Together.app'))
                 self.assertNotIn('private', str(error.exception))
                 self.assertEqual(run.call_count, 1)
                 sleep.assert_not_called()
@@ -44,7 +44,7 @@ class MacSigning(unittest.TestCase):
             now[0] += seconds
         with patch.object(S.time, 'monotonic', side_effect=lambda: now[0]), patch.object(S.time, 'sleep', side_effect=pause), patch.object(S, 'private_run', return_value=subprocess.CompletedProcess([], 68, '', '')) as run:
             with self.assertRaisesRegex(RuntimeError, 'after 5s'):
-                S.ticket_operation('validate', Path('Oink.app'), timeout=5)
+                S.ticket_operation('validate', Path('Together.app'), timeout=5)
         self.assertEqual(now[0], 5)
         self.assertEqual(run.call_count, 2)
 

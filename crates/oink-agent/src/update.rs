@@ -679,7 +679,7 @@ mod tests {
             }
         }
         let directory = tempfile::tempdir().unwrap();
-        let parent = directory.path().join("Oink.app/Contents/MacOS");
+        let parent = directory.path().join("Together.app/Contents/MacOS");
         std::fs::create_dir_all(&parent).unwrap();
         let parent = parent.canonicalize().unwrap();
         let image = parent.join("oink-agent");

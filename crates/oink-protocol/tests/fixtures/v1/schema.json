@@ -4146,10 +4146,14 @@
     [
       "quic_alpn",
       [
+        116,
         111,
-        105,
-        110,
-        107,
+        103,
+        101,
+        116,
+        104,
+        101,
+        114,
         45,
         119,
         105,
@@ -4162,10 +4166,14 @@
     [
       "low_alpn",
       [
+        116,
         111,
-        105,
-        110,
-        107,
+        103,
+        101,
+        116,
+        104,
+        101,
+        114,
         45,
         108,
         111,
@@ -4178,10 +4186,14 @@
       "discovery_service",
       [
         95,
+        116,
         111,
-        105,
-        110,
-        107,
+        103,
+        101,
+        116,
+        104,
+        101,
+        114,
         46,
         95,
         117,
@@ -13716,51 +13728,51 @@
   "reserved_messages": [
     [
       269,
-      "ApplicationFocus: 已退役，不得复用"
+      "ApplicationFocus: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       1792,
-      "AimOpen: 已退役，不得复用"
+      "AimOpen: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       1793,
-      "AimJoined: 已退役，不得复用"
+      "AimJoined: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       1794,
-      "AimDeclined: 已退役，不得复用"
+      "AimDeclined: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       1795,
-      "AimState: 已退役，不得复用"
+      "AimState: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       1796,
-      "AimClick: 已退役，不得复用"
+      "AimClick: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       1797,
-      "AimClose: 已退役，不得复用"
+      "AimClose: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       4353,
-      "ProjectionMode: 已退役，不得复用"
+      "ProjectionMode: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       4354,
-      "ProjectionGesture: 已退役，不得复用"
+      "ProjectionGesture: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       261,
-      "ControlIdentifyScreens: 已退役，不得复用"
+      "ControlIdentifyScreens: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       3,
-      "StreamOpened: 已退役，不得复用"
+      "StreamOpened: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       2561,
-      "DiagnosticsGoodbye: 已退役，不得复用"
+      "DiagnosticsGoodbye: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ],
     [
       1024,
@@ -13795,7 +13807,7 @@
     ],
     [
       7,
-      "A0: 已退役，不得复用"
+      "A0: \u5df2\u9000\u5f79\uff0c\u4e0d\u5f97\u590d\u7528"
     ]
   ],
   "revision": "2026-10-15-ui-freeze",

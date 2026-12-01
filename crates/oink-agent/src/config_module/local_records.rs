@@ -464,8 +464,8 @@ mod tests {
     fn address_hints_retain_unknown_fields_and_commit_before_publish() {
         let dir = tempfile::tempdir().unwrap();
         let peer = DeviceId([1; 32]);
-        let a: SocketAddr = "192.0.2.1:47470".parse().unwrap();
-        let b: SocketAddr = "192.0.2.2:47470".parse().unwrap();
+        let a: SocketAddr = "192.0.2.1:47490".parse().unwrap();
+        let b: SocketAddr = "192.0.2.2:47490".parse().unwrap();
         let mut addresses = AddressStore::load(dir.path()).unwrap();
         assert!(!addresses.path.exists());
         assert!(addresses.remember(peer, a).unwrap());
@@ -484,7 +484,7 @@ mod tests {
         std::fs::create_dir(&addresses.path).unwrap();
         assert!(addresses.remember(peer, b).is_err());
         assert_eq!(addresses.raw, before);
-        assert!(addresses.remember(peer, "[::1]:47470".parse().unwrap()).is_err());
+        assert!(addresses.remember(peer, "[::1]:47490".parse().unwrap()).is_err());
     }
     #[test]
     fn cached_metadata_preserves_group_separation_and_failed_flush_retry() {
@@ -544,7 +544,7 @@ mod tests {
                 [
                     (1, dto::AddressFamily::Ipv4.write()),
                     (2, RawValue::Bytes(vec![192, 0, 2, 1])),
-                    (3, 47470u16.write()),
+                    (3, 47490u16.write()),
                     (4, 42u32.write()),
                     (5, 1234u16.write()),
                     (99, true.write()),
@@ -720,7 +720,7 @@ mod tests {
             cached.endpoints().unwrap().0[0].address(),
             live.endpoints().unwrap().0[0].address()
         );
-        assert_eq!(cached.endpoints().unwrap().0[0].port(), Ok(47470));
+        assert_eq!(cached.endpoints().unwrap().0[0].port(), Ok(47490));
         assert_eq!(
             crate::agent_api::display_fact(&cached.displays().unwrap().0[0]),
             crate::agent_api::display_fact(&live.displays().unwrap().0[0])

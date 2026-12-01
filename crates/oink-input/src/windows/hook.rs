@@ -763,7 +763,7 @@ fn run(
                 return;
             }
         };
-        let class = w!("OinkInputWindow");
+        let class = w!("TogetherInputWindow");
         let wc = WNDCLASSEXW {
             cbSize: size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(wnd_proc),

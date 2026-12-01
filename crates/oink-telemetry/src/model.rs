@@ -276,7 +276,7 @@ pub struct AppVersion {
 impl AppVersion {
     pub fn release(self) -> String {
         format!(
-            "com.hachiwii.oink@{}.{}.{}+{}",
+            "io.github.littepointr.together@{}.{}.{}+{}",
             self.major, self.minor, self.patch, self.build
         )
     }

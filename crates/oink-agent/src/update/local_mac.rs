@@ -289,7 +289,7 @@ pub(super) fn stage_image(destination: &Path, fill: impl FnOnce(&Path) -> Result
     let mut image = Image::new()?;
     let length = fill(&image.file())?;
     image.mount()?;
-    let source = image.mount_point().join("Oink.app");
+    let source = image.mount_point().join("Together.app");
     if fs::symlink_metadata(&source)
         .map_err(|_| Error::WrongProduct)?
         .file_type()
@@ -299,7 +299,7 @@ pub(super) fn stage_image(destination: &Path, fill: impl FnOnce(&Path) -> Result
     }
     let canonical_source = fs::canonicalize(&source).map_err(|_| Error::CorruptPackage)?;
     tree(&source, &canonical_source, &mut 0)?;
-    let app = directory.path().join("Oink.app");
+    let app = directory.path().join("Together.app");
     run(
         "copy_bundle",
         "/usr/bin/ditto",
@@ -503,7 +503,7 @@ fn replacement_reopen_command(path: &Path, data_dir: &Path) -> Command {
 fn safe_stage(stage: &Path, destination: &Path) -> Result<(), Error> {
     let directory = stage.parent().ok_or(Error::Policy)?;
     let name = directory.file_name().and_then(|s| s.to_str()).ok_or(Error::Policy)?;
-    if stage.file_name().is_none_or(|s| s != "Oink.app")
+    if stage.file_name().is_none_or(|s| s != "Together.app")
         || !name.starts_with(".oink-local-")
         || !name.ends_with(".noindex")
     {
@@ -657,7 +657,7 @@ mod tests {
     }
     #[test]
     fn replacement_reopen_keeps_private_state_and_clears_login_launch() {
-        let command = replacement_reopen_command(Path::new("/isolated/Oink.app"), Path::new("/private/update-state"));
+        let command = replacement_reopen_command(Path::new("/isolated/Together.app"), Path::new("/private/update-state"));
         let args: Vec<_> = command
             .get_args()
             .map(|arg| arg.to_string_lossy().into_owned())
@@ -691,7 +691,7 @@ mod tests {
     fn unsigned_image_is_never_mounted_and_a_mounted_image_detaches_in_the_background() {
         use std::os::unix::fs::MetadataExt;
         let source = tempfile::tempdir().unwrap();
-        fs::create_dir(source.path().join("Oink.app")).unwrap();
+        fs::create_dir(source.path().join("Together.app")).unwrap();
         let mut image = Image::new().unwrap();
         let directory = image.directory.as_ref().unwrap().path().to_owned();
         assert!(
@@ -742,7 +742,7 @@ mod tests {
                 r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.hachiwii.oink</string>
+<key>CFBundleIdentifier</key><string>io.github.littepointr.together</string>
 <key>CFBundleVersion</key><string>306002</string>
 <key>LSUIElement</key><true/>
 <key>Filler</key><string>{filler}</string>
@@ -751,7 +751,7 @@ mod tests {
         )
         .unwrap();
         let info = plist(&path).unwrap();
-        assert_eq!(field(&info, "CFBundleIdentifier"), Ok("com.hachiwii.oink".into()));
+        assert_eq!(field(&info, "CFBundleIdentifier"), Ok("io.github.littepointr.together".into()));
         assert_eq!(field(&info, "CFBundleVersion"), Ok("306002".into()));
         assert_eq!(field(&info, "Filler"), Ok(filler));
         assert_eq!(field(&info, "LSUIElement"), Err(Error::CorruptPackage));
@@ -803,15 +803,15 @@ mod tests {
     #[test]
     fn cleanup_rejects_ordinary_directories_and_symlinks() {
         let root = tempfile::tempdir().unwrap();
-        let destination = root.path().join("Oink.app");
+        let destination = root.path().join("Together.app");
         assert_eq!(
-            safe_stage(&root.path().join("Oink.app"), &destination),
+            safe_stage(&root.path().join("Together.app"), &destination),
             Err(Error::Policy)
         );
         let candidate = root.path().join(".oink-local-test.noindex");
         std::os::unix::fs::symlink(root.path(), &candidate).unwrap();
         assert_eq!(
-            safe_stage(&candidate.join("Oink.app"), &destination),
+            safe_stage(&candidate.join("Together.app"), &destination),
             Err(Error::Policy)
         );
     }
@@ -842,8 +842,8 @@ mod tests {
         let directory = root.path().join(".oink-local-probe.noindex");
         fs::create_dir(&directory).unwrap();
         fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();
-        let stage = directory.join("Oink.app");
-        let destination = root.path().join("Oink.app");
+        let stage = directory.join("Together.app");
+        let destination = root.path().join("Together.app");
         for (source, path) in [(&candidate, &stage), (&baseline, &destination)] {
             assert!(
                 Command::new("/usr/bin/ditto")
@@ -922,8 +922,8 @@ mod tests {
         let directory = root.path().join(".oink-local-probe.noindex");
         fs::create_dir(&directory).unwrap();
         fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();
-        let stage = directory.join("Oink.app");
-        let destination = root.path().join("Oink.app");
+        let stage = directory.join("Together.app");
+        let destination = root.path().join("Together.app");
         for path in [&stage, &destination] {
             assert!(
                 Command::new("/usr/bin/ditto")

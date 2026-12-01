@@ -454,7 +454,7 @@ extern "C" __declspec(dllexport) UINT __stdcall CheckQuiescence(MSIHANDLE instal
     return state == graceful_stop::State::clear ? ERROR_SUCCESS : fail(install, 8);
 }
 
-// Commit-only, as SYSTEM, after the new OinkInput started: Windows Installer runs
+// Commit-only, as SYSTEM, after the new TogetherInput started: Windows Installer runs
 // it only once the whole transaction (including nested old-product removal)
 // succeeded, so a rolled-back install never reopens anything. Publishing is by
 // rename into the protected maintenance directory, whose name-change
@@ -486,7 +486,7 @@ extern "C" __declspec(dllexport) UINT __stdcall RelaunchUserSessions(MSIHANDLE i
     if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
     ok = ok && MoveFileExW(temporary.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
     const DWORD error = ok ? ERROR_SUCCESS : GetLastError();
-    info(install, L"RelaunchUserSessions: " + relaunch::encode(sessions) + (ok ? L" handed to OinkInput." :
+    info(install, L"RelaunchUserSessions: " + relaunch::encode(sessions) + (ok ? L" handed to TogetherInput." :
         L" not published; error=" + std::to_wstring(error) + L". Open Oink from the Start menu."));
     return ERROR_SUCCESS;
 }
@@ -622,26 +622,26 @@ extern "C" __declspec(dllexport) UINT __stdcall RemoveLoginEntry(MSIHANDLE) {
 
 // Deferred, as SYSTEM, only when launch at login was chosen on the welcome page.
 // CustomActionData is the installing user's SID. Same marker and descriptor as
-// OinkInput's own writer (crates/oink-winsvc/src/platform/prelogin.rs): Enabled
-// and Owner under HKLM\SOFTWARE\Oink\Prelogin, readable by users, writable by
+// TogetherInput's own writer (crates/oink-winsvc/src/platform/prelogin.rs): Enabled
+// and Owner under HKLM\SOFTWARE\Together\Prelogin, readable by users, writable by
 // SYSTEM and Administrators only. The owner's backend exports its snapshot later.
 extern "C" __declspec(dllexport) UINT __stdcall EnablePrelogin(MSIHANDLE install) {
     const auto owner = property(install, L"CustomActionData");
     PSID sid = nullptr;
     if (owner.empty() || !ConvertStringSidToSidW(owner.c_str(), &sid)) {
-        cleanup_log(install, L"HKLM\\SOFTWARE\\Oink\\Prelogin", L"owner SID", GetLastError());
+        cleanup_log(install, L"HKLM\\SOFTWARE\\Together\\Prelogin", L"owner SID", GetLastError());
         return ERROR_SUCCESS;
     }
     LocalFree(sid);
     PSECURITY_DESCRIPTOR descriptor = nullptr;
     if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
             L"O:SYG:SYD:P(A;CI;KA;;;SY)(A;CI;KA;;;BA)(A;CI;KR;;;BU)", SDDL_REVISION_1, &descriptor, nullptr)) {
-        cleanup_log(install, L"HKLM\\SOFTWARE\\Oink\\Prelogin", L"descriptor", GetLastError());
+        cleanup_log(install, L"HKLM\\SOFTWARE\\Together\\Prelogin", L"descriptor", GetLastError());
         return ERROR_SUCCESS;
     }
     SECURITY_ATTRIBUTES attributes{sizeof(attributes), descriptor, FALSE};
     HKEY key = nullptr;
-    LONG result = RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Oink\\Prelogin", 0, nullptr, 0,
+    LONG result = RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Together\\Prelogin", 0, nullptr, 0,
         KEY_SET_VALUE | KEY_WOW64_64KEY, &attributes, &key, nullptr);
     LocalFree(descriptor);
     if (result == ERROR_SUCCESS) {
@@ -652,7 +652,7 @@ extern "C" __declspec(dllexport) UINT __stdcall EnablePrelogin(MSIHANDLE install
                 static_cast<DWORD>((owner.size() + 1) * sizeof(wchar_t)));
         RegCloseKey(key);
     }
-    if (result != ERROR_SUCCESS) cleanup_log(install, L"HKLM\\SOFTWARE\\Oink\\Prelogin", L"marker", static_cast<DWORD>(result));
+    if (result != ERROR_SUCCESS) cleanup_log(install, L"HKLM\\SOFTWARE\\Together\\Prelogin", L"marker", static_cast<DWORD>(result));
     return ERROR_SUCCESS;
 }
 

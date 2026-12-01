@@ -10,7 +10,7 @@
   "updater_included": true,
   "collector_included": true,
   "protocol_baseline": 1,
-  "upgrade_code": "4D39E4BE-6792-4CD6-B344-A5E95A270EA6",
+  "upgrade_code": "8ADCD46F-97A0-44D8-83C3-3FD559E3E4BE",
   "components": [
     "oink.exe",
     "oink-agent.exe",

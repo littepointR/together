@@ -153,7 +153,7 @@ pub fn mac_custom(name: &str) -> bool {
             | "com.agilebits.onepassword"
             | "com.typeit4me.clipping"
             | "Pasteboard generator type"
-    ) && !name.starts_with("com.hachiwii.oink.")
+    ) && !name.starts_with("io.github.littepointr.together.")
         && !name.starts_with("CorePasteboardFlavorType ")
         && !name.starts_with("com.apple.pasteboard.promised-")
         && !name.is_empty()

@@ -128,7 +128,7 @@ fn staged() -> local::Staged {
             sha256: String::new(),
             notes: None,
         },
-        path: directory.path().join("Oink.app"),
+        path: directory.path().join("Together.app"),
         _directory: directory,
     }
 }
@@ -529,14 +529,14 @@ fn genuine_dmg_downloads_verifies_and_stages_like_a_dropped_package() {
     assert_eq!(seen_progress.last(), Some(&(bytes_len, bytes_len)));
     let parent = tempfile::Builder::new().suffix(".noindex").tempdir().unwrap();
     let started = Instant::now();
-    let staged = stage_into(&parent.path().join("Oink.app"), &bytes, &plan.release, "0.0.1", 1).unwrap();
+    let staged = stage_into(&parent.path().join("Together.app"), &bytes, &plan.release, "0.0.1", 1).unwrap();
     eprintln!("staged build {} in {:?}", staged.package.build, started.elapsed());
     assert_eq!(staged.package.build, build);
     super::super::local_mac::verify_app(&staged.path).unwrap();
     let mut wrong = plan.release.clone();
     wrong.build += 1;
     assert_eq!(
-        stage_into(&parent.path().join("Oink.app"), &bytes, &wrong, "0.0.1", 1).unwrap_err(),
+        stage_into(&parent.path().join("Together.app"), &bytes, &wrong, "0.0.1", 1).unwrap_err(),
         Error::CorruptPackage
     );
     drop(staged);

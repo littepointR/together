@@ -135,7 +135,7 @@ mod tests {
     }
     impl Scratch {
         fn new(name: &str) -> Self {
-            let path = format!(r"Software\Oink\UnitTests\Unregister-{name}-{}", std::process::id());
+            let path = format!(r"Software\Together\UnitTests\Unregister-{name}-{}", std::process::id());
             let root = create(HKEY_CURRENT_USER, &path);
             Self { path, root }
         }

@@ -51,8 +51,8 @@ export function problemText(code: string): string {
 export const startupMessages = {
   waiting: ['正在等待 Oink 服务启动…', 'Waiting for the Oink service to start…', '电脑刚开机或刚装好 Oink 时，服务需要一点时间准备。准备好后会自动连接，不用做任何操作', "Right after startup or installation, the service needs a moment to get ready. Oink connects automatically when it’s ready"],
   missing: ['Oink 服务没有安装', "The Oink service isn't installed", 'Oink 需要的系统服务不在这台电脑上，可能是安装没有完成。请下载最新安装包，重新安装 Oink', "A system service Oink needs isn't on this PC. Download the latest installer and reinstall Oink"],
-  stopped: ['Oink 服务已停止', 'The Oink service is stopped', '请打开「服务」，找到 OinkInput 并启动它。服务就绪后，Oink 会自动连接。如果还是不行，请重新安装 Oink', 'Open Services, find OinkInput and start it. Oink will connect automatically when the service is ready. If that doesn’t help, reinstall Oink'],
-  disabled: ['Oink 服务已被禁用', 'The Oink service is disabled', '请打开「服务」，把 OinkInput 的启动类型改为「自动」并启动它。服务就绪后，Oink 会自动连接', 'In Services, set OinkInput to Automatic and start it. Oink will connect automatically when the service is ready'],
+  stopped: ['Oink 服务已停止', 'The Oink service is stopped', '请打开「服务」，找到 TogetherInput 并启动它。服务就绪后，Oink 会自动连接。如果还是不行，请重新安装 Oink', 'Open Services, find TogetherInput and start it. Oink will connect automatically when the service is ready. If that doesn’t help, reinstall Oink'],
+  disabled: ['Oink 服务已被禁用', 'The Oink service is disabled', '请打开「服务」，把 TogetherInput 的启动类型改为「自动」并启动它。服务就绪后，Oink 会自动连接', 'In Services, set TogetherInput to Automatic and start it. Oink will connect automatically when the service is ready'],
   session: ['请在这台电脑前登录后使用', 'Sign in at this PC to use Oink', '这个登录会话已断开，或电脑已切换到其他用户，Oink 暂时不能在这里运行。回到这台电脑前登录后会自动重试', 'This session is disconnected or another user is active. Oink retries when this account is active again'],
   update: ['上次更新没有完成', "The last update didn't finish", '运行最新安装包可以修复这个问题；如果仍然失败，请复制诊断信息发给我们', 'Run the latest installer to repair the installation. If it still fails, copy the diagnostic info and send it to us'],
   rdp: ['远程桌面期间共享已暂停', 'Sharing is paused during Remote Desktop', '回到本机登录后自动恢复', 'It resumes automatically when you sign in at this PC again'],

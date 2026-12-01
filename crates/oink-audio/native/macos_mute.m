@@ -135,7 +135,7 @@ void *oink_audio_endpoint_open(const char *raw_uid, char *error, size_t capacity
         atomic_store(&o->expected_mute, muted);
         status = endpoint_default(&o->initial_default);
         if (status) { snprintf(error, capacity, "Read default source endpoint: Core Audio status %d", (int)status); return NULL; }
-        o->queue = dispatch_queue_create("com.hachiwii.oink.audio-mute", DISPATCH_QUEUE_SERIAL);
+        o->queue = dispatch_queue_create("io.github.littepointr.together.audio-mute", DISPATCH_QUEUE_SERIAL);
         __weak OinkMuteObserver *weak_observer = o;
         o->listener = ^(UInt32 count, const AudioObjectPropertyAddress *addresses) {
             OinkMuteObserver *o = weak_observer;
@@ -229,7 +229,7 @@ int oink_audio_endpoint_set_mute(void *opaque, bool muted, bool release_only, ch
 // O_NOFOLLOW/regular-file checks reject symlinks or nonregular locks. Private journals remain
 // per-user, just as with Windows' Global mutex and private recovery directory.
 int oink_audio_mute_lock(void) {
-    const char *path = "/tmp/com.hachiwii.oink.audio-mute.lock";
+    const char *path = "/tmp/io.github.littepointr.together.audio-mute.lock";
     int fd = open(path, O_CREAT | O_EXCL | O_RDONLY | O_CLOEXEC | O_NOFOLLOW, 0444);
     if (fd >= 0) {
         if (fchmod(fd, 0444)) { close(fd); return -1; }

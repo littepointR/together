@@ -76,10 +76,10 @@ class LocalVersions(unittest.TestCase):
             for platform, arch, extensions in [('windows', 'x64', ['msi']), ('macos', 'arm64', ['dmg', 'zip']), ('macos', 'x64', ['dmg', 'zip'])]:
                 for ext in extensions:
                     name = f'{artifact_stem(version, platform, arch)}.{ext}'
-                    self.assertEqual(name, f'Oink-{version}-{platform}-{arch}.{ext}')
+                    self.assertEqual(name, f"{IDENTITY['name']}-{version}-{platform}-{arch}.{ext}")
                     if platform == 'windows':
                         self.assertTrue(fnmatch.fnmatchcase(name, pattern))
-        self.assertTrue(fnmatch.fnmatchcase('Oink-0.3.2-93-windows-x64.msi', pattern))
+        self.assertTrue(fnmatch.fnmatchcase(f"{IDENTITY['name']}-0.3.2-93-windows-x64.msi", pattern))
         self.assertNotEqual(artifact_stem(release_version('0.3.3', COMMIT, BUILD), 'windows', 'x64'),
                             artifact_stem(release_version('0.3.3', COMMIT, BUILD + 1), 'windows', 'x64'))
 

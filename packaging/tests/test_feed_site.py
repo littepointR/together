@@ -150,7 +150,7 @@ class SiteTests(unittest.TestCase):
     def windows(self, sequence, releases=None):
         reg = feed.registry(self.state)
         for channel in EPOCH['channels']:
-            payload = feed.encode({'schema': 1, 'product': 'com.hachiwii.oink', 'keyEpoch': EPOCH['epoch'],
+            payload = feed.encode({'schema': 1, 'product': 'io.github.littepointr.together', 'keyEpoch': EPOCH['epoch'],
                                    'channel': channel, 'sequence': sequence, 'generatedAt': feed.iso(NOW),
                                    'expiresAt': feed.iso(NOW + 30*86400), 'releases': releases or []})
             raw = feed.encode({'envelopeSchema': 1, 'payload': base64.b64encode(payload).decode(),

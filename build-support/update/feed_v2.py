@@ -23,7 +23,7 @@ import tempfile
 import feed
 import rules as rule_compiler
 
-PRODUCT = 'com.hachiwii.oink'
+PRODUCT = 'io.github.littepointr.together'
 UPDATER_CAPABILITY = 3
 MAC_EPOCH = 'mac-2026-01'
 MAC_ARCHES = ('arm64', 'x64')

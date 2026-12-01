@@ -47,8 +47,8 @@ pub use windows::{DemandMonitor, WorkerApartment};
 
 pub const SAMPLE_RATE: u32 = 48_000;
 pub const FRAMES_PER_BLOCK: usize = 240;
-pub const MAC_INPUT_UID: &str = "com.hachiwii.oink.microphone.input.v1";
-pub const MAC_FEED_UID: &str = "com.hachiwii.oink.microphone.feed.v1";
+pub const MAC_INPUT_UID: &str = "io.github.littepointr.together.microphone.input.v1";
+pub const MAC_FEED_UID: &str = "io.github.littepointr.together.microphone.feed.v1";
 
 /// Read-only. In particular, this never requests AVFoundation authorization.
 pub fn permission() -> Permission {

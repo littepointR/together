@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Oink",
+  "productName": "Together",
   "version": "0.3.7",
-  "identifier": "com.hachiwii.oink.ui",
+  "identifier": "io.github.littepointr.together.ui",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1440",

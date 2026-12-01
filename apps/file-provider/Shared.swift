@@ -29,19 +29,19 @@ private let providerDomainBase = ReleaseIdentity.domain
 let providerLogSubsystem = ReleaseIdentity.subsystem
 #else
 private let providerGroupKey = "OinkAppGroup"
-let providerDisplayName = "Oink"
-private let providerDomainBase = "oink-files"
-let providerLogSubsystem = "com.hachiwii.oink.fileprovider"
+let providerDisplayName = "Together"
+private let providerDomainBase = "together-files"
+let providerLogSubsystem = "io.github.littepointr.together.fileprovider"
 #endif
 let providerDomain = providerDomainBase
 
-private let approvedAppGroup = "893V37X2CW.com.hachiwii.oink.files"
+private let approvedAppGroup = "893V37X2CW.io.github.littepointr.together.files"
 
 // The Rust owner watcher subscribes before accounting. One wake reconciles the
 // whole root, so coalescing is safe. FSEvents can omit a just-notified modify
 // under load (see storage_watch.rs); supported commits must publish explicitly.
 func cacheStorageChanged() {
-    let status = notify_post("com.hachiwii.oink.cache-usage.changed")
+    let status = notify_post("io.github.littepointr.together.cache-usage.changed")
     if status != NOTIFY_STATUS_OK { anchorLog.error("cache owner notification failed status=\(status)") }
     #if DEBUG
     CacheMutationTestProbe.record()
